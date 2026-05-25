@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Pong Lounge — Design & Wireframes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF00C8;--violet:#7A3CFF;--turq:#1FD1C4;--green:#39FF14;
+    --ink:#0A0A0C;--s850:#101114;--s800:#15161A;--b6:#26282E;--b5:#34373F;
+    --cream:#F5F1E8;--cream3:#B4B2AC;--grey:#7E8088;
+    --disp:'League Spartan','Arial Narrow',sans-serif;--body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--cream);font-family:var(--body);min-height:100vh}
+
+  /* HERO */
+  .hero{min-height:52vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 32px 56px;position:relative;overflow:hidden;background:var(--s850)}
+  .hero-shade{position:absolute;inset:0;background:
+    linear-gradient(180deg,rgba(10,10,12,.1),rgba(10,10,12,.7) 60%,rgba(10,10,12,.98)),
+    radial-gradient(circle at 80% 20%,rgba(255,0,200,.22),transparent 55%),
+    radial-gradient(circle at 10% 80%,rgba(122,60,255,.18),transparent 50%)}
+  .hero-content{position:relative;z-index:2;max-width:900px}
+  .eyebrow{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.22em;font-size:11px;color:var(--pink);margin-bottom:10px}
+  .hero-title{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(42px,8vw,96px);line-height:.88;letter-spacing:-.03em;margin-bottom:18px}
+  .hero-title .out{-webkit-text-fill-color:transparent;-webkit-text-stroke:2px var(--pink);filter:drop-shadow(0 0 8px var(--pink))}
+  .hero-sub{color:var(--cream3);font-size:15px;max-width:480px;line-height:1.6}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--b5);border-radius:999px;padding:6px 14px;font-family:var(--disp);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--cream3);margin-bottom:22px}
+  .hero-badge span{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 8px var(--green)}
+
+  /* NAV */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(10,10,12,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--b6);padding:14px 32px;display:flex;align-items:center;gap:16px}
+  .nav-logo{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:15px;letter-spacing:.04em;color:var(--cream);text-decoration:none}
+  .nav-logo span{color:var(--pink)}
+  .nav-pills{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .nav-pill{font-family:var(--disp);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px;border-radius:999px;color:var(--cream3);text-decoration:none;transition:.15s;border:1px solid transparent}
+  .nav-pill:hover{color:var(--cream);border-color:var(--b5)}
+
+  /* SECTIONS */
+  .section{padding:56px 32px;max-width:1100px;margin:0 auto}
+  .section-eyebrow{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.22em;font-size:10px;margin-bottom:8px}
+  .section-title{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:28px;letter-spacing:-.01em;margin-bottom:6px}
+  .section-sub{color:var(--cream3);font-size:14px;margin-bottom:32px}
+  .divider{border:none;border-top:1px solid var(--b6);margin:0 32px}
+
+  /* CARDS GRID */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .card{background:var(--s800);border:1px solid var(--b6);border-radius:18px;overflow:hidden;transition:.18s;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+  .card:hover{border-color:var(--b5);transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+  .card-thumb{height:140px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .card-thumb .big-letter{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:80px;line-height:1;opacity:.12;position:absolute}
+  .card-thumb .card-icon{position:relative;z-index:1;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1)}
+  .card-thumb .card-icon svg{width:26px;height:26px;fill:none;stroke:var(--cream);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .card-body{padding:20px;flex:1;display:flex;flex-direction:column}
+  .card-tag{font-family:var(--disp);font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.1em;padding:3px 8px;border-radius:999px;margin-bottom:10px;display:inline-block;align-self:flex-start}
+  .card-name{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:16px;letter-spacing:-.01em;margin-bottom:4px}
+  .card-desc{color:var(--cream3);font-size:12px;line-height:1.55;flex:1}
+  .card-cta{margin-top:16px;font-family:var(--disp);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--cream3);display:flex;align-items:center;gap:6px}
+  .card-cta svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:.15s}
+  .card:hover .card-cta{color:var(--cream)}
+  .card:hover .card-cta svg{transform:translateX(3px)}
+
+  /* COLOR DOT */
+  .dot-pink{background:rgba(255,0,200,.12);border-color:rgba(255,0,200,.25)}
+  .dot-violet{background:rgba(122,60,255,.12);border-color:rgba(122,60,255,.25)}
+  .dot-turq{background:rgba(31,209,196,.12);border-color:rgba(31,209,196,.25)}
+  .dot-green{background:rgba(57,255,20,.12);border-color:rgba(57,255,20,.25)}
+  .dot-cream{background:rgba(245,241,232,.08);border-color:rgba(245,241,232,.15)}
+
+  .tag-pink{background:rgba(255,0,200,.1);color:var(--pink);border:1px solid rgba(255,0,200,.3)}
+  .tag-violet{background:rgba(122,60,255,.1);color:#a87dff;border:1px solid rgba(122,60,255,.3)}
+  .tag-turq{background:rgba(31,209,196,.1);color:var(--turq);border:1px solid rgba(31,209,196,.3)}
+  .tag-green{background:rgba(57,255,20,.1);color:var(--green);border:1px solid rgba(57,255,20,.3)}
+  .tag-cream{background:rgba(245,241,232,.08);color:var(--cream3);border:1px solid rgba(245,241,232,.15)}
+
+  .thumb-pink{background:linear-gradient(135deg,#0d0006,#1a0011)}
+  .thumb-violet{background:linear-gradient(135deg,#07040f,#0f0820)}
+  .thumb-turq{background:linear-gradient(135deg,#030d0d,#041615)}
+  .thumb-green{background:linear-gradient(135deg,#030a03,#050f04)}
+  .thumb-cream{background:linear-gradient(135deg,#0d0d0f,#111215)}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--b6);padding:32px;text-align:center;color:var(--grey);font-size:12px;font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em}
+  footer a{color:var(--pink);text-decoration:none}
+
+  @media(max-width:600px){
+    .nav{padding:12px 18px}
+    .nav-pills{display:none}
+    .hero{padding:0 20px 44px;min-height:44vh}
+    .section{padding:40px 18px}
+    .divider{margin:0 18px}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="#">Ping Pong <span>Lounge</span></a>
+  <div class="nav-pills">
+    <a class="nav-pill" href="#wireframes">Wireframes</a>
+    <a class="nav-pill" href="#design">Design System</a>
+    <a class="nav-pill" href="#docs">Docs</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-shade"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span></span> Work in Progress</div>
+    <div class="eyebrow">Ping Pong Lounge · Platform</div>
+    <h1 class="hero-title">Design &<br><span class="out">Wireframes.</span></h1>
+    <p class="hero-sub">Alle Wireframes, das Design System und die Plattform-Dokumentation an einem Ort. Für das Team — live im Browser.</p>
+  </div>
+</div>
+
+<!-- WIREFRAMES -->
+<div class="section" id="wireframes">
+  <div class="section-eyebrow" style="color:var(--pink)">01 · Wireframes</div>
+  <div class="section-title">Pages & Flows</div>
+  <div class="section-sub">Mid-fidelity HTML Wireframes mit vollständigem Design-System · Mobile &amp; Desktop</div>
+
+  <div class="grid">
+
+    <a class="card" href="Ping-Pong-Lounge-Homepage-Wireframe.html">
+      <div class="card-thumb thumb-pink">
+        <div class="big-letter">H</div>
+        <div class="card-icon dot-pink">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-pink">Homepage</span>
+        <div class="card-name">Homepage</div>
+        <div class="card-desc">Hero, Spontan spielen, Open Game, Drinks &amp; Food, Locations, Bottom Nav</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="card" href="Ping-Pong-Lounge-Buchen-Wireframe.html">
+      <div class="card-thumb thumb-turq">
+        <div class="big-letter">B</div>
+        <div class="card-icon dot-turq">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-turq">Booking</span>
+        <div class="card-name">Buchen</div>
+        <div class="card-desc">Open Game, Quick Booking, Training (Private Coaching &amp; Gruppen), FAQ</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="card" href="Ping-Pong-Lounge-Shop-Wireframe.html">
+      <div class="card-thumb thumb-violet">
+        <div class="big-letter">S</div>
+        <div class="card-icon dot-violet">
+          <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-violet">E-Commerce</span>
+        <div class="card-name">Shop</div>
+        <div class="card-desc">5 Views: Home, Listing, Product Detail, Cart, Shopify Tech Analysis</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="card" href="Ping-Pong-Lounge-Event-Builder.html">
+      <div class="card-thumb thumb-pink">
+        <div class="big-letter">E</div>
+        <div class="card-icon dot-pink">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-pink">Events</span>
+        <div class="card-name">Event Builder</div>
+        <div class="card-desc">Interaktiver 8-Step Konfigurator · Popup-Detail, Live Preisrechner, Anfrage-Form</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="card" href="Ping-Pong-Lounge-Liga-Turniere-Locations.html">
+      <div class="card-thumb thumb-violet">
+        <div class="big-letter">L</div>
+        <div class="card-icon dot-violet">
+          <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-violet">Community</span>
+        <div class="card-name">Liga · Turniere · Locations</div>
+        <div class="card-desc">3 Views: Rangliste &amp; Fortschritt, Turnier-Übersicht, 6 Standorte</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- DESIGN SYSTEM -->
+<div class="section" id="design">
+  <div class="section-eyebrow" style="color:var(--turq)">02 · Design System</div>
+  <div class="section-title">Tokens & Components</div>
+  <div class="section-sub">Farben, Typographie, Komponenten, Icons — das komplette Brand-System</div>
+
+  <div class="grid">
+
+    <a class="card" href="Ping-Pong-Lounge-Design-System.html">
+      <div class="card-thumb thumb-turq">
+        <div class="big-letter">D</div>
+        <div class="card-icon dot-turq">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M8.46 8.46a5 5 0 0 0 0 7.07"/></svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-turq">Design System</span>
+        <div class="card-name">Design System</div>
+        <div class="card-desc">Alle Farbtokens, Typographie (League Spartan + Inter), UI-Komponenten und Icons</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="card" href="Ping-Pong-Lounge-Architektur-interaktiv.html">
+      <div class="card-thumb thumb-violet">
+        <div class="big-letter">A</div>
+        <div class="card-icon dot-violet">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-violet">Architektur</span>
+        <div class="card-name">Platform Architektur</div>
+        <div class="card-desc">Interaktive System-Übersicht: Modules, Tech Stack, Datenflüsse</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="card" href="Ping-Pong-Lounge-Board.html">
+      <div class="card-thumb thumb-cream">
+        <div class="big-letter">K</div>
+        <div class="card-icon dot-cream">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-cream">Planung</span>
+        <div class="card-name">Kanban Board</div>
+        <div class="card-desc">Backlog, Sprint-Planung und Task-Tracking für das Entwicklungsteam</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- DOCS -->
+<div class="section" id="docs">
+  <div class="section-eyebrow" style="color:var(--grey)">03 · Dokumentation</div>
+  <div class="section-title">Docs & Specs</div>
+  <div class="section-sub">Markdown-Dokumente zu Architektur, Design-Entscheidungen und Sprint-Planung</div>
+
+  <div class="grid">
+
+    <a class="card" href="Ping-Pong-Lounge-Plattform-Architektur.md">
+      <div class="card-thumb thumb-cream" style="height:90px">
+        <div class="big-letter" style="font-size:52px">PA</div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-cream">Markdown</span>
+        <div class="card-name">Plattform Architektur</div>
+        <div class="card-desc">Tech Stack, Module, Integrations-Strategie, «Own the spine, rent the muscle»</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="card" href="Ping-Pong-Lounge-Umsetzungsplan.md">
+      <div class="card-thumb thumb-cream" style="height:90px">
+        <div class="big-letter" style="font-size:52px">UP</div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-cream">Markdown</span>
+        <div class="card-name">Umsetzungsplan</div>
+        <div class="card-desc">Roadmap, Meilensteine und Prioritäten für die Plattform-Entwicklung</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="card" href="Ping-Pong-Lounge-Sprint1-Checkliste.html">
+      <div class="card-thumb thumb-green" style="height:90px">
+        <div class="big-letter" style="font-size:52px;color:rgba(57,255,20,.15)">S1</div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag tag-green">Sprint 1</span>
+        <div class="card-name">Sprint 1 Checkliste</div>
+        <div class="card-desc">Interaktive Checkliste für den ersten Entwicklungs-Sprint</div>
+        <div class="card-cta">Öffnen <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<footer>
+  <div style="margin-bottom:6px">Ping Pong Lounge · Platform Design · 2026</div>
+  <div><a href="https://github.com/PingPongLounge/pingpong-lounge-website">GitHub</a> · <a href="https://pingponglounge.ch">pingponglounge.ch</a></div>
+</footer>
+
+</body>
+</html>
