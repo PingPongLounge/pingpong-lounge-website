@@ -1,0 +1,75 @@
+Issue Type,Key,Epic,Summary,Description,Phase,Lane,Priority,Story Points,Estimate (PT),Dependencies,Sprint
+Epic,E1,E1 Foundation,Projekt- & Tech-Foundation,"Repo, Framework (Next.js+TS), Hosting, Auto-Deploy, Domain/SSL",Phase 1,A,P0,8,3-4 Founder,,Sprint 1
+Epic,E2,E2 Design-System,Design-System & Brand (mobile-first),"Design-Tokens, Kernkomponenten, Navigation, Brand-Look",Phase 1,A,P0,13,4-5 Founder,E1,Sprint 1
+Epic,E3,E3 Public-Seiten,Public-/Marketing-Seiten,"Home, Buchen-Hub, Liga-/Turniere-/Open-Play-Info, About, Kontakt",Phase 1,A,P0,21,7-9 Founder,E2,Sprint 1-2
+Epic,E4,E4 Locations,Locations Uebersicht + Detail (inkl. Glattbrugg),"Standort-Liste/Karte + Detailseiten, pflegbare Standortdaten",Phase 1,A,P0,8,3 Founder,E2,Sprint 2
+Epic,E5,E5 SEO/Analytics,"Content, SEO, Analytics, Performance","Meta/OG, sitemap, Analytics, Lighthouse-Optimierung",Phase 1,A,P0,8,3 Founder,E3,Sprint 4
+Epic,E6,E6 Lead-Funnel,Lead-/Anfrage-Funnel (ohne Payment),"Kontakt, Newsletter, Tisch/Training-Anfrage per Mail",Phase 1,A,P0,8,3 Founder,E2,Sprint 3
+Epic,E7,E7 Legal,Legal & Consent (revDSG/GDPR),"Impressum/AGB/Datenschutz + Cookie-Consent (Text-Review noetig)",Phase 1,A+D,P0,5,2 Founder,E3,Sprint 4
+Epic,E8,E8 Preisrechner,Event-Preisrechner (Frontend),"Packages + Live-Estimate (Pax/Dauer/Add-ons), konfigurierbare Regeln",Phase 4a,A,P0,13,5 Founder,E2,Sprint 3
+Epic,E9,E9 Event-Anfrage,Event-Anfrage / Lead-Management,"Estimate -> Anfrage absenden, strukturierte Lead-Mail",Phase 4a,A,P0,5,2 Founder,"E6,E8",Sprint 3
+Epic,E10,E10 Build-vs-Buy,Build-vs-Buy-Entscheidung & Booking-Spec,"Ocio-Status klaeren, Spec schreiben, Entscheidung dokumentieren",Phase 2,A+Review,P1,5,2 Founder,,Sprint 4
+Epic,E11,E11 Backend,Backend-Foundation & Datenmodell,"PostgreSQL (EU/CH), Schema, API-Layer, Redis",Phase 2,C,P1,21,8-10 Dev,E10,Backlog
+Epic,E12,E12 Auth,Accounts / Auth / Gast-Checkout,"Login (Magic-Link/Social/Passkey), Gast-Checkout, MFA Admin",Phase 2,C,P1,13,5-7 Dev,E11,Backlog
+Epic,E13,E13 Booking-Core,Booking-Core (Verfuegbarkeit/Holds/Concurrency),"Slot-Logik, Redis-Holds, Postgres Exclusion Constraint, Status-Maschine",Phase 2,C+D,P1,34,12-15 Dev,E11,Backlog
+Epic,E14,E14 Payments,Payments (Stripe/TWINT),"PaymentIntent serverseitig, TWINT, idempotente Webhooks, Refunds",Phase 2,C+D,P1,21,8-10 Dev,E13,Backlog
+Epic,E15,E15 Tisch-Buchung,Tisch buchen online (Single/Multi),"Buchungs-Flow mit Live-Preis, Hold, Zahlung, Bestaetigung",Phase 2,C+D,P1,13,5-7 Dev,"E13,E14",Backlog
+Epic,E16,E16 Ocio (ALT),ALT: Ocio-Integration (statt E11-E15),"Ocio-Widget/API, Verfuegbarkeits-/Buchungs-Sync, source=ocio",Phase 2,B,P1,21,Saurabh/Ocio,E10,Backlog
+Epic,E17,E17 Bestaetigung,Buchungsbestaetigung + E-Mail + Storno,"Confirmation-Mail, Buchungsuebersicht, Stornierung+Refund-Regeln",Phase 2,C,P1,8,3-4 Dev,E15,Backlog
+Epic,E18,E18 Admin-Basis,Admin-Basis,"Locations/Resources-CRUD, Buchungskalender, manuelle Buchung, Storno",Phase 7a,C,P1,21,8-10 Dev,E11,Backlog
+Epic,E19,E19 Open Play,Open Play online (Capacity),"Sessions, atomarer Capacity-Counter, Anmeldung, Warteliste",Phase 3,C,P2,21,8 Dev,"E13,E14",Backlog
+Epic,E20,E20 Event-Buchung,Event-Buchung + Anzahlung,"Angebot -> Buchung, Anzahlung/Payment, Bestaetigung",Phase 4b,C+D,P2,13,5-6 Dev,"E14,E8",Backlog
+Epic,E21,E21 Liga,Liga-System,"Beitritt, Spieltage, Resultat-Eingabe, Rankings/Tabelle",Phase 5,C,P2,34,12-15 Dev,"E11,E12",Backlog
+Epic,E22,E22 Turniere,Turnier-System,"Anmeldung/Warteliste, Startgeld, Seeding/Brackets, Resultate",Phase 5,C,P2,21,8-10 Dev,"E11,E12,E14",Backlog
+Epic,E23,E23 QR-Token,QR-Token-System & Verifikation (Glattbrugg),"Signierte zeitgebundene Paesse, Offline-Verifikation, Anti-Replay, Revocation",Phase 6,C+D,P3,21,8-10 Dev,E13,Backlog
+Epic,E24,E24 Door-Hardware,Door-/Access-Hardware-Integration Glattbrugg,"Scanner/Tuersteuerung anbinden, Zutritts-Logs, Fallback",Phase 6,C+D,P3,13,5-8 Dev,E23,Backlog
+Epic,E25,E25 Admin-Voll,Admin-Dashboard Vollausbau,"Finanzen/Reports, Liga/Turnier-Mgmt, Pricing-Rules, RBAC, Audit, GDPR-Tools",Phase 7b,C,P2,34,12-15 Dev,"E18,E21,E22,E14",Backlog
+Epic,E26,E26 Security,Security & Compliance Hardening,"Pen-/Code-Review, Consent-/Lösch-Workflows, Backup-Restore-Test",Uebergreifend,D,P1,13,5-8 Dev+Review,E14,Backlog
+Epic,E27,E27 Ops,Observability / Ops / Backups / CI-CD,"Sentry, Backups, CI/CD-Tests",Uebergreifend,C,P1,8,3-5 Dev,E11,Backlog
+Story,US-E1-1,E1 Foundation,Projekt-Setup mit Framework/Repo/Hosting,"Next.js+TS lauffaehig, Repo, erstes Deploy live",Phase 1,A,P0,3,,E1,Sprint 1
+Story,US-E1-2,E1 Foundation,Automatisches Deployment bei Commit,"Push -> Build+Deploy, Preview-URLs fuer Branches",Phase 1,A,P0,3,,E1,Sprint 1
+Story,US-E1-3,E1 Foundation,Domain + HTTPS,"Domain verbunden, SSL aktiv, www-Redirect",Phase 1,A,P0,2,,E1,Sprint 1
+Story,US-E2-1,E2 Design-System,Mobile-first Design-System,"Tokens + Kernkomponenten (Button/Card/Nav/Input), mobil getestet",Phase 1,A,P0,5,,E1,Sprint 1
+Story,US-E2-2,E2 Design-System,Klare moderne Navigation,"Responsive Header+Mobile-Menue, Sticky-CTA, Footer mit Legal",Phase 1,A,P0,5,,US-E2-1,Sprint 1
+Story,US-E2-3,E2 Design-System,Moderner Plattform-Look (kein Vereins-Look),"Brand-Look abgenommen, energetischer Discovery-Stil",Phase 1,A,P0,3,,US-E2-1,Sprint 1
+Story,US-E3-1,E3 Public-Seiten,Startseite / Discovery,"Hero + Standort-Quick-Select + CTAs + Teaser",Phase 1,A,P0,5,,E2,Sprint 1
+Story,US-E3-2,E3 Public-Seiten,Info-Seiten Liga & Turniere,"/liga + /turniere mit Erklaerung + Lead-CTA",Phase 1,A,P0,3,,E2,Sprint 2
+Story,US-E3-3,E3 Public-Seiten,Open-Play-Infoseite,"/buchen/open-play mit Konzept/Zeiten + CTA",Phase 1,A,P0,3,,E2,Sprint 2
+Story,US-E3-4,E3 Public-Seiten,About & Kontakt,"/about + /kontakt live",Phase 1,A,P0,3,,E2,Sprint 2
+Story,US-E3-5,E3 Public-Seiten,Buchen-Hub,"/buchen Uebersicht mit 3 Pfaden (Tisch/Open Play/Training)",Phase 1,A,P0,5,,E2,Sprint 2
+Story,US-E4-1,E4 Locations,Locations-Uebersicht,"Liste/Karte aller Standorte, QR vs Nicht-QR Anzeige",Phase 1,A,P0,3,,E2,Sprint 2
+Story,US-E4-2,E4 Locations,Standort-Detail (Glattbrugg),"/locations/[slug] mit Infos/Karte/Zeiten/CTA, Glattbrugg gepflegt",Phase 1,A,P0,3,,US-E4-1,Sprint 2
+Story,US-E4-3,E4 Locations,Pflegbare Standortdaten,"Standortdaten zentral, kein Code-Edit pro Standort",Phase 1,A,P0,2,,US-E4-1,Sprint 2
+Story,US-E8-1,E8 Preisrechner,Event-Pakete anzeigen,"Packages-Seite mit Leistungen (Team/Firmenfeier/Drink-Eat-Play)",Phase 4a,A,P0,5,,E2,Sprint 3
+Story,US-E8-2,E8 Preisrechner,Live-Preis-Estimate,"Pax/Datum/Dauer/Add-ons -> sofortiger Preis, transparente Aufschluesselung",Phase 4a,A,P0,5,,US-E8-1,Sprint 3
+Story,US-E8-3,E8 Preisrechner,Konfigurierbare Preisregeln,"Regeln in Konfig/CMS, Aenderung ohne Code",Phase 4a,A,P0,3,,US-E8-2,Sprint 3
+Story,US-E9-1,E9 Event-Anfrage,Anfrage aus Estimate absenden,"Estimate+Kontakt -> Anfrage-Mail, Bestaetigung an Kunde",Phase 4a,A,P0,3,,"E6,US-E8-2",Sprint 3
+Story,US-E9-2,E9 Event-Anfrage,Strukturierte Lead-Daten,"Mail enthaelt Package/Pax/Datum/Add-ons/Estimate/Kontakt",Phase 4a,A,P0,2,,US-E9-1,Sprint 3
+Story,US-E6-1,E6 Lead-Funnel,Tisch/Training anfragen (ohne Payment),"Formular (Standort/Zeit/Anliegen) -> Mail + Bestaetigung",Phase 1,A,P0,3,,E2,Sprint 3
+Story,US-E6-2,E6 Lead-Funnel,Zuverlaessiger Mailversand,"Zustell-sicherer Mail-Service, Spam-Schutz",Phase 1,A,P0,2,,US-E6-1,Sprint 3
+Story,US-E6-3,E6 Lead-Funnel,Newsletter-Anmeldung,"Double-Opt-in, Consent gespeichert",Phase 1,A,P0,2,,E2,Sprint 3
+Story,US-E5-1,E5 SEO/Analytics,SEO-Grundlagen,"Meta/OG, sitemap.xml, robots.txt, Lighthouse-SEO>90",Phase 1,A,P0,3,,E3,Sprint 4
+Story,US-E5-2,E5 SEO/Analytics,Analytics + Event-Tracking,"Datenschutzkonform, Key-Events (Anfrage gesendet)",Phase 1,A,P0,2,,E3,Sprint 4
+Story,US-E5-3,E5 SEO/Analytics,Performance mobil,"Lighthouse-Performance>85, Bilder optimiert, Lazy-Load",Phase 1,A,P0,3,,E3,Sprint 4
+Story,US-E7-1,E7 Legal,Impressum/AGB/Datenschutz,"Seiten vorhanden, Datenschutztext fachlich geprueft (Review)",Phase 1,A+D,P0,3,,E3,Sprint 4
+Story,US-E7-2,E7 Legal,Cookie-/Consent-Banner,"Consent-Banner, Analytics erst nach Zustimmung, Widerruf",Phase 1,A+D,P0,2,,US-E7-1,Sprint 4
+Story,US-E10-1,E10 Build-vs-Buy,Ocio-Status klaeren,"Kontakt AGON/Saurabh: Verfuegbarkeit/API/Preis/Fit schriftlich",Phase 2,A,P1,2,,,Sprint 4
+Story,US-E10-2,E10 Build-vs-Buy,Booking-Spezifikation,"2-4 Seiten Spec (Arten/Slots/Preise/Storno/Datenfelder), gegengelesen",Phase 2,A+Review,P1,3,,US-E10-1,Sprint 4
+Story,US-E11-1,E11 Backend,Datenmodell Kern,"Schema locations/resources/bookings/users migriert",Phase 2,C,P1,8,,E10,Backlog
+Story,US-E11-2,E11 Backend,API-Grundstruktur,"Auth-geschuetzte API, Validierung, Fehler-Contracts",Phase 2,C,P1,8,,US-E11-1,Backlog
+Story,US-E11-3,E11 Backend,EU/CH-Hosting,"Hosting-Region EU/CH, DPA geprueft (Datenresidenz)",Phase 2,C,P1,5,,US-E11-1,Backlog
+Story,US-E12-1,E12 Auth,Login & Gast-Checkout,"Magic-Link/Social/Passkey, Gast-Checkout, MFA Admin",Phase 2,C,P1,13,,E11,Backlog
+Story,US-E13-1,E13 Booking-Core,Verfuegbarkeit & Doppelbuchungsschutz,"Slot-Logik, Redis-Holds, Postgres Exclusion Constraint",Phase 2,C+D,P1,34,,E11,Backlog
+Story,US-E14-1,E14 Payments,Stripe/TWINT + Webhooks,"PaymentIntent serverseitig, TWINT, idempotente Webhooks, Refunds",Phase 2,C+D,P1,21,,E13,Backlog
+Story,US-E15-1,E15 Tisch-Buchung,Online-Buchungs-Flow,"Live-Preis, Hold, Zahlung, Bestaetigung",Phase 2,C+D,P1,13,,"E13,E14",Backlog
+Story,US-E16-1,E16 Ocio (ALT),Ocio einbinden,"Widget/API, Verfuegbarkeits-/Buchungs-Sync, source=ocio",Phase 2,B,P1,21,,E10,Backlog
+Story,US-E18-1,E18 Admin-Basis,Buchungsverwaltung,"Locations/Resources-CRUD, Kalender, manuelle Buchung, Storno",Phase 7a,C,P1,21,,E11,Backlog
+Story,US-E19-1,E19 Open Play,Open Play online,"Sessions, Capacity-Counter, Anmeldung, Warteliste",Phase 3,C,P2,21,,"E13,E14",Backlog
+Story,US-E20-1,E20 Event-Buchung,Event-Buchung + Anzahlung,"Angebot -> Buchung mit Anzahlung/Payment",Phase 4b,C+D,P2,13,,"E14,E8",Backlog
+Story,US-E21-1,E21 Liga,Liga-System,"Beitritt, Spieltage, Resultate, Rankings",Phase 5,C,P2,34,,"E11,E12",Backlog
+Story,US-E22-1,E22 Turniere,Turnier-System,"Anmeldung, Startgeld, Brackets, Resultate",Phase 5,C,P2,21,,"E11,E12,E14",Backlog
+Story,US-E23-1,E23 QR-Token,QR-Pass & Verifikation,"Signierte Paesse, Offline-Verifikation, Anti-Replay, Revocation",Phase 6,C+D,P3,21,,E13,Backlog
+Story,US-E24-1,E24 Door-Hardware,Hardware-Anbindung Glattbrugg,"Scanner/Tuersteuerung, Zutritts-Logs, Fallback",Phase 6,C+D,P3,13,,E23,Backlog
+Story,US-E25-1,E25 Admin-Voll,Admin Vollausbau,"Finanzen, Liga/Turnier-Mgmt, Pricing-Rules, RBAC, Audit, GDPR",Phase 7b,C,P2,34,,"E18,E21,E22,E14",Backlog
+Story,US-E26-1,E26 Security,Security-Review vor Live,"Pen-/Code-Review, Consent-/Loesch-Workflows, Backup-Restore-Test",Uebergreifend,D,P1,13,,E14,Backlog
+Story,US-E27-1,E27 Ops,Monitoring & Backups,"Sentry, Backups, CI/CD-Tests",Uebergreifend,C,P1,8,,E11,Backlog

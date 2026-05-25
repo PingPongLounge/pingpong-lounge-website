@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Pong Lounge — Umsetzungs-Board</title>
+<style>
+  :root{
+    --bg:#0d0f14;--panel:#151922;--panel2:#1c212d;--line:#2a3140;--txt:#e8ecf4;--muted:#9aa6bd;
+    --A:#36d6a0;--B:#4d9fff;--C:#ff9f43;--D:#ff5a5a;--accent:#ff5a3c;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;line-height:1.5}
+  header{padding:22px 26px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(13,15,20,.96);backdrop-filter:blur(8px);z-index:20}
+  .ttl{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800}
+  .ball{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,var(--accent));box-shadow:0 0 16px rgba(255,90,60,.5)}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:14px}
+  .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+  .seg button{background:none;border:none;color:var(--muted);padding:7px 13px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600}
+  .seg button.active{background:var(--accent);color:#fff}
+  .lanes{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .lf{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:12.5px;font-weight:600;user-select:none}
+  .lf .dot{width:10px;height:10px;border-radius:50%}
+  .lf.off{opacity:.35}
+  .lbl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-right:2px}
+
+  main{padding:20px 26px 80px;overflow-x:auto}
+  .board{display:flex;gap:14px;align-items:flex-start;min-height:60vh}
+  .col{flex:0 0 290px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .col h3{margin:2px 4px 12px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+  .col h3 .cnt{color:var(--muted);font-weight:600;font-size:11px;background:var(--panel2);padding:2px 8px;border-radius:8px}
+  .col .goal{font-size:11.5px;color:var(--muted);margin:-6px 4px 12px;line-height:1.45}
+
+  .card{background:var(--panel2);border:1px solid var(--line);border-left-width:3px;border-radius:10px;padding:11px 12px;margin-bottom:9px;cursor:default;transition:.12s}
+  .card:hover{border-color:#3a4152}
+  .card .k{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .card .s{font-weight:650;margin:3px 0 7px;font-size:13px;line-height:1.35}
+  .card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chip{font-size:10px;padding:2px 7px;border-radius:6px;font-weight:700}
+  .sp{background:rgba(255,255,255,.07);color:var(--txt)}
+  .prio{background:rgba(255,255,255,.06);color:var(--muted)}
+  .lane-chip{color:#0d0f14}
+  .epic.card{cursor:pointer}
+  .epic .s{font-size:13.5px}
+  .stories{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px;display:none}
+  .epic.open .stories{display:block}
+  .st{font-size:11.5px;color:var(--muted);padding:5px 7px;border-radius:7px;background:rgba(0,0,0,.18);margin-bottom:5px;border-left:2px solid var(--line)}
+  .st b{color:var(--txt);font-weight:600}
+  .twist{float:right;color:var(--muted);font-size:11px}
+  .pt{font-size:10px;color:var(--muted)}
+  .alt{background:linear-gradient(180deg,rgba(77,159,255,.08),var(--panel2))}
+
+  .summary{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+  .sumc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:180px}
+  .sumc .big{font-size:22px;font-weight:800}
+  .sumc .cap{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+  .note{color:var(--muted);font-size:12px;margin:14px 2px 0;max-width:900px;line-height:1.5}
+  @media(max-width:700px){.col{flex-basis:80vw}}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl"><span class="ball"></span> Ping Pong Lounge — Umsetzungs-Board</div>
+  <div class="sub">Founder-led / AI-assisted · 27 Epics · 7 Phasen · 6–8-Wochen-Sprintfenster (Phase 1 + Start Phase 2)</div>
+  <div class="controls">
+    <div><span class="lbl">Ansicht</span>
+      <span class="seg"><button id="vSprint" class="active" onclick="setView('sprint')">Sprint-Plan</button><button id="vPhase" onclick="setView('phase')">Epic-Backlog (Phasen)</button></span>
+    </div>
+    <div><span class="lbl">Lanes</span>
+      <span class="lanes" id="laneFilter"></span>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="summary" id="summary"></div>
+  <div class="board" id="board"></div>
+  <div class="note" id="note"></div>
+</main>
+
+<script>
+const LANES={
+  A:{c:'#36d6a0',label:'A · Selbst (Founder+Claude)'},
+  B:{c:'#4d9fff',label:'B · Ocio (Saurabh)'},
+  C:{c:'#ff9f43',label:'C · Echter Dev'},
+  D:{c:'#ff5a5a',label:'D · Nicht ohne Review'}
+};
+function primary(lane){return lane.charAt(0);} // "A+D" -> A for color
+
+// Epics
+const EPICS=[
+ {k:'E1',s:'Projekt- & Tech-Foundation',ph:'Phase 1',lane:'A',pr:'P0',sp:8,pt:'3–4 F'},
+ {k:'E2',s:'Design-System & Brand (mobile-first)',ph:'Phase 1',lane:'A',pr:'P0',sp:13,pt:'4–5 F'},
+ {k:'E3',s:'Public-/Marketing-Seiten',ph:'Phase 1',lane:'A',pr:'P0',sp:21,pt:'7–9 F'},
+ {k:'E4',s:'Locations (inkl. Glattbrugg)',ph:'Phase 1',lane:'A',pr:'P0',sp:8,pt:'3 F'},
+ {k:'E5',s:'Content, SEO, Analytics, Performance',ph:'Phase 1',lane:'A',pr:'P0',sp:8,pt:'3 F'},
+ {k:'E6',s:'Lead-/Anfrage-Funnel (ohne Payment)',ph:'Phase 1',lane:'A',pr:'P0',sp:8,pt:'3 F'},
+ {k:'E7',s:'Legal & Consent (revDSG/GDPR)',ph:'Phase 1',lane:'A+D',pr:'P0',sp:5,pt:'2 F'},
+ {k:'E8',s:'Event-Preisrechner (Frontend)',ph:'Phase 4',lane:'A',pr:'P0',sp:13,pt:'5 F'},
+ {k:'E9',s:'Event-Anfrage / Lead-Management',ph:'Phase 4',lane:'A',pr:'P0',sp:5,pt:'2 F'},
+ {k:'E10',s:'Build-vs-Buy-Entscheidung & Booking-Spec',ph:'Phase 2',lane:'A',pr:'P1',sp:5,pt:'2 F'},
+ {k:'E11',s:'Backend-Foundation & Datenmodell',ph:'Phase 2',lane:'C',pr:'P1',sp:21,pt:'8–10 D'},
+ {k:'E12',s:'Accounts / Auth / Gast-Checkout',ph:'Phase 2',lane:'C',pr:'P1',sp:13,pt:'5–7 D'},
+ {k:'E13',s:'Booking-Core (Holds/Concurrency)',ph:'Phase 2',lane:'C+D',pr:'P1',sp:34,pt:'12–15 D'},
+ {k:'E14',s:'Payments (Stripe/TWINT)',ph:'Phase 2',lane:'C+D',pr:'P1',sp:21,pt:'8–10 D'},
+ {k:'E15',s:'Tisch buchen online (Single/Multi)',ph:'Phase 2',lane:'C+D',pr:'P1',sp:13,pt:'5–7 D'},
+ {k:'E16',s:'ALT: Ocio-Integration (statt E11–E15)',ph:'Phase 2',lane:'B',pr:'P1',sp:21,pt:'Saurabh',alt:true},
+ {k:'E17',s:'Buchungsbestätigung + E-Mail + Storno',ph:'Phase 2',lane:'C',pr:'P1',sp:8,pt:'3–4 D'},
+ {k:'E18',s:'Admin-Basis',ph:'Phase 7',lane:'C',pr:'P1',sp:21,pt:'8–10 D'},
+ {k:'E19',s:'Open Play online (Capacity)',ph:'Phase 3',lane:'C',pr:'P2',sp:21,pt:'8 D'},
+ {k:'E20',s:'Event-Buchung + Anzahlung',ph:'Phase 4',lane:'C+D',pr:'P2',sp:13,pt:'5–6 D'},
+ {k:'E21',s:'Liga-System',ph:'Phase 5',lane:'C',pr:'P2',sp:34,pt:'12–15 D'},
+ {k:'E22',s:'Turnier-System',ph:'Phase 5',lane:'C',pr:'P2',sp:21,pt:'8–10 D'},
+ {k:'E23',s:'QR-Token-System & Verifikation (Glattbrugg)',ph:'Phase 6',lane:'C+D',pr:'P3',sp:21,pt:'8–10 D'},
+ {k:'E24',s:'Door-/Access-Hardware Glattbrugg',ph:'Phase 6',lane:'C+D',pr:'P3',sp:13,pt:'5–8 D'},
+ {k:'E25',s:'Admin-Dashboard Vollausbau',ph:'Phase 7',lane:'C',pr:'P2',sp:34,pt:'12–15 D'},
+ {k:'E26',s:'Security & Compliance Hardening',ph:'Übergreifend',lane:'D',pr:'P1',sp:13,pt:'5–8 D'},
+ {k:'E27',s:'Observability / Ops / Backups / CI-CD',ph:'Übergreifend',lane:'C',pr:'P1',sp:8,pt:'3–5 D'}
+];
+
+// Stories (epic, summary, lane, sp, sprint)
+const STORIES=[
+ {e:'E1',k:'US-E1-1',s:'Projekt-Setup (Framework/Repo/Hosting)',lane:'A',sp:3,sr:'Sprint 1'},
+ {e:'E1',k:'US-E1-2',s:'Automatisches Deployment bei Commit',lane:'A',sp:3,sr:'Sprint 1'},
+ {e:'E1',k:'US-E1-3',s:'Domain + HTTPS',lane:'A',sp:2,sr:'Sprint 1'},
+ {e:'E2',k:'US-E2-1',s:'Mobile-first Design-System',lane:'A',sp:5,sr:'Sprint 1'},
+ {e:'E2',k:'US-E2-2',s:'Klare moderne Navigation',lane:'A',sp:5,sr:'Sprint 1'},
+ {e:'E2',k:'US-E2-3',s:'Plattform-Look (kein Vereins-Look)',lane:'A',sp:3,sr:'Sprint 1'},
+ {e:'E3',k:'US-E3-1',s:'Startseite / Discovery',lane:'A',sp:5,sr:'Sprint 1'},
+ {e:'E3',k:'US-E3-2',s:'Info-Seiten Liga & Turniere',lane:'A',sp:3,sr:'Sprint 2'},
+ {e:'E3',k:'US-E3-3',s:'Open-Play-Infoseite',lane:'A',sp:3,sr:'Sprint 2'},
+ {e:'E3',k:'US-E3-4',s:'About & Kontakt',lane:'A',sp:3,sr:'Sprint 2'},
+ {e:'E3',k:'US-E3-5',s:'Buchen-Hub',lane:'A',sp:5,sr:'Sprint 2'},
+ {e:'E4',k:'US-E4-1',s:'Locations-Übersicht',lane:'A',sp:3,sr:'Sprint 2'},
+ {e:'E4',k:'US-E4-2',s:'Standort-Detail (Glattbrugg)',lane:'A',sp:3,sr:'Sprint 2'},
+ {e:'E4',k:'US-E4-3',s:'Pflegbare Standortdaten',lane:'A',sp:2,sr:'Sprint 2'},
+ {e:'E8',k:'US-E8-1',s:'Event-Pakete anzeigen',lane:'A',sp:5,sr:'Sprint 3'},
+ {e:'E8',k:'US-E8-2',s:'Live-Preis-Estimate',lane:'A',sp:5,sr:'Sprint 3'},
+ {e:'E8',k:'US-E8-3',s:'Konfigurierbare Preisregeln',lane:'A',sp:3,sr:'Sprint 3'},
+ {e:'E9',k:'US-E9-1',s:'Anfrage aus Estimate absenden',lane:'A',sp:3,sr:'Sprint 3'},
+ {e:'E9',k:'US-E9-2',s:'Strukturierte Lead-Daten',lane:'A',sp:2,sr:'Sprint 3'},
+ {e:'E6',k:'US-E6-1',s:'Tisch/Training anfragen (ohne Payment)',lane:'A',sp:3,sr:'Sprint 3'},
+ {e:'E6',k:'US-E6-2',s:'Zuverlässiger Mailversand',lane:'A',sp:2,sr:'Sprint 3'},
+ {e:'E6',k:'US-E6-3',s:'Newsletter-Anmeldung',lane:'A',sp:2,sr:'Sprint 3'},
+ {e:'E5',k:'US-E5-1',s:'SEO-Grundlagen',lane:'A',sp:3,sr:'Sprint 4'},
+ {e:'E5',k:'US-E5-2',s:'Analytics + Event-Tracking',lane:'A',sp:2,sr:'Sprint 4'},
+ {e:'E5',k:'US-E5-3',s:'Performance mobil',lane:'A',sp:3,sr:'Sprint 4'},
+ {e:'E7',k:'US-E7-1',s:'Impressum/AGB/Datenschutz',lane:'A+D',sp:3,sr:'Sprint 4'},
+ {e:'E7',k:'US-E7-2',s:'Cookie-/Consent-Banner',lane:'A+D',sp:2,sr:'Sprint 4'},
+ {e:'E10',k:'US-E10-1',s:'Ocio-Status klären',lane:'A',sp:2,sr:'Sprint 4'},
+ {e:'E10',k:'US-E10-2',s:'Booking-Spezifikation',lane:'A',sp:3,sr:'Sprint 4'},
+ {e:'E11',k:'US-E11-1',s:'Datenmodell Kern',lane:'C',sp:8,sr:'Backlog'},
+ {e:'E11',k:'US-E11-2',s:'API-Grundstruktur',lane:'C',sp:8,sr:'Backlog'},
+ {e:'E11',k:'US-E11-3',s:'EU/CH-Hosting',lane:'C',sp:5,sr:'Backlog'},
+ {e:'E12',k:'US-E12-1',s:'Login & Gast-Checkout',lane:'C',sp:13,sr:'Backlog'},
+ {e:'E13',k:'US-E13-1',s:'Verfügbarkeit & Doppelbuchungsschutz',lane:'C+D',sp:34,sr:'Backlog'},
+ {e:'E14',k:'US-E14-1',s:'Stripe/TWINT + Webhooks',lane:'C+D',sp:21,sr:'Backlog'},
+ {e:'E15',k:'US-E15-1',s:'Online-Buchungs-Flow',lane:'C+D',sp:13,sr:'Backlog'},
+ {e:'E16',k:'US-E16-1',s:'Ocio einbinden',lane:'B',sp:21,sr:'Backlog'},
+ {e:'E18',k:'US-E18-1',s:'Buchungsverwaltung (Admin-Basis)',lane:'C',sp:21,sr:'Backlog'},
+ {e:'E19',k:'US-E19-1',s:'Open Play online',lane:'C',sp:21,sr:'Backlog'},
+ {e:'E20',k:'US-E20-1',s:'Event-Buchung + Anzahlung',lane:'C+D',sp:13,sr:'Backlog'},
+ {e:'E21',k:'US-E21-1',s:'Liga-System',lane:'C',sp:34,sr:'Backlog'},
+ {e:'E22',k:'US-E22-1',s:'Turnier-System',lane:'C',sp:21,sr:'Backlog'},
+ {e:'E23',k:'US-E23-1',s:'QR-Pass & Verifikation',lane:'C+D',sp:21,sr:'Backlog'},
+ {e:'E24',k:'US-E24-1',s:'Hardware-Anbindung Glattbrugg',lane:'C+D',sp:13,sr:'Backlog'},
+ {e:'E25',k:'US-E25-1',s:'Admin Vollausbau',lane:'C',sp:34,sr:'Backlog'},
+ {e:'E26',k:'US-E26-1',s:'Security-Review vor Live',lane:'D',sp:13,sr:'Backlog'},
+ {e:'E27',k:'US-E27-1',s:'Monitoring & Backups',lane:'C',sp:8,sr:'Backlog'}
+];
+
+const SPRINTS={
+ 'Sprint 1':'Wo 1–2 · Fundament & Design',
+ 'Sprint 2':'Wo 3–4 · Public-Seiten & Locations',
+ 'Sprint 3':'Wo 5–6 · Preisrechner & Lead-Funnel',
+ 'Sprint 4':'Wo 7–8 · SEO/Legal/Launch + Entscheidung',
+ 'Backlog':'ab Wo 9 · Buchungskern (Dev / Ocio)'
+};
+const PHASES=['Phase 1','Phase 2','Phase 3','Phase 4','Phase 5','Phase 6','Phase 7','Übergreifend'];
+
+let view='sprint';
+let active={A:true,B:true,C:true,D:true};
+
+function laneChip(lane){
+  const p=primary(lane);
+  return `<span class="chip lane-chip" style="background:${LANES[p].c}">${lane}</span>`;
+}
+function laneOK(lane){return active[primary(lane)];}
+
+function renderLaneFilter(){
+  const el=document.getElementById('laneFilter');
+  el.innerHTML=Object.keys(LANES).map(k=>
+    `<span class="lf ${active[k]?'':'off'}" onclick="toggleLane('${k}')"><span class="dot" style="background:${LANES[k].c}"></span>${LANES[k].label}</span>`
+  ).join('');
+}
+function toggleLane(k){active[k]=!active[k];renderLaneFilter();render();}
+function setView(v){view=v;document.getElementById('vSprint').classList.toggle('active',v==='sprint');document.getElementById('vPhase').classList.toggle('active',v==='phase');render();}
+
+function renderSummary(){
+  const f=STORIES.filter(s=>laneOK(s.lane));
+  const founderSP=EPICS.filter(e=>primary(e.lane)==='A'&&laneOK(e.lane)).reduce((a,e)=>a+e.sp,0);
+  const devSP=EPICS.filter(e=>['C','D'].includes(primary(e.lane))&&laneOK(e.lane)).reduce((a,e)=>a+e.sp,0);
+  const ocioSP=EPICS.filter(e=>primary(e.lane)==='B'&&laneOK(e.lane)).reduce((a,e)=>a+e.sp,0);
+  document.getElementById('summary').innerHTML=`
+    <div class="sumc"><div class="big" style="color:var(--A)">~36</div><div class="cap">Founder-Tage (Lane A)</div></div>
+    <div class="sumc"><div class="big" style="color:var(--A)">${founderSP}</div><div class="cap">SP selbst baubar</div></div>
+    <div class="sumc"><div class="big" style="color:var(--C)">~130</div><div class="cap">Dev-Tage (Custom-Pfad)</div></div>
+    <div class="sumc"><div class="big" style="color:var(--C)">${devSP}</div><div class="cap">SP Dev/Review</div></div>
+    <div class="sumc"><div class="big" style="color:var(--B)">${ocioSP}</div><div class="cap">SP Ocio-Pfad (ALT)</div></div>`;
+}
+
+function storyCard(st){
+  return `<div class="card" style="border-left-color:${LANES[primary(st.lane)].c}">
+    <div class="k">${st.k}</div><div class="s">${st.s}</div>
+    <div class="meta">${laneChip(st.lane)}<span class="chip sp">${st.sp} SP</span></div></div>`;
+}
+function epicCard(e){
+  const kids=STORIES.filter(s=>s.e===e.k);
+  const stHtml=kids.map(s=>`<div class="st"><b>${s.k}</b> ${s.s} · ${s.sp} SP</div>`).join('')||'<div class="st">Stories werden vor Sprint detailliert</div>';
+  return `<div class="card epic ${e.alt?'alt':''}" style="border-left-color:${LANES[primary(e.lane)].c}" onclick="this.classList.toggle('open')">
+    <span class="twist">▾</span><div class="k">${e.k} · ${e.pr}</div><div class="s">${e.s}</div>
+    <div class="meta">${laneChip(e.lane)}<span class="chip sp">${e.sp} SP</span><span class="pt">${e.pt}</span></div>
+    <div class="stories">${stHtml}</div></div>`;
+}
+
+function render(){
+  renderSummary();
+  const board=document.getElementById('board');
+  if(view==='sprint'){
+    board.innerHTML=Object.keys(SPRINTS).map(spr=>{
+      const items=STORIES.filter(s=>s.sr===spr&&laneOK(s.lane));
+      const sp=items.reduce((a,s)=>a+s.sp,0);
+      return `<div class="col"><h3>${spr}<span class="cnt">${sp} SP</span></h3>
+        <div class="goal">${SPRINTS[spr]}</div>
+        ${items.map(storyCard).join('')||'<div class="goal">—</div>'}</div>`;
+    }).join('');
+    document.getElementById('note').textContent='Sprint-Plan: Phase 1 + Phase 4a (Preisrechner) + Start Phase 2 (Entscheidung). Velocity-Annahme ~22–26 SP/Sprint (Founder + Claude). Die Backlog-Spalte (ab Wo 9) ist der dev-/Ocio-abhängige Buchungskern — nicht founder-allein.';
+  }else{
+    board.innerHTML=PHASES.map(ph=>{
+      const items=EPICS.filter(e=>e.ph===ph&&laneOK(e.lane));
+      const sp=items.reduce((a,e)=>a+e.sp,0);
+      if(items.length===0)return '';
+      return `<div class="col"><h3>${ph}<span class="cnt">${sp} SP</span></h3>
+        ${items.map(epicCard).join('')}</div>`;
+    }).join('');
+    document.getElementById('note').textContent='Epic-Backlog nach Phase. Klicke ein Epic, um seine User Stories zu sehen. E16 (blau) ist die Ocio-Alternative zu E11–E15. Lane-Filter oben blendet selbst-/dev-/review-pflichtige Arbeit ein/aus.';
+  }
+}
+renderLaneFilter();render();
+</script>
+</body>
+</html>

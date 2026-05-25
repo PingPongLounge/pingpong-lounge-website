@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Pong Lounge — Buchen Wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF00C8;--pink6:#E000B0;--violet:#7A3CFF;--turq:#1FD1C4;--green:#39FF14;--ink:#0A0A0C;--s850:#101114;--s800:#15161A;--s750:#1C1E23;
+    --b6:#26282E;--b5:#34373F;--cream:#F5F1E8;--cream3:#B4B2AC;--grey:#7E8088;
+    --hobby:#2FD08A;--locker:#3FA9FF;--fortg:#FF9F2E;
+    --disp:'League Spartan','Arial Narrow',sans-serif;--body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#050506;color:var(--cream);font-family:var(--body);font-size:15px;line-height:1.55}
+
+  .toolbar{position:sticky;top:0;z-index:100;background:rgba(5,5,6,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--b6);padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .toolbar .t{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:15px;margin-right:auto}
+  .toolbar .t small{display:block;font-weight:400;font-family:var(--body);color:var(--grey);font-size:11px;text-transform:none;letter-spacing:0}
+  .seg{display:flex;gap:3px;background:var(--s800);border:1px solid var(--b6);border-radius:10px;padding:3px}
+  .seg button{background:none;border:none;color:var(--cream3);padding:7px 14px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;font-family:var(--body)}
+  .seg button.on{background:var(--pink);color:#000}
+  .toggle{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--cream3);cursor:pointer;user-select:none}
+  .toggle input{accent-color:var(--pink)}
+
+  .canvas{display:flex;justify-content:center;padding:26px 16px 80px}
+  #stage{width:100%;background:var(--ink);position:relative}
+  #stage.mobile{max-width:390px;border:1px solid var(--b5);border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);padding-bottom:78px}
+  #stage.desktop{max-width:1280px;border:1px solid var(--b6);border-radius:14px;overflow:hidden}
+
+  .anno{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:10px;color:var(--pink);background:rgba(255,0,200,.1);border:1px solid rgba(255,0,200,.4);border-radius:6px;padding:3px 8px;display:inline-block}
+  .annobar{padding:10px 16px 0}
+  body.noanno .annobar{display:none}
+
+  /* ── SHARED TOKENS ── */
+  .sect{display:block;padding:28px 18px;border-bottom:1px solid var(--b6)}
+  .eyebrow{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.22em;font-size:11px;color:var(--pink)}
+  .eyebrow.turq{color:var(--turq)}
+  .h2{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:24px;letter-spacing:-.01em;margin:4px 0 0}
+  .ghost{background:none;border:none;color:var(--pink);font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:12px;cursor:pointer;padding:0}
+  .btn{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;border-radius:999px;padding:13px 24px;border:1.5px solid transparent;cursor:pointer;transition:.15s}
+  .btn-p{background:transparent;color:var(--pink);border-color:var(--pink);box-shadow:0 0 18px rgba(255,0,200,.18)}
+  .btn-fill{background:var(--pink);color:#000;border-color:var(--pink);box-shadow:0 0 22px rgba(255,0,200,.35)}
+  .btn-turq{background:transparent;color:var(--turq);border-color:var(--turq)}
+  .btn-turq-fill{background:var(--turq);color:#000;border-color:var(--turq);box-shadow:0 0 22px rgba(31,209,196,.35)}
+  .btn-s{background:transparent;color:var(--cream3);border-color:var(--b5)}
+  .secthead{display:flex;justify-content:space-between;align-items:flex-end}
+
+  /* ── HEADER ── */
+  .hdr{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--b6);background:rgba(10,10,12,.96);backdrop-filter:blur(10px)}
+  .logoimg{height:30px;width:auto;display:block}
+  .navpill{display:none;gap:4px;margin:0 auto;border:1px solid rgba(255,0,200,.45);border-radius:999px;padding:7px 8px}
+  .navpill a{color:var(--cream);font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px;padding:5px 12px;border-radius:999px;text-decoration:none;cursor:pointer}
+  .navpill a.act{color:var(--pink)}
+  .burger{font-size:20px;cursor:pointer}
+
+  /* ── HERO (same pattern as homepage) ── */
+  .hero{position:relative;min-height:86vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 72px;overflow:hidden;background:#0a0a0c}
+  .herovideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#101114}
+  .heroshade{position:absolute;inset:0;z-index:1;background:
+    linear-gradient(180deg,rgba(10,10,12,.14),rgba(10,10,12,.52) 55%,rgba(10,10,12,.97)),
+    radial-gradient(circle at 76% 20%,rgba(122,60,255,.28),transparent 58%),
+    radial-gradient(circle at 10% 95%,rgba(31,209,196,.1),transparent 45%)}
+  .herocontent{position:relative;z-index:2}
+  .hero .eyebrow{margin-bottom:8px}
+  .hero .h{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:46px;line-height:.9;letter-spacing:-.02em}
+  .hero .h .tq{-webkit-text-fill-color:transparent;-webkit-text-stroke:1.5px var(--turq);filter:drop-shadow(0 0 3px rgba(31,209,196,.25))}
+  .hero .sub{color:var(--cream3);font-size:14px;margin:8px 0 20px}
+  .hero-ctas{display:flex;flex-direction:column;gap:10px}
+  .scrollcue{position:absolute;left:50%;bottom:18px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--cream3);font-family:var(--disp);text-transform:uppercase;letter-spacing:.22em;font-size:9.5px;animation:bob 1.8s ease-in-out infinite;transform:translateX(-50%)}
+  .scrollcue svg{width:18px;height:18px}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+
+  /* hero CTA buttons */
+  .cta-main{width:100%;padding:16px 20px;border-radius:14px;font-family:var(--disp);font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:16px;cursor:pointer;border:1.5px solid transparent;display:flex;align-items:center;justify-content:space-between}
+  .cta-main.tq{background:transparent;color:var(--turq);border-color:var(--turq)}
+  .cta-main.pk{background:transparent;color:var(--pink);border-color:var(--pink)}
+  .cta-main .arrow{font-size:20px}
+  .cta-main .cta-desc{font-family:var(--body);font-weight:400;font-size:12px;text-transform:none;letter-spacing:0;opacity:.7;margin-top:2px}
+  .cta-main-inner{text-align:left}
+
+  /* ── OPEN GAME (MAIN SECTION) ── */
+  .og-live-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(31,209,196,.12);border:1px solid rgba(31,209,196,.4);border-radius:999px;padding:5px 12px;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:10px;color:var(--turq);margin-bottom:12px}
+  .og-live-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--turq);box-shadow:0 0 6px var(--turq);animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+  .og-session{display:flex;align-items:center;gap:0;background:var(--s800);border:1px solid var(--b6);border-radius:14px;overflow:hidden;margin-top:10px;cursor:pointer;transition:.15s}
+  .og-session:hover{border-color:var(--turq);box-shadow:0 0 0 1px rgba(31,209,196,.3)}
+  .og-session:active{transform:scale(.99)}
+  .og-time{font-family:var(--disp);font-weight:900;font-size:20px;padding:16px 14px;min-width:72px;border-right:1px solid var(--b6);text-align:center;line-height:1}
+  .og-time small{display:block;font-size:9px;font-weight:300;letter-spacing:.15em;color:var(--cream3);margin-top:2px}
+  .og-info{flex:1;padding:14px}
+  .og-loc{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:14px;letter-spacing:-.01em}
+  .og-meta{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+  .og-tag{font-size:10px;font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--cream3);background:var(--s750);border-radius:4px;padding:2px 6px}
+  .og-tag.level{color:var(--cream)}
+  .og-right{padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;border-left:1px solid var(--b6)}
+  .og-spots{font-family:var(--disp);font-weight:700;font-size:12px;color:var(--turq);text-align:center;line-height:1.1}
+  .og-spots small{display:block;font-size:9px;color:var(--cream3);font-weight:400}
+  .og-join{background:var(--turq);color:#000;border:none;font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.06em;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .og-join:hover{box-shadow:0 0 14px rgba(31,209,196,.5)}
+
+  /* nearly full row */
+  .og-session.hot .og-time{color:var(--pink)}
+  .og-session.hot .og-spots{color:var(--pink)}
+
+  /* ── QUICK BOOKING ── */
+  .qb-form{background:var(--s800);border:1px solid var(--b6);border-radius:16px;overflow:hidden;margin-top:14px}
+  .qb-field{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid var(--b6);cursor:pointer}
+  .qb-field:last-of-type{border-bottom:none}
+  .qb-field:hover{background:var(--s750)}
+  .qb-label{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--cream3)}
+  .qb-val{font-family:var(--disp);font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px}
+  .qb-val .ch{color:var(--pink)}
+  .qb-arrow{color:var(--grey);font-size:14px}
+  .qb-submit{width:100%;padding:16px;background:var(--pink);color:#000;border:none;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:16px;cursor:pointer;box-shadow:0 0 24px rgba(255,0,200,.3)}
+  .qb-submit:hover{background:var(--pink6);box-shadow:0 0 34px rgba(255,0,200,.5)}
+
+  /* ── TRAINING ── */
+  .training-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .tcard{background:var(--s800);border:1px solid var(--b6);border-radius:14px;padding:20px 16px;cursor:pointer;transition:.15s}
+  .tcard:hover{border-color:var(--violet);box-shadow:0 0 0 1px rgba(122,60,255,.3)}
+  .tcard .ic{font-size:28px;margin-bottom:10px}
+  .tcard .tt{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:14px;letter-spacing:-.01em}
+  .tcard .ds{color:var(--cream3);font-size:12px;margin-top:4px;line-height:1.4}
+  .tcard .pr{font-family:var(--disp);font-weight:700;font-size:13px;color:var(--violet);margin-top:10px}
+
+  /* ── FAQ ── */
+  .faq-item{border-bottom:1px solid var(--b6);padding:0}
+  .faq-q{display:flex;align-items:center;justify-content:space-between;padding:16px 0;cursor:pointer;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:13px}
+  .faq-q .ic{color:var(--pink);font-size:18px;transition:.2s}
+  .faq-item.open .faq-q .ic{transform:rotate(45deg)}
+  .faq-a{color:var(--cream3);font-size:13.5px;line-height:1.6;padding-bottom:14px;display:none}
+  .faq-item.open .faq-a{display:block}
+
+  /* ── BOTTOM NAV ── */
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:390px;z-index:60;display:flex;justify-content:space-around;align-items:flex-end;background:rgba(16,17,20,.98);backdrop-filter:blur(10px);border-top:1px solid var(--b6);padding:9px 6px 12px}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;color:var(--cream);font-family:var(--disp);text-transform:uppercase;letter-spacing:.05em;font-size:9px;text-decoration:none;cursor:pointer}
+  .tabbar a svg{width:21px;height:21px;stroke:var(--cream)}
+  .tabbar a.act{color:var(--pink)}
+  .tabbar a.act svg{stroke:var(--pink)}
+  .tabbar a.fab{font-size:9px;color:var(--cream)}
+  #stage.desktop .tabbar{display:none}
+
+  /* ── DESKTOP ── */
+  #stage.desktop .hdr .navpill{display:flex}
+  #stage.desktop .hdr .burger{display:none}
+  #stage.desktop .hdr .hdr-book{display:inline-block}
+  #stage.desktop .sect,#stage.desktop .hero{padding-left:54px;padding-right:54px}
+  #stage.desktop .hero{min-height:92vh;padding-bottom:88px}
+  #stage.desktop .hero .h{font-size:84px;max-width:840px}
+  #stage.desktop .hero-ctas{flex-direction:row}
+  #stage.desktop .cta-main{width:auto;min-width:240px}
+  #stage.desktop .og-sessions-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #stage.desktop .training-cards{grid-template-columns:repeat(4,1fr)}
+  #stage.desktop .h2{font-size:32px}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="t">Buchen — Page Wireframe<small>Ping Pong Lounge · mid-fidelity · Mobile-first</small></div>
+  <div class="seg">
+    <button id="bM" class="on" onclick="setDevice('mobile')">📱 Mobile</button>
+    <button id="bD" onclick="setDevice('desktop')">🖥 Desktop</button>
+  </div>
+  <label class="toggle"><input type="checkbox" id="annoChk" checked onchange="document.body.classList.toggle('noanno',!this.checked)"> Annotationen</label>
+</div>
+
+<div class="canvas">
+<div id="stage" class="mobile">
+
+  <!-- HEADER -->
+  <div class="annobar"><span class="anno">00 · S-Header (sticky)</span></div>
+  <div class="hdr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <nav class="navpill"><a>Home</a><a class="act">Buchen</a><a>Liga</a><a>Events</a><a>Shop</a></nav>
+    <button class="btn btn-p hdr-book" style="margin-left:auto;font-size:13px;padding:9px 18px">Tisch buchen</button>
+    <span class="burger">☰</span>
+  </div>
+
+  <!-- HERO -->
+  <div class="annobar"><span class="anno">01 · S-Hero — Vollbild Bild/Video · Headline unten · Scroll-Cue</span></div>
+  <div class="hero">
+    <div class="herovideo" style="background:#101114"></div>
+    <!-- ↑ HIER: <video autoplay muted loop> mit buchen-hero.mp4 ersetzen -->
+    <div class="heroshade"></div>
+    <div class="herocontent">
+      <div class="eyebrow turq">Spielen · Buchen · Jetzt</div>
+      <div class="h">Spielen<br>wann du<br><span class="tq">willst.</span></div>
+      <div class="sub">Einfach. Spontan. Jederzeit.</div>
+      <div class="hero-ctas">
+        <button class="cta-main tq">
+          <div class="cta-main-inner">
+            <div>Open Game</div>
+            <div class="cta-desc">Spontan mitspielen · Sessions live</div>
+          </div>
+          <span class="arrow">→</span>
+        </button>
+        <button class="cta-main pk">
+          <div class="cta-main-inner">
+            <div>Tisch buchen</div>
+            <div class="cta-desc">Fix reservieren · allein oder mit Gruppe</div>
+          </div>
+          <span class="arrow">→</span>
+        </button>
+      </div>
+    </div>
+    <div class="scrollcue"><span>Entdecken</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+
+  <!-- ══ OPEN GAME (DOMINANT) ══ -->
+  <div class="annobar"><span class="anno">02 · S-OpenGame — HAUPTSEKTION · live sessions · join flow</span></div>
+  <div class="sect" style="padding-top:22px">
+    <div class="og-live-badge"><span class="dot"></span>Live heute</div>
+    <div class="secthead">
+      <div><div class="eyebrow turq">Community</div><div class="h2">Open Game</div></div>
+      <button class="ghost">Alle →</button>
+    </div>
+    <div style="color:var(--cream3);font-size:13px;margin:6px 0 14px;max-width:340px">Spieler suchen Mitspieler — tritt einer laufenden Session bei oder starte deine eigene.</div>
+
+    <div id="og-sessions-grid">
+
+      <div class="og-session">
+        <div class="og-time">18:00<small>Heute</small></div>
+        <div class="og-info">
+          <div class="og-loc">Oerlikon</div>
+          <div class="og-meta">
+            <span class="og-tag level">Hobby</span>
+            <span class="og-tag">4 Tische</span>
+            <span class="og-tag">bis 20:00</span>
+          </div>
+        </div>
+        <div class="og-right">
+          <div class="og-spots">8<small>frei</small></div>
+          <button class="og-join">Join</button>
+        </div>
+      </div>
+
+      <div class="og-session">
+        <div class="og-time">18:30<small>Heute</small></div>
+        <div class="og-info">
+          <div class="og-loc">Oerlikon</div>
+          <div class="og-meta">
+            <span class="og-tag level">After Work</span>
+            <span class="og-tag">2 Tische</span>
+            <span class="og-tag">bis 20:30</span>
+          </div>
+        </div>
+        <div class="og-right">
+          <div class="og-spots">4<small>frei</small></div>
+          <button class="og-join">Join</button>
+        </div>
+      </div>
+
+      <div class="og-session hot">
+        <div class="og-time">19:00<small>Heute</small></div>
+        <div class="og-info">
+          <div class="og-loc">Langstrasse</div>
+          <div class="og-meta">
+            <span class="og-tag level">Locker</span>
+            <span class="og-tag">6 Tische</span>
+            <span class="og-tag">bis 22:00</span>
+          </div>
+        </div>
+        <div class="og-right">
+          <div class="og-spots" style="color:var(--pink)">2<small>frei</small></div>
+          <button class="og-join" style="background:var(--pink);color:#000">Join</button>
+        </div>
+      </div>
+
+      <div class="og-session">
+        <div class="og-time">20:00<small>Heute</small></div>
+        <div class="og-info">
+          <div class="og-loc">Oerlikon</div>
+          <div class="og-meta">
+            <span class="og-tag level">Fortgeschritten</span>
+            <span class="og-tag">3 Tische</span>
+            <span class="og-tag">bis 22:00</span>
+          </div>
+        </div>
+        <div class="og-right">
+          <div class="og-spots">12<small>frei</small></div>
+          <button class="og-join">Join</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- start own session -->
+    <div style="margin-top:14px;background:rgba(31,209,196,.06);border:1px solid rgba(31,209,196,.25);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:13px">Eigene Session</div>
+        <div style="color:var(--cream3);font-size:12px;margin-top:2px">Starte eine Runde · andere joinen</div>
+      </div>
+      <button class="btn btn-turq" style="font-size:13px;padding:10px 16px">+ Starten</button>
+    </div>
+  </div>
+
+  <!-- ══ QUICK BOOKING ══ -->
+  <div class="annobar"><span class="anno">03 · S-QuickBooking — minimal 4-field flow</span></div>
+  <div class="sect" style="padding-top:22px">
+    <div class="eyebrow">Reservierung</div>
+    <div class="h2" style="margin-bottom:14px">Tisch buchen</div>
+
+    <div class="qb-form">
+      <div class="qb-field">
+        <span class="qb-label">Standort</span>
+        <span class="qb-val"><span class="ch">Oerlikon</span> <span class="qb-arrow">›</span></span>
+      </div>
+      <div class="qb-field">
+        <span class="qb-label">Datum</span>
+        <span class="qb-val"><span class="ch">Heute, 25. Mai</span> <span class="qb-arrow">›</span></span>
+      </div>
+      <div class="qb-field">
+        <span class="qb-label">Uhrzeit</span>
+        <span class="qb-val"><span class="ch">19:00</span> <span class="qb-arrow">›</span></span>
+      </div>
+      <div class="qb-field">
+        <span class="qb-label">Tische</span>
+        <span class="qb-val"><span class="ch">1 Tisch</span> <span class="qb-arrow">›</span></span>
+      </div>
+      <button class="qb-submit">Verfügbarkeit prüfen →</button>
+    </div>
+
+    <div style="text-align:center;color:var(--grey);font-size:11.5px;margin-top:10px">Storno bis 24h vorher kostenlos</div>
+  </div>
+
+  <!-- ══ TRAINING ══ -->
+  <div class="annobar"><span class="anno">04 · S-Training — minimal entry · 2 options</span></div>
+  <div class="sect" style="padding-top:22px">
+    <div class="eyebrow">Entwicklung</div>
+    <div class="h2" style="margin-bottom:4px">Training</div>
+    <div style="color:var(--cream3);font-size:13px;margin-bottom:0">Verbessere dein Spiel mit professioneller Begleitung.</div>
+
+    <div class="training-cards">
+      <div class="tcard">
+        <div class="ic">🎯</div>
+        <div class="tt">Private<br>Coaching</div>
+        <div class="ds">1:1 mit Trainer. Technik, Taktik, Aufschlag.</div>
+        <div class="pr">Auf Anfrage</div>
+      </div>
+      <div class="tcard">
+        <div class="ic">👥</div>
+        <div class="tt">Gruppen<br>Training</div>
+        <div class="ds">2–6 Spieler. Strukturiertes Training. Effizient.</div>
+        <div class="pr">CHF 29 / 90 min</div>
+      </div>
+    </div>
+
+    <button class="btn btn-s" style="width:100%;margin-top:14px;border-radius:12px;font-size:13px;padding:12px">Training anfragen →</button>
+  </div>
+
+  <!-- ══ MINIMAL FAQ ══ -->
+  <div class="annobar"><span class="anno">05 · S-FAQ — minimal accordion · 3 questions</span></div>
+  <div class="sect" style="padding-top:22px">
+    <div class="eyebrow" style="margin-bottom:12px">FAQ</div>
+
+    <div class="faq-item open">
+      <div class="faq-q" onclick="toggleFaq(this)">Kann ich einfach vorbeikommen? <span class="ic">+</span></div>
+      <div class="faq-a">Ja — an QR-Standorten (Oerlikon, Glattbrugg) rund um die Uhr. An anderen Standorten empfehlen wir eine Vorab-Buchung, besonders abends und am Wochenende.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Wie funktioniert Open Game? <span class="ic">+</span></div>
+      <div class="faq-a">Open Game ist eine offene Spielsession — du joinst, spielst gegen andere Gäste, triffst neue Leute. Kein fester Partner nötig. Einfach reinklicken und mitspielen.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Welches Level brauche ich? <span class="ic">+</span></div>
+      <div class="faq-a">Jedes. Wir haben Sessions für alle Levels — von Hobby bis Fortgeschritten. Das Level wird bei jeder Session angezeigt. Für Anfänger empfehlen wir die Hobby- oder Locker-Sessions.</div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="tabbar">
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+    <a class="fab act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="9" r="6.4" fill="currentColor" stroke="none"/><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" fill="currentColor" stroke="none"/><circle cx="19.4" cy="4.9" r="2" fill="currentColor" stroke="none"/></svg>Buchen</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Shop</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11a7 7 0 0 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>Lokale</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</a>
+  </div>
+
+</div><!-- /stage -->
+</div><!-- /canvas -->
+
+<script>
+function setDevice(d){
+  const s=document.getElementById('stage');
+  s.className=d;
+  document.getElementById('bM').classList.toggle('on',d==='mobile');
+  document.getElementById('bD').classList.toggle('on',d==='desktop');
+  // desktop: 2-col sessions grid
+  document.getElementById('og-sessions-grid').style.display = d==='desktop' ? 'grid' : '';
+  document.getElementById('og-sessions-grid').style.gridTemplateColumns = d==='desktop' ? '1fr 1fr' : '';
+  document.getElementById('og-sessions-grid').style.gap = d==='desktop' ? '10px' : '';
+}
+function toggleFaq(el){
+  el.parentElement.classList.toggle('open');
+}
+</script>
+</body>
+</html>

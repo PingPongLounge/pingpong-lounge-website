@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Pong Lounge — Liga · Turniere · Locations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF00C8;--pink6:#E000B0;--violet:#7A3CFF;--turq:#1FD1C4;--green:#39FF14;--ink:#0A0A0C;--s850:#101114;--s800:#15161A;--s750:#1C1E23;
+    --b6:#26282E;--b5:#34373F;--cream:#F5F1E8;--cream3:#B4B2AC;--grey:#7E8088;
+    --disp:'League Spartan','Arial Narrow',sans-serif;--body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#050506;color:var(--cream);font-family:var(--body);font-size:15px;line-height:1.55}
+
+  .toolbar{position:sticky;top:0;z-index:100;background:rgba(5,5,6,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--b6);padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .toolbar .t{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:14px;margin-right:auto}
+  .toolbar .t small{display:block;font-weight:400;font-family:var(--body);color:var(--grey);font-size:11px;text-transform:none}
+  .seg{display:flex;gap:3px;background:var(--s800);border:1px solid var(--b6);border-radius:10px;padding:3px}
+  .seg button{background:none;border:none;color:var(--cream3);padding:7px 14px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;font-family:var(--body)}
+  .seg button.on{background:var(--pink);color:#000}
+  .vseg button.on{background:var(--violet);color:#fff}
+
+  .canvas{display:flex;justify-content:center;padding:26px 16px 80px}
+  #stage{width:100%;background:var(--ink);position:relative}
+  #stage.mobile{max-width:390px;border:1px solid var(--b5);border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);padding-bottom:78px}
+  #stage.desktop{max-width:1280px;border:1px solid var(--b6);border-radius:14px;overflow:hidden}
+
+  .anno{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:10px;color:var(--pink);background:rgba(255,0,200,.1);border:1px solid rgba(255,0,200,.4);border-radius:6px;padding:3px 8px;display:inline-block}
+  .annobar{padding:10px 16px 0}
+  body.noanno .annobar{display:none}
+
+  /* ── TOKENS ── */
+  .sect{display:block;padding:28px 18px;border-bottom:1px solid var(--b6)}
+  .eyebrow{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.22em;font-size:11px;color:var(--pink)}
+  .eyebrow.turq{color:var(--turq)}
+  .eyebrow.vi{color:var(--violet)}
+  .eyebrow.gr{color:var(--green)}
+  .h2{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:24px;letter-spacing:-.01em;margin:4px 0 0}
+  .secthead{display:flex;justify-content:space-between;align-items:flex-end}
+  .ghost{background:none;border:none;color:var(--pink);font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:12px;cursor:pointer;padding:0}
+  .btn{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;border-radius:999px;padding:13px 24px;border:1.5px solid transparent;cursor:pointer}
+  .btn-p{background:transparent;color:var(--pink);border-color:var(--pink);box-shadow:0 0 18px rgba(255,0,200,.18)}
+  .btn-fill{background:var(--pink);color:#000;border-color:var(--pink);box-shadow:0 0 22px rgba(255,0,200,.35)}
+  .btn-vi{background:transparent;color:var(--violet);border-color:var(--violet)}
+  .btn-turq{background:transparent;color:var(--turq);border-color:var(--turq)}
+
+  /* ── HEADER ── */
+  .hdr{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--b6);background:rgba(10,10,12,.96)}
+  .logoimg{height:30px;width:auto}
+  .navpill{display:none;gap:4px;margin:0 auto;border:1px solid rgba(255,0,200,.45);border-radius:999px;padding:7px 8px}
+  .navpill a{color:var(--cream);font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px;padding:5px 12px;border-radius:999px;text-decoration:none;cursor:pointer}
+  .navpill a.act{color:var(--pink)}
+  .burger{font-size:20px;cursor:pointer}
+
+  /* ── PAGE HERO (minimal) ── */
+  /* ── PAGE HERO (same pattern as homepage) ── */
+  .page-hero{position:relative;min-height:86vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 72px;overflow:hidden;background:#0a0a0c}
+  .herovideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#101114}
+  .heroshade{position:absolute;inset:0;z-index:1;background:
+    linear-gradient(180deg,rgba(10,10,12,.14),rgba(10,10,12,.52) 55%,rgba(10,10,12,.97)),
+    radial-gradient(circle at 76% 20%,rgba(122,60,255,.28),transparent 58%),
+    radial-gradient(circle at 10% 95%,rgba(31,209,196,.1),transparent 45%)}
+  .page-hero-content{position:relative;z-index:2}
+  .page-hero .eyebrow{margin-bottom:8px}
+  .page-hero .h{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:46px;line-height:.9;letter-spacing:-.02em}
+  .page-hero .h .out{-webkit-text-fill-color:transparent;-webkit-text-stroke:1.5px currentColor;filter:drop-shadow(0 0 3px currentColor)}
+  .page-hero .sub{color:var(--cream3);font-size:14px;margin:8px 0 20px;max-width:340px}
+  .scrollcue{position:absolute;left:50%;bottom:18px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--cream3);font-family:var(--disp);text-transform:uppercase;letter-spacing:.22em;font-size:9.5px;animation:bob 1.8s ease-in-out infinite;transform:translateX(-50%)}
+  .scrollcue svg{width:18px;height:18px}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+
+  /* ── LIGA ── */
+  /* rank table */
+  .rank-table{margin-top:14px;border:1px solid var(--b6);border-radius:14px;overflow:hidden}
+  .rank-header{display:grid;grid-template-columns:32px 1fr 40px 40px 40px 52px;gap:0;padding:10px 14px;background:var(--s850);border-bottom:1px solid var(--b6)}
+  .rank-header span{font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:9px;color:var(--grey)}
+  .rank-row{display:grid;grid-template-columns:32px 1fr 40px 40px 40px 52px;gap:0;padding:12px 14px;border-bottom:1px solid var(--b6);align-items:center;cursor:pointer;transition:.12s}
+  .rank-row:last-child{border:none}
+  .rank-row:hover{background:var(--s750)}
+  .rank-row.me{background:rgba(122,60,255,.06);border-color:rgba(122,60,255,.2)}
+  .rank-pos{font-family:var(--disp);font-weight:900;font-size:15px;color:var(--grey)}
+  .rank-pos.top{color:var(--violet)}
+  .rank-name{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:13px;display:flex;align-items:center;gap:6px}
+  .rank-name .me-tag{font-size:9px;background:var(--violet);color:#fff;border-radius:4px;padding:1px 5px;font-weight:900}
+  .rank-cell{font-family:var(--disp);font-weight:700;font-size:13px;text-align:center}
+  .rank-pts{font-family:var(--disp);font-weight:900;font-size:14px;color:var(--violet);text-align:right}
+
+  /* progression */
+  .prog-card{background:var(--s800);border:1px solid var(--b6);border-radius:14px;padding:18px;margin-top:14px}
+  .prog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .prog-level{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:16px}
+  .prog-badge{font-family:var(--disp);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:4px 10px;border-radius:999px}
+  .prog-bar-wrap{background:var(--s750);border-radius:999px;height:8px;overflow:hidden;margin-bottom:8px}
+  .prog-bar{height:100%;background:linear-gradient(90deg,rgba(122,60,255,.5),var(--violet));border-radius:999px}
+  .prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--cream3)}
+  .prog-label strong{color:var(--violet)}
+  .recent-results{margin-top:14px}
+  .result-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b6);font-size:13px}
+  .result-row:last-child{border:none}
+  .result-score{font-family:var(--disp);font-weight:900;font-size:15px}
+  .result-score.win{color:var(--turq)}
+  .result-score.loss{color:var(--grey)}
+  .result-opp{color:var(--cream3)}
+  .result-pts{font-family:var(--disp);font-weight:700;font-size:12px}
+  .result-pts.pos{color:var(--violet)}
+
+  /* ── TURNIERE ── */
+  .tourn-card{background:var(--s800);border:1px solid var(--b6);border-radius:16px;overflow:hidden;margin-top:12px;cursor:pointer;transition:.15s}
+  .tourn-card:hover{border-color:var(--violet);box-shadow:0 0 0 1px rgba(122,60,255,.3),0 8px 24px rgba(122,60,255,.1)}
+  .tourn-img{height:100px;background:var(--s750);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .tourn-img::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(122,60,255,.25),transparent 60%)}
+  .tourn-img .ti-icon{font-size:40px;opacity:.3;position:relative;z-index:1}
+  .tourn-badge{position:absolute;top:10px;left:10px;font-family:var(--disp);font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.08em;padding:4px 9px;border-radius:999px;z-index:2}
+  .tourn-badge.open{background:rgba(31,209,196,.15);border:1px solid rgba(31,209,196,.4);color:var(--turq)}
+  .tourn-badge.soon{background:rgba(122,60,255,.15);border:1px solid rgba(122,60,255,.4);color:var(--violet)}
+  .tourn-badge.hot{background:rgba(255,0,200,.15);border:1px solid rgba(255,0,200,.4);color:var(--pink)}
+  .tourn-countdown{position:absolute;top:10px;right:10px;font-family:var(--disp);font-weight:900;font-size:11px;color:var(--cream3);z-index:2}
+  .tourn-body{padding:16px}
+  .tourn-title{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:18px;letter-spacing:-.01em;margin-bottom:6px}
+  .tourn-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .tourn-tag{font-family:var(--disp);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--cream3);background:var(--s750);border-radius:4px;padding:3px 7px}
+  .tourn-foot{display:flex;align-items:center;justify-content:space-between}
+  .tourn-spots{font-family:var(--disp);font-weight:700;font-size:13px}
+  .tourn-spots .n{color:var(--pink)}
+  .tourn-spots .total{color:var(--grey)}
+  .spots-bar{height:4px;border-radius:2px;background:var(--b5);margin-top:4px;overflow:hidden}
+  .spots-fill{height:100%;border-radius:2px;background:var(--pink)}
+
+  /* ── LOCATIONS ── */
+  .loc-hero-card{background:var(--s800);border:1px solid var(--b6);border-radius:16px;overflow:hidden;margin-top:12px;cursor:pointer;transition:.15s}
+  .loc-hero-card:hover{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,0,200,.3),0 8px 24px rgba(255,0,200,.1);transform:translateY(-2px)}
+  .loc-hero-card.glattbrugg{border-color:rgba(57,255,20,.2)}
+  .loc-hero-card.glattbrugg:hover{border-color:var(--green);box-shadow:0 0 0 1px rgba(57,255,20,.4),0 8px 24px rgba(57,255,20,.1)}
+  .loc-img{height:130px;background:var(--s750);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .loc-img::before{content:'';position:absolute;inset:0}
+  .loc-img .li-icon{font-size:48px;opacity:.22;position:relative;z-index:1}
+  .loc-content{padding:16px}
+  .loc-badges-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .lbadge{font-family:var(--disp);font-weight:600;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1px solid var(--b5);color:var(--cream3)}
+  .lbadge.qr{color:var(--green);border-color:rgba(57,255,20,.45)}
+  .lbadge.bar{color:var(--turq);border-color:rgba(31,209,196,.4)}
+  .lbadge.nl{color:var(--violet);border-color:rgba(122,60,255,.4)}
+  .loc-name-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+  .loc-name{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:20px;letter-spacing:-.01em}
+  .loc-city{font-family:var(--disp);font-weight:300;font-size:12px;letter-spacing:.1em;color:var(--cream3)}
+  .loc-desc{color:var(--cream3);font-size:13px;margin:6px 0 12px;line-height:1.5}
+  .loc-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .loc-fact{background:var(--s750);border-radius:8px;padding:8px;text-align:center}
+  .loc-fact .lf-n{font-family:var(--disp);font-weight:900;font-size:16px}
+  .loc-fact .lf-l{color:var(--cream3);font-size:10px}
+
+  /* ── BOTTOM NAV ── */
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:390px;z-index:60;display:flex;justify-content:space-around;align-items:flex-end;background:rgba(16,17,20,.98);backdrop-filter:blur(10px);border-top:1px solid var(--b6);padding:9px 6px 12px}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;color:var(--cream);font-family:var(--disp);text-transform:uppercase;letter-spacing:.05em;font-size:9px;text-decoration:none;cursor:pointer}
+  .tabbar a svg{width:21px;height:21px;stroke:var(--cream)}
+  .tabbar a.act{color:var(--pink)}
+  .tabbar a.act svg{stroke:var(--pink)}
+  .tabbar a.fab{font-size:9px}
+  #stage.desktop .tabbar{display:none}
+
+  /* ── DESKTOP ── */
+  #stage.desktop .hdr .navpill{display:flex}
+  #stage.desktop .hdr .burger{display:none}
+  #stage.desktop .sect,#stage.desktop .page-hero{padding-left:54px;padding-right:54px}
+  #stage.desktop .page-hero{min-height:92vh;padding-bottom:88px}
+  #stage.desktop .page-hero .h{font-size:84px;max-width:840px}
+  #stage.desktop .rank-header,#stage.desktop .rank-row{grid-template-columns:32px 1fr 48px 48px 48px 60px}
+  #stage.desktop .tourn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #stage.desktop .tourn-grid .tourn-card{margin-top:0}
+  #stage.desktop .loc-grid-d{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  #stage.desktop .loc-grid-d .loc-hero-card{margin-top:0}
+  #stage.desktop .h2{font-size:32px}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="t">Liga · Turniere · Locations<small>Ping Pong Lounge · mid-fidelity · 3 Pages</small></div>
+  <div class="seg vseg">
+    <button id="vLiga" class="on" onclick="setView('liga')">🏆 Liga</button>
+    <button id="vTurn" onclick="setView('turniere')">⚔️ Turniere</button>
+    <button id="vLoc"  onclick="setView('locations')">📍 Locations</button>
+  </div>
+  <div class="seg">
+    <button id="bM" class="on" onclick="setDevice('mobile')">📱 Mobile</button>
+    <button id="bD" onclick="setDevice('desktop')">🖥 Desktop</button>
+  </div>
+</div>
+
+<div class="canvas">
+<div id="stage" class="mobile">
+
+<!-- ════════════════════════
+     LIGA
+════════════════════════ -->
+<div id="view-liga">
+
+  <div class="hdr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <nav class="navpill"><a>Home</a><a>Buchen</a><a class="act">Liga</a><a>Events</a><a>Shop</a></nav>
+    <button class="btn btn-p" style="margin-left:auto;font-size:13px;padding:9px 18px">Tisch buchen</button>
+    <span class="burger">☰</span>
+  </div>
+
+  <div class="annobar"><span class="anno">01 · S-LigaHero — Vollbild · Text unten · Scroll-Cue</span></div>
+  <div class="page-hero">
+    <div class="herovideo" style="background:#0d0a14"></div>
+    <!-- ↑ HIER: <video autoplay muted loop> mit liga-hero.mp4 ersetzen -->
+    <div class="heroshade" style="background:linear-gradient(180deg,rgba(10,10,12,.14),rgba(10,10,12,.52) 55%,rgba(10,10,12,.97)),radial-gradient(circle at 76% 20%,rgba(122,60,255,.38),transparent 55%),radial-gradient(circle at 10% 95%,rgba(122,60,255,.15),transparent 45%)"></div>
+    <div class="page-hero-content">
+      <div class="eyebrow vi">Wettbewerb</div>
+      <div class="h">PPL<br><span class="out" style="color:var(--violet)">Liga</span></div>
+      <div class="sub">Spiel. Steig auf. Dominiere die Rangliste.</div>
+      <button class="btn btn-vi" style="font-size:13px;padding:11px 22px">Jetzt einschreiben →</button>
+    </div>
+    <div class="scrollcue"><span>Entdecken</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+
+  <div class="annobar"><span class="anno">02 · S-Rankings — live Rangliste</span></div>
+  <div class="sect" style="padding-top:20px">
+    <div class="secthead">
+      <div><div class="eyebrow vi">Season 3 · 2025</div><div class="h2">Rangliste</div></div>
+      <button class="ghost" style="color:var(--violet)">Alle →</button>
+    </div>
+
+    <div class="rank-table" style="margin-top:14px">
+      <div class="rank-header">
+        <span>#</span><span>Spieler</span><span>S</span><span>W</span><span>L</span><span>Pts</span>
+      </div>
+      <div class="rank-row"><div class="rank-pos top">1</div><div class="rank-name">M. Weber</div><div class="rank-cell">14</div><div class="rank-cell">12</div><div class="rank-cell">2</div><div class="rank-pts">1840</div></div>
+      <div class="rank-row"><div class="rank-pos top">2</div><div class="rank-name">A. Keller</div><div class="rank-cell">14</div><div class="rank-cell">11</div><div class="rank-cell">3</div><div class="rank-pts">1790</div></div>
+      <div class="rank-row"><div class="rank-pos top">3</div><div class="rank-name">S. Müller</div><div class="rank-cell">13</div><div class="rank-cell">10</div><div class="rank-cell">3</div><div class="rank-pts">1745</div></div>
+      <div class="rank-row me"><div class="rank-pos">7</div><div class="rank-name">Du <span class="me-tag">Me</span></div><div class="rank-cell">12</div><div class="rank-cell">7</div><div class="rank-cell">5</div><div class="rank-pts" style="color:var(--pink)">1620</div></div>
+      <div class="rank-row"><div class="rank-pos">8</div><div class="rank-name">R. Huber</div><div class="rank-cell">11</div><div class="rank-cell">6</div><div class="rank-cell">5</div><div class="rank-pts">1580</div></div>
+      <div class="rank-row"><div class="rank-pos">9</div><div class="rank-name">T. Baumann</div><div class="rank-cell">10</div><div class="rank-cell">5</div><div class="rank-cell">5</div><div class="rank-pts">1540</div></div>
+    </div>
+  </div>
+
+  <div class="annobar"><span class="anno">03 · S-Progression — Spieler-Level + Verlauf</span></div>
+  <div class="sect" style="padding-top:20px">
+    <div class="eyebrow vi">Deine Entwicklung</div>
+    <div class="h2" style="margin-bottom:14px">Progression</div>
+
+    <div class="prog-card">
+      <div class="prog-header">
+        <div>
+          <div style="color:var(--cream3);font-size:11px;text-transform:uppercase;font-family:var(--disp);letter-spacing:.08em">Aktuelles Level</div>
+          <div class="prog-level" style="color:var(--violet)">Silver III</div>
+        </div>
+        <div class="prog-badge" style="background:rgba(122,60,255,.15);border:1px solid rgba(122,60,255,.4);color:var(--violet)">Rank #7</div>
+      </div>
+      <div class="prog-bar-wrap">
+        <div class="prog-bar" style="width:67%"></div>
+      </div>
+      <div class="prog-label">
+        <span>Silver III</span>
+        <span><strong>670 / 1000 XP</strong> bis Gold I</span>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="eyebrow" style="margin-bottom:8px">Letzte Resultate</div>
+      <div class="recent-results">
+        <div class="result-row">
+          <div><div style="font-size:12px;color:var(--cream3)">vs. A. Keller</div><div class="result-opp">Oerlikon · 18. Mai</div></div>
+          <div style="text-align:right"><div class="result-score loss">1–3</div><div class="result-pts" style="color:var(--grey)">−12 Pts</div></div>
+        </div>
+        <div class="result-row">
+          <div><div style="font-size:12px;color:var(--cream3)">vs. T. Baumann</div><div class="result-opp">Langstrasse · 15. Mai</div></div>
+          <div style="text-align:right"><div class="result-score win">3–1</div><div class="result-pts pos">+18 Pts</div></div>
+        </div>
+        <div class="result-row">
+          <div><div style="font-size:12px;color:var(--cream3)">vs. R. Huber</div><div class="result-opp">Oerlikon · 12. Mai</div></div>
+          <div style="text-align:right"><div class="result-score win">3–0</div><div class="result-pts pos">+22 Pts</div></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-vi" style="width:100%;border-radius:12px;margin-top:14px;padding:14px">Nächste Matches →</button>
+  </div>
+
+</div><!-- /liga -->
+
+<!-- ════════════════════════
+     TURNIERE
+════════════════════════ -->
+<div id="view-turniere" style="display:none">
+
+  <div class="hdr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <nav class="navpill"><a>Home</a><a>Buchen</a><a class="act">Liga</a><a>Events</a><a>Shop</a></nav>
+    <button class="btn btn-p" style="margin-left:auto;font-size:13px;padding:9px 18px">Tisch buchen</button>
+    <span class="burger">☰</span>
+  </div>
+
+  <div class="annobar"><span class="anno">01 · S-TurniereHero — Vollbild · Text unten · Scroll-Cue</span></div>
+  <div class="page-hero">
+    <div class="herovideo" style="background:#100a0e"></div>
+    <div class="heroshade"></div>
+    <div class="page-hero-content">
+      <div class="eyebrow">Wettbewerb</div>
+      <div class="h">Nächste<br><span class="out" style="color:var(--pink)">Turniere</span></div>
+      <div class="sub">Schlage dich durch. Hol den Titel.</div>
+      <button class="btn btn-p" style="font-size:13px;padding:11px 22px">Alle Turniere →</button>
+    </div>
+    <div class="scrollcue"><span>Entdecken</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+
+  <div class="annobar"><span class="anno">02 · S-TurnierCards — FOMO + countdown + spots</span></div>
+  <div class="sect" style="padding-top:20px">
+    <div class="secthead">
+      <div><div class="eyebrow">Upcoming</div><div class="h2">Anmeldung offen</div></div>
+    </div>
+
+    <div class="tourn-grid" style="margin-top:4px">
+
+      <div class="tourn-card">
+        <div class="tourn-img">
+          <span class="ti-icon">🏓</span>
+          <span class="tourn-badge hot">Nur noch 4 Plätze!</span>
+          <span class="tourn-countdown">in 8 Tagen</span>
+        </div>
+        <div class="tourn-body">
+          <div class="tourn-title">PPL Open #12</div>
+          <div class="tourn-meta">
+            <span class="tourn-tag">Sa, 7. Juni</span>
+            <span class="tourn-tag">Oerlikon</span>
+            <span class="tourn-tag">Einzel · Alle Level</span>
+          </div>
+          <div class="tourn-foot">
+            <div class="tourn-spots">
+              <div><span class="n">28</span><span class="total"> / 32 Plätze</span></div>
+              <div class="spots-bar"><div class="spots-fill" style="width:87%"></div></div>
+            </div>
+            <button class="btn btn-p" style="font-size:12px;padding:9px 16px">Anmelden</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tourn-card">
+        <div class="tourn-img">
+          <span class="ti-icon">🌙</span>
+          <span class="tourn-badge open">Anmeldung offen</span>
+          <span class="tourn-countdown">in 21 Tagen</span>
+        </div>
+        <div class="tourn-body">
+          <div class="tourn-title">Singles Night</div>
+          <div class="tourn-meta">
+            <span class="tourn-tag">Fr, 20. Juni</span>
+            <span class="tourn-tag">Langstrasse</span>
+            <span class="tourn-tag">Einzel · Hobby</span>
+          </div>
+          <div class="tourn-foot">
+            <div class="tourn-spots">
+              <div><span class="n">12</span><span class="total"> / 24 Plätze</span></div>
+              <div class="spots-bar"><div class="spots-fill" style="width:50%"></div></div>
+            </div>
+            <button class="btn btn-p" style="font-size:12px;padding:9px 16px">Anmelden</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tourn-card">
+        <div class="tourn-img">
+          <span class="ti-icon">👥</span>
+          <span class="tourn-badge soon">Demnächst</span>
+          <span class="tourn-countdown">in 35 Tagen</span>
+        </div>
+        <div class="tourn-body">
+          <div class="tourn-title">Team Cup #4</div>
+          <div class="tourn-meta">
+            <span class="tourn-tag">Sa, 5. Juli</span>
+            <span class="tourn-tag">Oerlikon</span>
+            <span class="tourn-tag">Teams · 3v3</span>
+          </div>
+          <div class="tourn-foot">
+            <div class="tourn-spots">
+              <div><span class="n">6</span><span class="total"> / 16 Teams</span></div>
+              <div class="spots-bar"><div class="spots-fill" style="width:37%"></div></div>
+            </div>
+            <button class="btn btn-turq" style="font-size:12px;padding:9px 16px">Vormerkung</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tourn-card">
+        <div class="tourn-img">
+          <span class="ti-icon">🏅</span>
+          <span class="tourn-badge soon">Demnächst</span>
+          <span class="tourn-countdown">in 42 Tagen</span>
+        </div>
+        <div class="tourn-body">
+          <div class="tourn-title">PPL Championship</div>
+          <div class="tourn-meta">
+            <span class="tourn-tag">Sa+So, 12.–13. Juli</span>
+            <span class="tourn-tag">Oerlikon</span>
+            <span class="tourn-tag">Einzel · Fortg.</span>
+          </div>
+          <div class="tourn-foot">
+            <div class="tourn-spots">
+              <div><span class="n">0</span><span class="total"> / 64 Plätze</span></div>
+              <div class="spots-bar"><div class="spots-fill" style="width:0%"></div></div>
+            </div>
+            <button class="btn btn-turq" style="font-size:12px;padding:9px 16px">Notify me</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /turniere -->
+
+<!-- ════════════════════════
+     LOCATIONS
+════════════════════════ -->
+<div id="view-locations" style="display:none">
+
+  <div class="hdr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <nav class="navpill"><a>Home</a><a>Buchen</a><a>Liga</a><a>Events</a><a>Shop</a></nav>
+    <button class="btn btn-p" style="margin-left:auto;font-size:13px;padding:9px 18px">Tisch buchen</button>
+    <span class="burger">☰</span>
+  </div>
+
+  <div class="annobar"><span class="anno">01 · S-LocationsHero — Vollbild · Text unten · Scroll-Cue</span></div>
+  <div class="page-hero">
+    <div class="herovideo" style="background:#080d0d"></div>
+    <div class="heroshade" style="background:linear-gradient(180deg,rgba(10,10,12,.14),rgba(10,10,12,.52) 55%,rgba(10,10,12,.97)),radial-gradient(circle at 76% 20%,rgba(31,209,196,.2),transparent 58%),radial-gradient(circle at 10% 95%,rgba(31,209,196,.08),transparent 45%)"></div>
+    <div class="page-hero-content">
+      <div class="eyebrow turq">Schweiz</div>
+      <div class="h">Sechs<br><span class="out" style="color:var(--turq)">Lounges.</span></div>
+      <div class="sub">Zürich · Basel · Luzern · St. Gallen</div>
+      <button class="btn btn-p" style="font-size:13px;padding:11px 22px">Standort wählen →</button>
+    </div>
+    <div class="scrollcue"><span>Entdecken</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+
+  <div class="annobar"><span class="anno">02 · S-LocationCards — atmosphere + features + CTA</span></div>
+  <div class="sect" style="padding-top:20px">
+
+    <div class="loc-grid-d">
+
+      <!-- OERLIKON -->
+      <div class="loc-hero-card">
+        <div class="loc-img" style="background:linear-gradient(135deg,#0f0a18,#18101f)">
+          <div class="li-icon">🏟</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 65% 30%,rgba(122,60,255,.22),transparent 60%)"></div>
+        </div>
+        <div class="loc-content">
+          <div class="loc-badges-row"><span class="lbadge bar">Bar</span><span class="lbadge">Grösster Standort</span></div>
+          <div class="loc-name-row">
+            <div class="loc-name">Oerlikon</div>
+            <div class="loc-city">Zürich</div>
+          </div>
+          <div class="loc-desc">Unser Flaggschiff. 16 Tische, Bar, Events und Liga. Das grösste Ping Pong Erlebnis in Zürich.</div>
+          <div class="loc-facts">
+            <div class="loc-fact"><div class="lf-n">16</div><div class="lf-l">Tische</div></div>
+            <div class="loc-fact"><div class="lf-n">Bar</div><div class="lf-l">Getränke</div></div>
+            <div class="loc-fact"><div class="lf-n">80</div><div class="lf-l">Max. P.</div></div>
+          </div>
+          <button class="btn btn-p" style="width:100%;border-radius:12px;font-size:13px;padding:12px">Tisch buchen →</button>
+        </div>
+      </div>
+
+      <!-- GLATTBRUGG — neon green tech identity -->
+      <div class="loc-hero-card glattbrugg">
+        <div class="loc-img" style="background:linear-gradient(135deg,#080f08,#0d160a)">
+          <div class="li-icon" style="opacity:.25">⚡</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 60% 35%,rgba(57,255,20,.18),transparent 60%)"></div>
+          <div style="position:absolute;top:10px;left:10px;font-family:var(--disp);font-weight:900;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--green);background:rgba(57,255,20,.12);border:1px solid rgba(57,255,20,.35);border-radius:999px;padding:4px 10px">24/7 · QR-Access</div>
+        </div>
+        <div class="loc-content">
+          <div class="loc-badges-row"><span class="lbadge qr">24/7 · QR</span><span class="lbadge" style="color:var(--green);border-color:rgba(57,255,20,.3)">Tech / Performance</span></div>
+          <div class="loc-name-row">
+            <div class="loc-name" style="color:var(--green)">Glattbrugg</div>
+            <div class="loc-city">Zürich</div>
+          </div>
+          <div class="loc-desc">Self-Check-in via QR-Code. Jederzeit spielen — kein Empfang, keine Wartezeit. Pure Performance.</div>
+          <div class="loc-facts">
+            <div class="loc-fact"><div class="lf-n" style="color:var(--green)">10</div><div class="lf-l">Tische</div></div>
+            <div class="loc-fact"><div class="lf-n" style="color:var(--green)">24/7</div><div class="lf-l">Öffnung</div></div>
+            <div class="loc-fact"><div class="lf-n">QR</div><div class="lf-l">Zugang</div></div>
+          </div>
+          <button class="btn" style="width:100%;border-radius:12px;font-size:13px;padding:12px;background:var(--green);color:#000;border-color:var(--green);box-shadow:0 0 20px rgba(57,255,20,.25)">Tisch buchen →</button>
+        </div>
+      </div>
+
+      <!-- LANGSTRASSE -->
+      <div class="loc-hero-card">
+        <div class="loc-img" style="background:linear-gradient(135deg,#0f0a18,#12081a)">
+          <div class="li-icon">🌃</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 65% 35%,rgba(122,60,255,.2),transparent 60%)"></div>
+          <div style="position:absolute;top:10px;left:10px;font-family:var(--disp);font-weight:900;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--violet);background:rgba(122,60,255,.12);border:1px solid rgba(122,60,255,.35);border-radius:999px;padding:4px 10px">Nightlife</div>
+        </div>
+        <div class="loc-content">
+          <div class="loc-badges-row"><span class="lbadge nl">Nightlife</span><span class="lbadge bar">Bar</span><span class="lbadge">Events</span></div>
+          <div class="loc-name-row">
+            <div class="loc-name">Langstrasse</div>
+            <div class="loc-city">Zürich</div>
+          </div>
+          <div class="loc-desc">Mitten im Ausgehviertel. Ping Pong trifft Nightlife — perfekt für Abende und Team Events.</div>
+          <div class="loc-facts">
+            <div class="loc-fact"><div class="lf-n">14</div><div class="lf-l">Tische</div></div>
+            <div class="loc-fact"><div class="lf-n">Mo–So</div><div class="lf-l">Öffnung</div></div>
+            <div class="loc-fact"><div class="lf-n">60</div><div class="lf-l">Max. P.</div></div>
+          </div>
+          <button class="btn btn-p" style="width:100%;border-radius:12px;font-size:13px;padding:12px">Tisch buchen →</button>
+        </div>
+      </div>
+
+      <!-- BASEL -->
+      <div class="loc-hero-card">
+        <div class="loc-img" style="background:linear-gradient(135deg,#0a0c14,#0e1018)">
+          <div class="li-icon">🏛</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,rgba(31,209,196,.14),transparent 60%)"></div>
+        </div>
+        <div class="loc-content">
+          <div class="loc-badges-row"><span class="lbadge">Messeplatz</span><span class="lbadge">Turniere</span></div>
+          <div class="loc-name-row">
+            <div class="loc-name">Basel</div>
+            <div class="loc-city">Basel</div>
+          </div>
+          <div class="loc-desc">Zentral beim Messeplatz. Ideal für Gruppen und Turniere — einer unserer stärksten Standorte.</div>
+          <div class="loc-facts">
+            <div class="loc-fact"><div class="lf-n">12</div><div class="lf-l">Tische</div></div>
+            <div class="loc-fact"><div class="lf-n">Mo–So</div><div class="lf-l">Öffnung</div></div>
+            <div class="loc-fact"><div class="lf-n">50</div><div class="lf-l">Max. P.</div></div>
+          </div>
+          <button class="btn btn-p" style="width:100%;border-radius:12px;font-size:13px;padding:12px">Tisch buchen →</button>
+        </div>
+      </div>
+
+      <!-- LUZERN -->
+      <div class="loc-hero-card">
+        <div class="loc-img" style="background:linear-gradient(135deg,#080d10,#0a1014)">
+          <div class="li-icon">🏔</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,rgba(31,209,196,.1),transparent 60%)"></div>
+        </div>
+        <div class="loc-content">
+          <div class="loc-badges-row"><span class="lbadge">Zentralschweiz</span><span class="lbadge">Gemütlich</span></div>
+          <div class="loc-name-row">
+            <div class="loc-name">Luzern</div>
+            <div class="loc-city">Luzern</div>
+          </div>
+          <div class="loc-desc">Unser Standort in der Zentralschweiz. Kompakt, freundlich, ideal für Gruppen und Einsteiger.</div>
+          <div class="loc-facts">
+            <div class="loc-fact"><div class="lf-n">10</div><div class="lf-l">Tische</div></div>
+            <div class="loc-fact"><div class="lf-n">Mo–So</div><div class="lf-l">Öffnung</div></div>
+            <div class="loc-fact"><div class="lf-n">40</div><div class="lf-l">Max. P.</div></div>
+          </div>
+          <button class="btn btn-p" style="width:100%;border-radius:12px;font-size:13px;padding:12px">Tisch buchen →</button>
+        </div>
+      </div>
+
+      <!-- ST. GALLEN -->
+      <div class="loc-hero-card">
+        <div class="loc-img" style="background:linear-gradient(135deg,#0c0a10,#0e0c14)">
+          <div class="li-icon">🏙</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,rgba(122,60,255,.12),transparent 60%)"></div>
+        </div>
+        <div class="loc-content">
+          <div class="loc-badges-row"><span class="lbadge">Ostschweiz</span><span class="lbadge">Kompakt</span></div>
+          <div class="loc-name-row">
+            <div class="loc-name">St. Gallen</div>
+            <div class="loc-city">St. Gallen</div>
+          </div>
+          <div class="loc-desc">Kompakter Standort im Herzen der Ostschweiz. Gemütlich, zentral, für alle offen.</div>
+          <div class="loc-facts">
+            <div class="loc-fact"><div class="lf-n">6</div><div class="lf-l">Tische</div></div>
+            <div class="loc-fact"><div class="lf-n">Mo–So</div><div class="lf-l">Öffnung</div></div>
+            <div class="loc-fact"><div class="lf-n">25</div><div class="lf-l">Max. P.</div></div>
+          </div>
+          <button class="btn btn-p" style="width:100%;border-radius:12px;font-size:13px;padding:12px">Tisch buchen →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /locations -->
+
+<!-- BOTTOM NAV -->
+<div class="tabbar">
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+  <a class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="9" r="6.4" fill="currentColor" stroke="none"/><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" fill="currentColor" stroke="none"/><circle cx="19.4" cy="4.9" r="2" fill="currentColor" stroke="none"/></svg>Buchen</a>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Shop</a>
+  <a class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11a7 7 0 0 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>Lokale</a>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</a>
+</div>
+
+</div><!-- /stage -->
+</div><!-- /canvas -->
+
+<script>
+const views = ['liga','turniere','locations'];
+const vBtns = {liga:'vLiga',turniere:'vTurn',locations:'vLoc'};
+function setView(v){
+  views.forEach(id=>{ document.getElementById('view-'+id).style.display = id===v?'':'none'; });
+  Object.entries(vBtns).forEach(([id,btn])=>{ document.getElementById(btn).classList.toggle('on', id===v); });
+}
+function setDevice(d){
+  document.getElementById('stage').className = d;
+  document.getElementById('bM').classList.toggle('on',d==='mobile');
+  document.getElementById('bD').classList.toggle('on',d==='desktop');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Pong Lounge — Plattform-Architektur (interaktiv)</title>
+<style>
+  :root{
+    --bg:#0d0f14; --panel:#151922; --panel2:#1c212d; --line:#2a3140;
+    --txt:#e8ecf4; --muted:#9aa6bd; --accent:#ff5a3c; --accent2:#36d6a0;
+    --blue:#4d9fff; --yellow:#ffcc4d; --purple:#b07bff;
+    --radius:14px; --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.6;font-size:15px}
+  a{color:var(--accent);text-decoration:none}
+  .layout{display:flex;min-height:100vh}
+
+  /* Sidebar */
+  .side{width:280px;flex:0 0 280px;background:var(--panel);border-right:1px solid var(--line);
+        position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-bottom:4px;letter-spacing:.3px}
+  .brand .ball{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,var(--accent));flex:0 0 26px;box-shadow:0 0 18px rgba(255,90,60,.5)}
+  .brand small{display:block;color:var(--muted);font-weight:500;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+  .nav{margin-top:18px;display:flex;flex-direction:column;gap:2px}
+  .nav a{color:var(--muted);padding:7px 10px;border-radius:8px;font-size:13.5px;display:flex;gap:9px;align-items:center;transition:.15s}
+  .nav a:hover{background:var(--panel2);color:var(--txt)}
+  .nav a.active{background:rgba(255,90,60,.14);color:var(--txt);box-shadow:inset 2px 0 0 var(--accent)}
+  .nav a .n{font-family:var(--mono);font-size:11px;color:var(--accent);min-width:18px}
+
+  /* Main */
+  main{flex:1;min-width:0;padding:46px 56px 120px;max-width:1080px}
+  .hero h1{font-size:34px;line-height:1.15;margin:0 0 8px;font-weight:800;letter-spacing:-.5px}
+  .hero .sub{color:var(--muted);font-size:16px;max-width:760px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+  .pill{background:var(--panel2);border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-size:12.5px;color:var(--muted)}
+  .pill b{color:var(--txt)}
+
+  section{margin-top:54px;scroll-margin-top:24px}
+  .sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:22px}
+  .sec-h .num{font-family:var(--mono);color:var(--accent);font-size:15px;font-weight:700}
+  .sec-h h2{margin:0;font-size:23px;font-weight:750;letter-spacing:-.3px}
+  h3{font-size:16px;margin:26px 0 10px;color:var(--txt)}
+  p{color:#cfd6e6}
+  .lead{color:var(--muted);font-size:15px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:14px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+  .callout{border-left:3px solid var(--accent);background:linear-gradient(90deg,rgba(255,90,60,.08),transparent);padding:14px 18px;border-radius:0 10px 10px 0;margin:18px 0}
+  .callout.green{border-color:var(--accent2);background:linear-gradient(90deg,rgba(54,214,160,.08),transparent)}
+  .callout.blue{border-color:var(--blue);background:linear-gradient(90deg,rgba(77,159,255,.08),transparent)}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600}
+  .t-must{background:rgba(255,90,60,.18);color:#ff8d77}
+  .t-should{background:rgba(255,204,77,.16);color:var(--yellow)}
+  .t-could{background:rgba(77,159,255,.16);color:var(--blue)}
+  .t-wont{background:rgba(154,166,189,.14);color:var(--muted)}
+  .t-rec{background:rgba(54,214,160,.18);color:var(--accent2)}
+
+  code,.mono{font-family:var(--mono);font-size:12.5px}
+  pre{background:#0a0c11;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font-family:var(--mono);font-size:12.5px;color:#cdd6e6;line-height:1.55}
+
+  /* Sitemap explorer */
+  .tree{font-family:var(--mono);font-size:13px}
+  .node>.row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;transition:.12s}
+  .node>.row:hover{background:var(--panel2)}
+  .node .tw{width:14px;color:var(--accent);font-size:11px;transition:.15s;display:inline-block}
+  .node.collapsed > .children{display:none}
+  .node.collapsed .tw{transform:rotate(-90deg)}
+  .children{margin-left:18px;border-left:1px dashed var(--line);padding-left:10px}
+  .leaf{padding:4px 8px 4px 22px;color:var(--muted)}
+  .badge{font-size:10px;padding:1px 7px;border-radius:5px;margin-left:6px;font-family:var(--sans);font-weight:600}
+  .b-public{background:rgba(54,214,160,.15);color:var(--accent2)}
+  .b-app{background:rgba(77,159,255,.15);color:var(--blue)}
+  .b-admin{background:rgba(176,123,255,.15);color:var(--purple)}
+  .b-flow{background:rgba(255,204,77,.15);color:var(--yellow)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 14px;font-size:12px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+  /* Architecture stack */
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .layer{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+  .layer .lt{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+  .mods{display:flex;flex-wrap:wrap;gap:7px}
+  .mod{background:#0e1117;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;cursor:default;transition:.15s}
+  .mod:hover{border-color:var(--accent);color:#fff;transform:translateY(-1px)}
+  .mod.adp{border-style:dashed;color:var(--muted)}
+  .arrow{text-align:center;color:var(--accent);font-size:14px;line-height:1}
+
+  /* Roadmap timeline */
+  .tl{position:relative;margin:16px 0 0;padding-left:26px}
+  .tl:before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent2))}
+  .ph{position:relative;margin-bottom:18px}
+  .ph:before{content:'';position:absolute;left:-23px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,90,60,.18)}
+  .ph .pt{font-weight:700;font-size:15px}
+  .ph .pw{font-family:var(--mono);font-size:11.5px;color:var(--accent2);margin-left:8px}
+  .ph .pd{color:var(--muted);font-size:13.5px;margin-top:3px}
+
+  /* tabs (build vs buy) */
+  .tabs{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
+  .tab{padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+  .tab.active{background:rgba(255,90,60,.14);color:#fff;border-color:var(--accent)}
+  .tabpane{display:none}
+  .tabpane.active{display:block}
+
+  .footer{margin-top:70px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:18px}
+  .top{position:fixed;right:22px;bottom:22px;background:var(--accent);color:#fff;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;box-shadow:0 6px 20px rgba(255,90,60,.4);opacity:0;pointer-events:none;transition:.2s}
+  .top.show{opacity:1;pointer-events:auto}
+  .menubtn{display:none}
+  @media(max-width:860px){
+    .side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:0 0 40px rgba(0,0,0,.6)}
+    .side.open{transform:none}
+    main{padding:64px 20px 100px}
+    .menubtn{display:flex;position:fixed;top:14px;left:14px;z-index:60;background:var(--accent);color:#fff;border:none;width:42px;height:42px;border-radius:11px;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+    .hero h1{font-size:26px}
+  }
+</style>
+</head>
+<body>
+<button class="menubtn" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout">
+  <aside class="side">
+    <div class="brand"><span class="ball"></span><div>Ping Pong Lounge<small>Plattform-Architektur</small></div></div>
+    <nav class="nav" id="nav">
+      <a href="#exec"><span class="n">0</span> Executive Summary</a>
+      <a href="#sitemap"><span class="n">1</span> Sitemap (interaktiv)</a>
+      <a href="#flows"><span class="n">2</span> User Flows</a>
+      <a href="#platform"><span class="n">3</span> Plattform-Architektur</a>
+      <a href="#booking"><span class="n">4</span> Booking-Architektur</a>
+      <a href="#db"><span class="n">5</span> Datenbank</a>
+      <a href="#security"><span class="n">6</span> Security</a>
+      <a href="#mvp"><span class="n">7</span> MVP-Definition</a>
+      <a href="#prio"><span class="n">8</span> Priorisierung</a>
+      <a href="#stack"><span class="n">9</span> Tech-Stack</a>
+      <a href="#risks"><span class="n">10</span> Risiken</a>
+      <a href="#ocio"><span class="n">11</span> Ocio vs. Custom</a>
+      <a href="#roadmap"><span class="n">12</span> Roadmap</a>
+      <a href="#wire"><span class="n">13</span> Wireframes</a>
+      <a href="#backend"><span class="n">14</span> Backend</a>
+      <a href="#admin"><span class="n">15</span> Admin-Dashboard</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <h1>Plattform-Architektur &amp; Produkt-Blueprint</h1>
+      <p class="sub">Architektur-Entwurf <b>vor</b> der Implementierung. Ziel: schnell live gehen — ohne in 12–18 Monaten einen Rebuild zu erzwingen. Modern sports · community · booking · event platform.</p>
+      <div class="pills">
+        <span class="pill">v1.0 · <b>25.05.2026</b></span>
+        <span class="pill">Rollen: <b>Product Architect · UX · CTO</b></span>
+        <span class="pill">Leitidee: <b>Own the spine, rent the muscle</b></span>
+      </div>
+      <div class="callout green"><b>Interaktive Begleit-Ansicht.</b> Die vollständige Prosa-Version mit allen Details steht im Markdown-Dokument <code>Ping-Pong-Lounge-Plattform-Architektur.md</code>. Hier kannst du die Struktur erkunden: Sitemap auf-/zuklappen, Architektur-Module, Roadmap-Timeline und die Build-vs-Buy-Analyse.</div>
+    </div>
+
+    <!-- 0 EXEC -->
+    <section id="exec">
+      <div class="sec-h"><span class="num">00</span><h2>Executive Summary</h2></div>
+      <p>Die Ping Pong Lounge wird von einer Venue-Website zu einer <b>modularen Sports-, Community-, Booking- und Event-Plattform</b> mit mehreren Standorten und späterem App-Ökosystem. Die zentrale Leitidee löst den Widerspruch zwischen „schnell live" und „kein Rebuild":</p>
+      <div class="callout"><b>Own the spine, rent the muscle.</b> Wir bauen einen schlanken, sauberen <b>eigenen Kern</b> (Identity, Kundendaten, Booking-/Liga-/Turnier-/Event-Logik = unser IP). Alles Undifferenzierte (Payments, Auth, Hosting, E-Mail) <b>mieten</b> wir als Managed Service. Drittsysteme inkl. <b>Ocio</b> binden wir nur hinter Adaptern an → jederzeit austauschbar.</div>
+      <h3>Die wichtigsten Entscheidungen</h3>
+      <table>
+        <tr><th>Thema</th><th>Empfehlung</th><th>Warum</th></tr>
+        <tr><td>Build vs. Buy</td><td><span class="tag t-rec">Hybrid</span> Custom Core + Managed Services; Ocio später als Channel</td><td>Schnell live, ohne Lock-in beim Kern-IP</td></tr>
+        <tr><td>Backend-Stil</td><td><b>Modular Monolith</b> (NestJS/TS)</td><td>Schnell baubar, klare Modulgrenzen, später extrahierbar</td></tr>
+        <tr><td>Datenbank</td><td><b>PostgreSQL</b> (EU/CH) + Redis</td><td>Transaktionssicheres Booking, revDSG/GDPR</td></tr>
+        <tr><td>Frontend</td><td><b>Next.js + TS + Tailwind, PWA-first</b></td><td>Mobile-first, SEO, App-Feeling ohne Native-Build</td></tr>
+        <tr><td>Payments</td><td><b>Stripe inkl. TWINT</b></td><td>CH-Markt braucht TWINT; PCI ausgelagert</td></tr>
+        <tr><td>Concurrency</td><td><b>Postgres Exclusion Constraint</b> + Redis-Holds</td><td>Doppelbuchungen strukturell unmöglich</td></tr>
+        <tr><td>Ocio</td><td><span class="tag t-could">Optionaler Adapter</span> keine Launch-Abhängigkeit</td><td>Pre-launch Vendor; Ocio ≠ Betriebs-Booking-Engine</td></tr>
+      </table>
+    </section>
+
+    <!-- 1 SITEMAP -->
+    <section id="sitemap">
+      <div class="sec-h"><span class="num">01</span><h2>Komplette Sitemap</h2></div>
+      <p class="lead">Drei getrennte URL-Räume mit unterschiedlichem Caching/Auth/Scaling. Klicke auf ▾ zum Auf-/Zuklappen.</p>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--accent2)"></span>Public / SEO</span>
+        <span><span class="dot" style="background:var(--blue)"></span>App / eingeloggt</span>
+        <span><span class="dot" style="background:var(--yellow)"></span>Checkout-Funnel</span>
+        <span><span class="dot" style="background:var(--purple)"></span>Admin</span>
+      </div>
+      <div class="card tree" id="tree"><!-- injected by JS --></div>
+      <div style="margin-top:10px">
+        <button class="tab" onclick="treeAll(true)">Alle ausklappen</button>
+        <button class="tab" onclick="treeAll(false)">Alle einklappen</button>
+      </div>
+    </section>
+
+    <!-- 2 FLOWS -->
+    <section id="flows">
+      <div class="sec-h"><span class="num">02</span><h2>User Flows</h2></div>
+      <p class="lead">Mobile-first, minimale Schritte bis Conversion, Gast-Checkout überall, Hold-Pattern wo Kapazität limitiert ist.</p>
+      <div class="grid2">
+        <div class="card"><h3 style="margin-top:0">🏓 Tisch buchen (Single/Multi)</h3>
+          <pre>Standort/Zeit → Verfügbarkeit → Tisch(e)
+→ Dauer/Add-ons → Live-Preis
+→ Login ODER Gast → HOLD → Zahlung
+→ Bestätigung + QR</pre>
+          <p style="font-size:13px">Hold (Redis, TTL ~10 Min) → Zahlung → DB-Transaktion mit Exclusion Constraint. Preis immer serverseitig.</p>
+        </div>
+        <div class="card"><h3 style="margin-top:0">👥 Open Play (Capacity)</h3>
+          <pre>Sessions (Liste) → Session wählen
+→ Tickets → Preis → Login/Gast
+→ Zahlung → QR (Personen-Pass)</pre>
+          <p style="font-size:13px">Kapazitätsbasiert: Platz von N kaufen. Atomarer Counter-Check verhindert Überbuchung → Warteliste.</p>
+        </div>
+        <div class="card"><h3 style="margin-top:0">🎯 Training</h3>
+          <pre>Art (1:1/Gruppe) → Coach → Slot
+(Coach UND Tisch frei) → Zahlung → QR</pre>
+          <p style="font-size:13px">Coach = eigene Resource. Doppelte Verfügbarkeitsprüfung (Coach + Tisch).</p>
+        </div>
+        <div class="card"><h3 style="margin-top:0">🏆 Turnier-Anmeldung</h3>
+          <pre>Turnier wählen → Format prüfen
+→ Anmeldung → Startgeld
+→ Platz (Seed/Warteliste) → Bracket</pre>
+          <p style="font-size:13px">Kapazität + Warteliste. Seeding/Bracket nach Anmeldeschluss.</p>
+        </div>
+        <div class="card"><h3 style="margin-top:0">🎉 Event-Anfrage + Auto-Pricing (B2B)</h3>
+          <pre>Event-Typ → Package → Pax/Datum/Dauer/Add-ons
+→ LIVE-PREIS-ESTIMATE → Anfrage (Lead)
+→ Admin-Quote → Bestätigung → Anzahlung</pre>
+          <p style="font-size:13px">Preis = Basis + (Pax × Personenpreis) + Add-ons + Zeitzuschlag − Rabatt. Regeln in Pricing-Engine, im Admin editierbar.</p>
+        </div>
+        <div class="card"><h3 style="margin-top:0">🔓 QR-Access</h3>
+          <pre>Buchung → signierter QR-Token
+→ Scan am Standort → Verifikation
+(Standort/Zeit/Status) → Zutritt → Log</pre>
+          <p style="font-size:13px">Offline-verifizierbar, Anti-Replay, Revocation. Nicht-QR-Standorte: manueller Check-in im Admin.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 PLATFORM -->
+    <section id="platform">
+      <div class="sec-h"><span class="num">03</span><h2>Plattform-Architektur</h2></div>
+      <p class="lead"><b>Modular Monolith</b> hinter einer einheitlichen API, mit Adaptern zu allen Drittsystemen. Schneller zu bauen als Microservices, später ohne Rebuild zerlegbar.</p>
+      <div class="stack">
+        <div class="layer"><div class="lt">Clients</div><div class="mods"><span class="mod">Web (Next.js / PWA)</span><span class="mod">Native App (später, RN/Expo)</span><span class="mod">Admin</span></div></div>
+        <div class="arrow">▼ REST + OpenAPI · intern tRPC</div>
+        <div class="layer"><div class="lt">API / BFF — Auth · Rate-Limit · Validation</div></div>
+        <div class="arrow">▼</div>
+        <div class="layer"><div class="lt">Domänen-Module (Modular Monolith) — Hover für Fokus</div>
+          <div class="mods">
+            <span class="mod">Identity &amp; Access</span><span class="mod">Booking Engine</span><span class="mod">League</span>
+            <span class="mod">Tournament</span><span class="mod">Events (B2B)</span><span class="mod">Pricing Engine</span>
+            <span class="mod">Catalog (Locations/Tables)</span><span class="mod adp">Payments (Adapter)</span>
+            <span class="mod adp">Notify (Adapter)</span><span class="mod">Access/QR</span><span class="mod">Admin/RBAC &amp; Audit</span>
+          </div>
+          <div style="margin-top:8px;color:var(--muted);font-size:12px">↕ Domain Events (interner Event-Bus): <code>booking.confirmed</code> → QR · E-Mail · Finance · Analytics</div>
+        </div>
+        <div class="arrow">▼</div>
+        <div class="layer"><div class="lt">Persistence &amp; Infra</div><div class="mods"><span class="mod">PostgreSQL</span><span class="mod">Redis (Cache/Holds/Queues)</span><span class="mod">Object Store</span></div></div>
+        <div class="arrow">▼ Anti-Corruption Layer (Adapter)</div>
+        <div class="layer"><div class="lt">Externe Systeme — austauschbar</div><div class="mods"><span class="mod adp">Stripe / TWINT</span><span class="mod adp">E-Mail</span><span class="mod adp">QR/Door-Hardware</span><span class="mod adp">Ocio (später)</span><span class="mod adp">Analytics</span></div></div>
+      </div>
+    </section>
+
+    <!-- 4 BOOKING -->
+    <section id="booking">
+      <div class="sec-h"><span class="num">04</span><h2>Booking-Architektur</h2></div>
+      <p class="lead">Das umsatzkritischste und technisch heikelste Teil. Zwei Konzepte decken alle vier Buchungsarten ab.</p>
+      <div class="grid2">
+        <div class="card"><h3 style="margin-top:0">Resource</h3><p style="font-size:13.5px">Exklusiv reservierbares Objekt für ein Zeitfenster: <b>Tisch</b>, <b>Coach</b>. Multi-Table = mehrere Resources im selben Fenster.</p></div>
+        <div class="card"><h3 style="margin-top:0">Session</h3><p style="font-size:13.5px">Kapazitätsbasiert: <b>Open Play</b>, <b>Gruppentraining</b>, <b>Turnier</b>. Platz von N kaufen statt Objekt reservieren.</p></div>
+      </div>
+      <h3>Concurrency — zwei Verteidigungslinien</h3>
+      <div class="callout"><b>1. Redis-Hold (Soft-Lock, UX):</b> temporäre Reservierung mit TTL während des Checkouts.<br><b>2. Postgres Exclusion Constraint (Hard-Lock, die eigentliche Garantie):</b> die DB kann keine zwei überlappenden Buchungen derselben Resource akzeptieren — selbst bei Bugs/Races. <b>Wichtigste Einzelentscheidung der gesamten Engine.</b></div>
+      <pre>CREATE EXTENSION IF NOT EXISTS btree_gist;
+ALTER TABLE booking_resources
+  ADD CONSTRAINT no_overlap
+  EXCLUDE USING gist (resource_id WITH =, time_range WITH &amp;&amp;)
+  WHERE (status IN ('confirmed','held'));</pre>
+      <h3>Statusmaschine</h3>
+      <pre>draft → held → pending_payment → confirmed → completed
+          │           │              │
+          └ expired ◄─┘ (Timeout)    ├ cancelled
+                                     └ refunded</pre>
+      <div class="callout blue"><b>Multi-Location:</b> Verfügbarkeit, Preise, Slot-Granularität und QR-Config sind <b>pro Standort konfigurierbar</b>. Neuer Standort = Config, kein Code-Change.</div>
+    </section>
+
+    <!-- 5 DB -->
+    <section id="db">
+      <div class="sec-h"><span class="num">05</span><h2>Datenbank-Architektur</h2></div>
+      <p class="lead">PostgreSQL (ACID, transaktionssicher) + Redis + Object Store. Liga/Turnier/Community sind <b>von Tag 1 im Schema</b> — auch wenn Features später kommen. Das verhindert den teuersten Rebuild-Auslöser.</p>
+      <pre>users ──1:N── bookings ──N:M── resources   (booking_resources, EXCLUDE no-overlap)
+  │              └──1:1── payments (idempotency_key)
+  ├──1:N── session_registrations ──N:1── sessions ──N:1── locations
+  ├──1:N── league_memberships ──N:1── leagues
+  ├──1:N── tournament_registrations ──N:1── tournaments
+  └──1:N── access_passes ──1:N── access_events
+
+locations ──1:N── resources (Tische, Coaches) / opening_hours / blackouts / pricing_rules
+leagues ──1:N── matchdays ──1:N── matches ──1:1── results
+tournaments ──1:N── rounds ──1:N── matches      (matches polymorph: league ODER tournament)
+results ──► rankings (materialisiert)
+events: event_inquiries → quotes → event_bookings ; event_packages ──1:N── event_addons</pre>
+      <div class="grid2">
+        <div class="card"><h3 style="margin-top:0">Schlüssel-Entscheidungen</h3>
+          <p style="font-size:13px"><code>tstzrange</code> + GIST Exclusion → keine Overlaps · polymorphe <code>matches</code> (Liga+Turnier teilen Resultat-/Ranking-System) · <code>rankings</code> materialisiert via Domain Event · <code>JSONB</code> für variable Felder, kritische bleiben echte Spalten.</p></div>
+        <div class="card"><h3 style="margin-top:0">Rebuild-Vermeidung</h3>
+          <p style="font-size:13px"><code>source</code> auf bookings (<code>web/admin/ocio</code>) → spätere Ocio-Anbindung ohne Schema-Change · Soft-Delete + Audit-Log → GDPR-konform · <code>idempotency_key</code> → keine Doppelverbuchung bei Webhook-Retry.</p></div>
+      </div>
+    </section>
+
+    <!-- 6 SECURITY -->
+    <section id="security">
+      <div class="sec-h"><span class="num">06</span><h2>Security-Architektur</h2></div>
+      <p class="lead">Security by design. revDSG (CH) + GDPR + PCI (durch Stripe ausgelagert).</p>
+      <div class="grid2">
+        <div class="card"><h3 style="margin-top:0">AuthN / AuthZ</h3><p style="font-size:13px">Managed Auth (Magic-Link, Social, <b>Passkeys</b>), <b>MFA Pflicht für Admin</b>. <b>RBAC location-scoped</b>: location_manager sieht nur eigene Standorte. Serverseitige Prüfung auf jedem Endpoint.</p></div>
+        <div class="card"><h3 style="margin-top:0">Datenschutz</h3><p style="font-size:13px">EU/CH-Datenresidenz · Datenminimierung · granulare Consents · Self-Service Export/Löschung · DPAs mit allen Subprozessoren · Lösch-/Retention-Konzept.</p></div>
+        <div class="card"><h3 style="margin-top:0">Payment &amp; QR</h3><p style="font-size:13px">Keine Kartendaten bei uns (Stripe Elements) · serverseitiger Preis · Webhook-Signatur + Idempotenz · QR = signierter zeitgebundener Token, offline-verifizierbar, Anti-Replay, Revocation.</p></div>
+        <div class="card"><h3 style="margin-top:0">API &amp; Betrieb</h3><p style="font-size:13px">Input-Validation (Zod), Rate-Limit (Redis), CSP/HSTS/CORS, Secrets-Management, Dependency-Scanning, WAF/CDN · Audit-Log · verschlüsselte Backups <b>mit getestetem Restore</b> · Monitoring · Incident-Response.</p></div>
+      </div>
+    </section>
+
+    <!-- 7 MVP -->
+    <section id="mvp">
+      <div class="sec-h"><span class="num">07</span><h2>MVP-Definition</h2></div>
+      <p class="lead">Das Minimum, das <b>Umsatz erzeugt und den Betrieb trägt</b>. Liga-/Turnier-Tiefe und Community kommen nach dem Launch.</p>
+      <table>
+        <tr><th>#</th><th>MVP-Feature</th><th>Begründung</th></tr>
+        <tr><td>1</td><td>Multi-Location</td><td>Kernanforderung; muss von Anfang im Datenmodell sein</td></tr>
+        <tr><td>2</td><td>Tisch-Buchung Single + Multi</td><td>Umsatz-Kern, conversion-kritisch</td></tr>
+        <tr><td>3</td><td>Open Play (Capacity)</td><td>Zweite Haupt-Buchungsart</td></tr>
+        <tr><td>4</td><td>Training (Coach als Resource)</td><td>Dritte Buchungsart</td></tr>
+        <tr><td>5</td><td>Payments (Stripe + TWINT)</td><td>Ohne Bezahlung kein Geschäft; TWINT Pflicht CH</td></tr>
+        <tr><td>6</td><td>QR-Access + manueller Check-in</td><td>Beide Standort-Typen abgedeckt</td></tr>
+        <tr><td>7</td><td>Turnier-Anmeldung</td><td>Hoher Pull, technisch schlank</td></tr>
+        <tr><td>8</td><td>Event-Anfrage + Auto-Pricing</td><td>B2B-Umsatz, Differenzierer</td></tr>
+        <tr><td>9</td><td>Admin-Dashboard</td><td>Ohne Backoffice kein Betrieb</td></tr>
+        <tr><td>10</td><td>Identity + Gast-Checkout</td><td>Conversion; Account optional post-purchase</td></tr>
+      </table>
+      <div class="callout green"><b>Definition of Done:</b> Ein Nutzer findet, bucht &amp; bezahlt (TWINT) in &lt;2 Min auf dem Smartphone einen Tisch an beliebigem Standort, bekommt einen QR-Pass und kommt rein — das Team steuert alles im Admin. Eine Firma stellt eine Event-Anfrage mit sofortigem Preis-Estimate.</div>
+    </section>
+
+    <!-- 8 PRIO -->
+    <section id="prio">
+      <div class="sec-h"><span class="num">08</span><h2>Priorisierung (MoSCoW)</h2></div>
+      <div class="grid2">
+        <div class="card"><span class="tag t-must">MUST · Phase 1</span><p style="font-size:13px;margin-top:10px">Multi-Location · Tisch Single/Multi · Open Play · Training · Payments+TWINT · QR+Check-in · Turnier-Anmeldung · Event-Anfrage+Auto-Pricing · Admin · Identity/Gast-Checkout</p></div>
+        <div class="card"><span class="tag t-should">SHOULD · Phase 2</span><p style="font-size:13px;margin-top:10px">Liga-System (Rankings/Spieltage/Resultate) · Turnier-Brackets · Memberships/Wallet/Credits · Notifications (E-Mail→Push) · Community-Profile · erweiterte Reports</p></div>
+        <div class="card"><span class="tag t-could">COULD · Phase 3</span><p style="font-size:13px;margin-top:10px">Native App · <b>Ocio-/Aggregator-Integration</b> · Dynamic Pricing · Loyalty/Gamification · Self-Service-Event-Instant-Booking · Matchmaking</p></div>
+        <div class="card"><span class="tag t-wont">WON'T · vorerst</span><p style="font-size:13px;margin-top:10px">Voll-Social-Network · Third-Party-Venue-Marktplatz · eigene KI-Empfehlungs-Engine (zunächst via Ocio denkbar)</p></div>
+      </div>
+      <div class="callout"><b>Logik:</b> Umsatz-Nähe × Betriebs-Notwendigkeit × Aufwand. Conversion-kritisches zuerst. <b>Aber:</b> Liga/Community sind im Datenmodell von Anfang an — nur die Features sind phasiert. Das vermeidet den teuersten Fehler: eine Datenstruktur, die einen Rebuild erzwingt.</div>
+    </section>
+
+    <!-- 9 STACK -->
+    <section id="stack">
+      <div class="sec-h"><span class="num">09</span><h2>Technologie-Stack</h2></div>
+      <p class="lead">Durchgängiges TypeScript-Ökosystem (Web + Backend + spätere App), Managed Services für alles Undifferenzierte, EU/CH-Datenresidenz.</p>
+      <table>
+        <tr><th>Layer</th><th>Empfehlung</th><th>Begründung</th></tr>
+        <tr><td>Frontend</td><td>Next.js + TS + Tailwind, <b>PWA</b></td><td>SSR/SEO + App-Feeling mobil ohne Native-Build</td></tr>
+        <tr><td>Backend</td><td>NestJS (Node/TS), <b>Modular Monolith</b></td><td>Klare Modulgrenzen, später extrahierbar</td></tr>
+        <tr><td>API</td><td>REST+OpenAPI (extern), tRPC (intern)</td><td>Dokumentiert für Drittsysteme; typsicher intern</td></tr>
+        <tr><td>DB</td><td>PostgreSQL + Prisma/Drizzle (+ rohes SQL)</td><td>ORM für Tempo, SQL für kritische Constraints</td></tr>
+        <tr><td>Cache/Jobs</td><td>Redis + BullMQ</td><td>Holds, Rate-Limit, Background-Jobs</td></tr>
+        <tr><td>Auth</td><td>Supabase Auth / Clerk / Auth0</td><td>Kein eigenes Passwort-Handling; Passkeys/MFA</td></tr>
+        <tr><td>Payments</td><td>Stripe (Karte/<b>TWINT</b>/Wallets); Alt. Datatrans/Payrexx</td><td>CH-tauglich, PCI-Auslagerung</td></tr>
+        <tr><td>Hosting</td><td>Vercel (FE) + EU/CH-Region (BE/DB)</td><td>Next.js-optimal + Datenresidenz</td></tr>
+        <tr><td>Native (später)</td><td>React Native / Expo</td><td>Teilt TS-Typen mit Web → kein Doppel-Stack</td></tr>
+      </table>
+    </section>
+
+    <!-- 10 RISKS -->
+    <section id="risks">
+      <div class="sec-h"><span class="num">10</span><h2>Risiken &amp; Bottlenecks</h2></div>
+      <table>
+        <tr><th>Risiko</th><th>Schwere</th><th>Mitigation</th></tr>
+        <tr><td>Doppelbuchungen / Races</td><td><span class="tag t-must">Hoch</span></td><td>Exclusion Constraint + Redis-Holds + idempotente Webhooks</td></tr>
+        <tr><td>Ocio-Abhängigkeit (pre-launch)</td><td><span class="tag t-must">Hoch</span></td><td>Keine Launch-Abhängigkeit; nur Adapter/Channel (Phase 3)</td></tr>
+        <tr><td>Scope-Creep (Liga/Community)</td><td><span class="tag t-must">Hoch</span></td><td>Strikte MoSCoW-Disziplin; Datenmodell vorbereitet</td></tr>
+        <tr><td>Team-Kapazität</td><td><span class="tag t-must">Hoch</span></td><td>Managed Services, Modular Monolith, klare Phasen</td></tr>
+        <tr><td>Mobile-Conversion</td><td><span class="tag t-must">Hoch</span></td><td>Gast-Checkout, minimale Schritte, Live-Preis, PWA, TWINT</td></tr>
+        <tr><td>TWINT/Payment in CH</td><td><span class="tag t-should">Mittel</span></td><td>Früh prüfen; CH-Fallback; Payment hinter Adapter</td></tr>
+        <tr><td>Datenresidenz/Compliance</td><td><span class="tag t-should">Mittel</span></td><td>EU/CH-Hosting; DPAs; Consent/Lösch-Self-Service</td></tr>
+        <tr><td>QR-/Door-Hardware</td><td><span class="tag t-should">Mittel</span></td><td>Offline-Verifikation; manueller Check-in als Fallback</td></tr>
+        <tr><td>Vendor Lock-in</td><td><span class="tag t-should">Mittel</span></td><td>Anti-Corruption Layer; Datenhoheit in eigener DB</td></tr>
+      </table>
+      <div class="callout"><b>Top-3-Fokus:</b> (1) Booking-Concurrency sauber bauen · (2) Scope-Disziplin halten · (3) Ocio nicht zur Launch-Abhängigkeit machen.</div>
+    </section>
+
+    <!-- 11 OCIO -->
+    <section id="ocio">
+      <div class="sec-h"><span class="num">11</span><h2>Ocio vs. vollständig eigenes System</h2></div>
+      <div class="callout blue"><b>Recherche-Erkenntnis:</b> Ocio (AGON Partners Solution GmbH, Wollerau CH) ist eine <b>B2C-Discovery-/Community-/Gruppenbuchungs-Plattform für „premium leisure"</b> mit AI-Empfehlungen &amp; Ticketing — laut Anbieter <b>noch pre-launch</b>. Es ist ein <b>Nachfrage-/Community-Layer</b>, <b>kein</b> Betriebs-Booking-System mit Tisch-Slots, QR, Liga, Turnier-Brackets, Event-Pricing. → „Ocio oder Custom" ist ein Kategorie-Missverständnis: Ocio sitzt <b>auf</b> einem Kern, ersetzt ihn nicht.</div>
+      <div class="tabs">
+        <div class="tab active" data-t="a">A · Custom Core</div>
+        <div class="tab" data-t="b">B · Booking-SaaS (Eversports)</div>
+        <div class="tab" data-t="c">C · Ocio-Channel</div>
+      </div>
+      <div class="tabpane active" data-p="a"><div class="card"><b>Booking-, Liga-, Turnier-, Event-, QR- &amp; Admin-Kern selbst</b> auf Managed Infra.<br><span style="color:var(--accent2)">+ Volle Daten-/UX-/Brand-Hoheit · perfekter Fit · kein Lock-in · eigene Roadmap</span><br><span style="color:var(--muted)">– Mehr Eigenbau (durch Managed Services aber begrenzt)</span></div></div>
+      <div class="tabpane" data-p="b"><div class="card"><b>Operativen Kern als SaaS mieten</b> (Eversports Manager — reif, DACH-stark, GraphQL-API ab ~50 €/Std./Monat).<br><span style="color:var(--accent2)">+ Schnellster Start für reine Court-Buchung · gepflegt</span><br><span style="color:var(--muted)">– Schlechter Fit für Lounge/Community/QR/eigene Brand · Pro-Standort-Gebühren · Lock-in · UX nicht eigen</span></div></div>
+      <div class="tabpane" data-p="c"><div class="card"><b>Ocio liefert Discovery/Community/Distribution on top.</b><br><span style="color:var(--accent2)">+ Reichweite · Community · AI-Empfehlungen</span><br><span style="color:var(--muted)">– Pre-launch · kein Betriebskern · Abhängigkeit · ersetzt A nicht</span></div></div>
+      <h3>Empfehlung (bei „schnell live" + „kein Rebuild")</h3>
+      <div class="callout green"><b>Eigenen schlanken Booking-Core (A) auf Managed-Building-Blocks bauen</b> — Ocio (und ggf. Eversports-Feeds) als <b>spätere, austauschbare Distributions-/Community-Schicht über einen Adapter</b> (Phase 3). Booking-SaaS (B) nur als Notfall-Brücke mit Exit-Plan.<br><br>„Schnell live" kommt aus <b>Managed Services</b>, nicht aus dem Auslagern des Kerns. Ocio ist pre-launch → keine Launch-Abhängigkeit. Das <code>source='ocio'</code>-Feld + Adapter machen die spätere Anbindung <b>additiv statt Rebuild</b>.</div>
+      <pre>interface IntegrationChannelAdapter {        // OcioAdapter = eine Implementierung
+  exposeAvailability(): Offer[]              // Angebote nach außen
+  ingestBooking(ext): Booking                // source='ocio' → eigener Core,
+}                                            //   gleiche Holds + Constraints</pre>
+    </section>
+
+    <!-- 12 ROADMAP -->
+    <section id="roadmap">
+      <div class="sec-h"><span class="num">12</span><h2>Entwicklungs-Roadmap</h2></div>
+      <p class="lead">Richtwerte für ein kleines Team (1–3 Devs).</p>
+      <div class="tl">
+        <div class="ph"><span class="pt">Phase 0 — Foundations</span><span class="pw">Woche 0–3</span><div class="pd">Domänenmodell &amp; DB-Schema (inkl. Liga/Turnier/Event) · Infra/CI/CD/Observability · Managed Auth + RBAC · <b>Booking-Skeleton mit Exclusion Constraint + Holds</b> (Hauptrisiko zuerst) · Design-System.</div></div>
+        <div class="ph"><span class="pt">Phase 1 — MVP / Launch</span><span class="pw">Woche 3–12</span><div class="pd">Buchung (Tisch/Open Play/Training) · Payments+TWINT · QR+Check-in · Turnier-Anmeldung · Event-Anfrage+Auto-Pricing · Admin-Dashboard · Identity/Gast-Checkout · Public/SEO · <b>Launch mit 1–2 Standorten</b>.</div></div>
+        <div class="ph"><span class="pt">Phase 2 — Engagement &amp; Retention</span><span class="pw">Monat 4–6</span><div class="pd">Liga-System voll · Turnier-Brackets + Resultat-Automatik · Memberships/Wallet/Credits · Notifications (Push) · Community-Profile · erweiterte Reports.</div></div>
+        <div class="ph"><span class="pt">Phase 3 — Wachstum &amp; Ökosystem</span><span class="pw">Monat 6–12+</span><div class="pd">Native App (RN/Expo) · <b>Ocio-/Aggregator-Integration</b> · Dynamic Pricing · Loyalty/Gamification · Self-Service-Event-Instant-Booking · Matchmaking.</div></div>
+      </div>
+    </section>
+
+    <!-- 13 WIRE -->
+    <section id="wire">
+      <div class="sec-h"><span class="num">13</span><h2>Wireframe-Empfehlungen</h2></div>
+      <p class="lead">Mobile-first, conversion-first. Modernes Sports-/Community-Produkt — keine Vereins-/Restaurant-Optik.</p>
+      <div class="grid2">
+        <div class="card"><h3 style="margin-top:0">Leitlinien</h3><p style="font-size:13px">Booking-Funnel als ablenkungsarmer eigener Flow · <b>Sticky Price + CTA</b> unten (Daumen-Reichweite) · Live-Preis überall · ehrliche Knappheits-Signale · Gast-Checkout vor Login · Skeleton-Loading · max. 3–4 Schritte bis Zahlung.</p></div>
+        <div class="card"><h3 style="margin-top:0">Schlüssel-Screens</h3><p style="font-size:13px">Home/Discovery · Location-Detail · <b>Booking-Flow</b> · Open Play/Training · Checkout · Confirmation (QR groß) · Liga (eigene Position) · Turniere (Bracket) · <b>Events (Live-Estimate)</b> · Meine Buchungen · Admin.</p></div>
+      </div>
+      <div class="callout"><b>Vorgehen:</b> Low-Fi (FigJam) → klickbarer Figma-Prototyp <b>nur der Kern-Flows</b> (Tisch-Buchung, Event-Anfrage) → Usability-Test mit 3–5 Nutzern am Smartphone → <b>erst dann</b> UI-Build.</div>
+    </section>
+
+    <!-- 14 BACKEND -->
+    <section id="backend">
+      <div class="sec-h"><span class="num">14</span><h2>Backend-Empfehlungen</h2></div>
+      <div class="grid2">
+        <div class="card"><h3 style="margin-top:0">Architektur-Stil</h3><p style="font-size:13px">Modular Monolith, strikte Modulgrenzen · <code>controller → service → repository</code> · Geschäftsregeln im Service · <b>Domain Events</b> zur Entkopplung · andere Module nie direkt in fremde Tabellen.</p></div>
+        <div class="card"><h3 style="margin-top:0">Robustheit (Pflicht)</h3><p style="font-size:13px"><b>Idempotenz</b> für Booking/Payment · Transaktionen + Exclusion Constraint · <b>Outbox-Pattern</b> (kein verlorener Confirmation-Mail) · Background-Jobs (Hold-Expiry, Ranking, Reminder) · <b>Adapter</b> für Stripe/E-Mail/QR/Ocio · Feature Flags.</p></div>
+        <div class="card"><h3 style="margin-top:0">Qualität</h3><p style="font-size:13px">Unit-Tests (Pricing/Booking) · <b>Integrationstests gegen echte Postgres</b> (nicht gemockt) für Concurrency/Constraints · versionierte Migrations · Observability mit Correlation-IDs · Seeding/Fixtures.</p></div>
+        <div class="card"><h3 style="margin-top:0">Skalierung ohne Rebuild</h3><p style="font-size:13px">Start: 1 Deployment + Postgres + Redis → Read-Replicas, mehr stateless Instanzen, CDN → später einzelne Module (Booking/Notify) als Services herauslösen. <b>Graduell, nie Big-Bang.</b></p></div>
+      </div>
+    </section>
+
+    <!-- 15 ADMIN -->
+    <section id="admin">
+      <div class="sec-h"><span class="num">15</span><h2>Admin-Dashboard-Struktur</h2></div>
+      <p class="lead">Rollen-basiert (RBAC), location-scoped. location_manager sieht nur eigene Standorte, super_admin alles.</p>
+      <table>
+        <tr><th>Bereich</th><th>Funktionen</th><th>Rolle</th></tr>
+        <tr><td>Übersicht</td><td>Heutige Buchungen, Auslastung, Tagesumsatz, offene Leads, Alerts</td><td>alle</td></tr>
+        <tr><td>Locations &amp; Resources</td><td>Standorte, Tische/Coaches, Öffnungszeiten, Blackouts, QR-Config</td><td>admin/loc_mgr</td></tr>
+        <tr><td>Buchungen</td><td>Kalender, manuelle Buchung, Umbuchung, Storno, Refund</td><td>loc_mgr</td></tr>
+        <tr><td>Sessions</td><td>Open Play &amp; Training, Kapazität, Coaches, Teilnehmer</td><td>loc_mgr/coach</td></tr>
+        <tr><td>Liga</td><td>Ligen/Saisons, Teams, Spieltage, Resultat-Eingabe, Tabelle</td><td>admin</td></tr>
+        <tr><td>Turniere</td><td>Anlegen, Anmeldungen/Warteliste, Brackets/Seeding, Resultate</td><td>admin</td></tr>
+        <tr><td>Events / Leads</td><td>Anfrage-Pipeline (Kanban), Quotes, Packages, Pricing-Rules</td><td>admin/finance</td></tr>
+        <tr><td>Finanzen</td><td>Transaktionen, Refunds, Payouts, Reports, Export</td><td>finance</td></tr>
+        <tr><td>Kunden</td><td>Liste, Historie, Consents, GDPR-Export/Löschung</td><td>admin</td></tr>
+        <tr><td>Access / QR</td><td>Aktive Pässe, Door-Logs, Widerruf, Statistik</td><td>loc_mgr</td></tr>
+        <tr><td>Pricing &amp; Promo</td><td>Preisregeln, Peak-Modifier, Rabatte/Gutscheine</td><td>admin/finance</td></tr>
+        <tr><td>Team &amp; Rollen</td><td>Staff einladen, RBAC, Standort-Scope</td><td>super_admin</td></tr>
+        <tr><td>Integrationen</td><td>Payment, E-Mail, Ocio-Channel (Phase 3)</td><td>super_admin</td></tr>
+        <tr><td>Audit-Log</td><td>Wer/was/wann — sicherheits-/compliance-relevant</td><td>super_admin</td></tr>
+      </table>
+      <div class="footer">
+        <b>Wichtigste Botschaft:</b> Der teuerste Fehler wäre, das Produkt auf einer ungeeigneten SaaS/Ocio-Abhängigkeit ODER als unstrukturierten Monolithen ohne Modulgrenzen zu starten. Dieser Plan vermeidet beides: <b>schnell live durch Managed Services, kein Rebuild durch saubere Modul- &amp; Datenarchitektur.</b><br><br>
+        Vollständige Prosa-Version: <code>Ping-Pong-Lounge-Plattform-Architektur.md</code> · Architektur-Entwurf vor der Implementierung — kein Code, kein finales Frontend (bewusst).
+      </div>
+    </section>
+  </main>
+</div>
+<div class="top" id="top" onclick="scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+// ---- Sitemap data ----
+const SITE = [
+  {t:'/',b:'public',c:[
+    {t:'/buchen',label:'Booking-Hub',b:'public',c:[
+      {l:'/buchen/tisch — Tisch buchen (Single & Multi)'},
+      {l:'/buchen/open-play — Open Play (Capacity)'},
+      {l:'/buchen/training — Training (Coach + Tisch)'}]},
+    {t:'/liga',b:'public',c:[
+      {l:'/liga/rankings'},{l:'/liga/spieltage'},{l:'/liga/resultate'},{l:'/liga/beitreten'}]},
+    {t:'/turniere',b:'public',c:[
+      {l:'/turniere/singles-night'},{l:'/turniere/cups'},{l:'/turniere/fun'},
+      {l:'/turniere/anmeldung'},{l:'/turniere/resultate'}]},
+    {t:'/events',b:'public',c:[
+      {l:'/events/team-events'},{l:'/events/firmenfeiern'},{l:'/events/drink-eat-play'},
+      {l:'/events/packages — Auto-Pricing'},{l:'/events/anfrage — Lead + Estimate'}]},
+    {t:'/locations',b:'public',c:[
+      {l:'/locations/[slug] — Detail, QR-Info, Buchen-CTA'}]},
+    {l:'/preise · /about · /kontakt · /faq'},
+    {l:'/agb · /datenschutz · /impressum (revDSG/GDPR)'}]},
+  {t:'/app',b:'app',label:'authentifiziert',c:[
+    {l:'/app/dashboard'},{l:'/app/buchungen + /[id] (QR-Pass)'},
+    {t:'/app/profil',b:'app',c:[{l:'einstellungen'},{l:'zahlungsmittel'},{l:'datenschutz — Export/Löschung'}]},
+    {l:'/app/liga · /app/turniere'},{l:'/app/wallet (Phase 2)'},{l:'/app/community (Phase 3, Ocio-Hook)'}]},
+  {t:'/checkout',b:'flow',label:'Funnel',c:[
+    {l:'/checkout/warenkorb'},{l:'/checkout/login ODER Gast'},
+    {l:'/checkout/zahlung — Stripe/TWINT/Wallets'},{l:'/checkout/bestaetigung — QR + E-Mail'}]},
+  {t:'/admin',b:'admin',label:'RBAC, location-scoped',c:[
+    {l:'uebersicht · locations · buchungen · sessions'},
+    {l:'liga · turniere · events (Leads/Pricing)'},
+    {l:'finanzen · kunden · access (QR/Logs)'},
+    {l:'pricing · team (RBAC) · integrationen (Ocio) · audit'}]}
+];
+function badge(b){const m={public:['Public','b-public'],app:['App','b-app'],admin:['Admin','b-admin'],flow:['Checkout','b-flow']};return b?`<span class="badge ${m[b][1]}">${m[b][0]}</span>`:'';}
+function render(n){
+  if(n.l){return `<div class="leaf">${n.l}</div>`;}
+  const kids=(n.c||[]).map(render).join('');
+  const lbl=n.label?` <span style="color:var(--muted);font-style:italic;font-size:11px">${n.label}</span>`:'';
+  return `<div class="node"><div class="row" onclick="this.parentNode.classList.toggle('collapsed')"><span class="tw">▾</span><b>${n.t}</b>${badge(n.b)}${lbl}</div><div class="children">${kids}</div></div>`;
+}
+document.getElementById('tree').innerHTML = SITE.map(render).join('');
+function treeAll(open){document.querySelectorAll('#tree .node').forEach(n=>n.classList.toggle('collapsed',!open));}
+
+// ---- Build vs Buy tabs ----
+document.querySelectorAll('.tab[data-t]').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab[data-t]').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tabpane[data-p]').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.querySelector(`.tabpane[data-p="${t.dataset.t}"]`).classList.add('active');
+});
+
+// ---- Scrollspy ----
+const links=[...document.querySelectorAll('#nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const top=document.getElementById('top');
+function spy(){
+  let i=secs.length-1;
+  for(let k=0;k<secs.length;k++){if(secs[k].getBoundingClientRect().top<=120)i=k;}
+  links.forEach(l=>l.classList.remove('active'));
+  if(links[i])links[i].classList.add('active');
+  top.classList.toggle('show',window.scrollY>500);
+}
+document.addEventListener('scroll',spy,{passive:true});spy();
+document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>document.querySelector('.side').classList.remove('open'));
+</script>
+</body>
+</html>

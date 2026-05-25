@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Pong Lounge — Sprint 1 Tracker</title>
+<style>
+  :root{
+    --bg:#0d0f14;--panel:#151922;--panel2:#1c212d;--line:#2a3140;--txt:#e8ecf4;--muted:#9aa6bd;
+    --accent:#ff5a3c;--green:#36d6a0;--blue:#4d9fff;--yellow:#ffcc4d;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14.5px;line-height:1.55}
+  .wrap{max-width:900px;margin:0 auto;padding:34px 22px 90px}
+  .head{display:flex;align-items:center;gap:12px}
+  .ball{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,var(--accent));box-shadow:0 0 18px rgba(255,90,60,.5)}
+  h1{font-size:22px;margin:0;font-weight:800}
+  .sub{color:var(--muted);font-size:13px;margin:3px 0 0}
+  .progwrap{position:sticky;top:0;background:rgba(13,15,20,.96);backdrop-filter:blur(8px);padding:14px 0 12px;margin:18px 0 8px;z-index:10;border-bottom:1px solid var(--line)}
+  .bar{height:10px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));width:0;transition:.3s}
+  .pmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  .reset{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:11.5px}
+
+  .day{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+  .dhead{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+  .dnum{font-family:var(--mono);font-weight:800;font-size:13px;background:var(--panel2);border:1px solid var(--line);width:46px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;flex:0 0 auto}
+  .dtitle{font-weight:700;font-size:15px;flex:1}
+  .dtitle small{display:block;color:var(--muted);font-weight:500;font-size:11.5px;margin-top:1px}
+  .dprog{font-size:11px;color:var(--muted);font-family:var(--mono)}
+  .tw{color:var(--muted);transition:.2s;font-size:12px}
+  .day.collapsed .dbody{display:none}
+  .day.collapsed .tw{transform:rotate(-90deg)}
+  .day.done .dnum{background:rgba(54,214,160,.18);border-color:var(--green);color:var(--green)}
+  .dbody{padding:2px 16px 16px}
+  .grp{margin-top:12px}
+  .glabel{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 7px;display:flex;align-items:center;gap:7px}
+  .gdot{width:8px;height:8px;border-radius:50%}
+  .item{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+  .item:hover{background:var(--panel2)}
+  .item input{appearance:none;width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;margin:1px 0 0;flex:0 0 auto;cursor:pointer;position:relative}
+  .item input:checked{background:var(--green);border-color:var(--green)}
+  .item input:checked::after{content:'✓';position:absolute;color:#0d0f14;font-size:13px;font-weight:900;left:2.5px;top:-1px}
+  .item.checked span{color:var(--muted);text-decoration:line-through}
+  .meta-line{font-size:12px;color:var(--muted);margin-top:10px;padding:8px 10px;background:var(--panel2);border-radius:8px;border-left:2px solid var(--line)}
+  .dor{background:linear-gradient(180deg,rgba(255,90,60,.07),var(--panel));border:1px solid var(--accent)}
+  .dor .dnum{background:rgba(255,90,60,.18);border-color:var(--accent);color:var(--accent)}
+  footer{color:var(--muted);font-size:12px;margin-top:26px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><span class="ball"></span><div><h1>Sprint 1 — Design & Struktur</h1><div class="sub">Founder + Claude · fertige Marke · Teilzeit (~3–4 Wochen) · noch kein Code</div></div></div>
+
+  <div class="progwrap">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="pmeta"><span id="ptext">0 / 0 erledigt</span><button class="reset" onclick="resetAll()">Zurücksetzen</button></div>
+  </div>
+
+  <div id="days"></div>
+
+  <footer>Fortschritt wird lokal in deinem Browser gespeichert. Vollständiger Plan: Ping-Pong-Lounge-Sprint1-Tagesplan.md</footer>
+</div>
+
+<script>
+const DAYS=[
+ {n:'1',t:'Brand-Audit & UI-Direction',s:'Marke erfassen → digitale Direction',
+  f:['Marken-Assets sammeln (Logo, CI, Farben, Schriften+Lizenz)','5–10 Referenzen + 2–3 No-Gos','Tonalität festlegen'],
+  c:['Brand-Audit strukturieren (da/fehlt)','UI-Direction-Doc (Prinzipien, kein Vereins-Look)','Design-System-Doc-Skelett'],
+  o:['Asset-Inventar','UI-Direction-Doc','Doc-Skelett'], dep:'—'},
+ {n:'2',t:'Typografie-System',s:'Mobile-first Type-Scale',
+  f:['Web-Font-Lizenz/Verfügbarkeit bestätigen','Schrift-Hierarchie freigeben'],
+  c:['Modulare Type-Scale (responsiv)','Rollen H1–H6/Body/Caption/Button','Type-Tokens + A11y-Regeln'],
+  o:['Typografie-Spec','Type-Tokens'], dep:'Tag 1'},
+ {n:'3',t:'Farbe, Spacing & Grid',s:'Fundament für jede Seite',
+  f:['Farbanwendung freigeben (Primär/Akzent)','Breakpoints bestätigen'],
+  c:['Semantic Color-Tokens (+States, AA-Kontrast)','Spacing-Scale (4/8pt)','Grid/Breakpoints, Radius, Elevation'],
+  o:['Color-Tokens','Spacing/Radius/Elevation','Grid-Definition'], dep:'Tag 1–2'},
+ {n:'4',t:'Komponenten: Atoms',s:'Kleinste Bausteine + States',
+  f:['Button-Stile & States freigeben','Icon-Set entscheiden (eigen vs. Lucide/Phosphor)'],
+  c:['Atoms spezifizieren (Button, Input, Badge, Stepper, …)','Naming-Convention festlegen'],
+  o:['Atom-Specs','Atom-Components in Figma'], dep:'Tag 2–3'},
+ {n:'5',t:'Komponenten: Molecules & Organisms',s:'Wiederkehrende Blöcke',
+  f:['Wiederkehrende Blöcke durchgehen','Karten-Inhalte priorisieren'],
+  c:['Cards/Hero/Nav/Footer/CTA/Rechner-Block speccen','Komponenten-Map (Komponente ↔ Seite)'],
+  o:['Molecule/Organism-Specs','Komponenten-Map','Block-Components in Figma'], dep:'Tag 4'},
+ {n:'6',t:'Bildsprache / Art Direction',s:'Konsistente Bildwelt',
+  f:['Fotos sichten & auswählen (inkl. Glattbrugg)','Foto-Lücken identifizieren'],
+  c:['Art-Direction-Guide (Stil, Do/Don\'t)','Aspect-Ratio-System (an Grid)','Bild-Rollen + Alt-Text-Regeln'],
+  o:['Art-Direction-Guide','Aspect-Ratio-System','Asset-Gap-Liste'], dep:'Tag 1, 3'},
+ {n:'7',t:'Wireframes: Home + Buchen',s:'Mobile-first, nur aus Komponenten',
+  f:['Inhalts-Priorität Startseite/Haupt-CTA','Buchen-Hub: 3 Pfade bestätigen'],
+  c:['Homepage-Wireframe (mobil+desktop)','Buchen-Wireframe','Konsistenz-Check vs. Komponenten-Map'],
+  o:['Wireframe Home','Wireframe Buchen'], dep:'Tag 4–5'},
+ {n:'8',t:'Wireframes: Liga + Turniere',s:'Info + Lead-CTA (Phase 1)',
+  f:['Phase-1-Umfang festlegen (Info vs. transaktional)','Formate bestätigen (Singles Night/Cups/Fun)'],
+  c:['Liga-Wireframe (Rankings/Spieltage/Resultate/Beitreten)','Turniere-Wireframe (Liste/Anmeldung/Resultate)'],
+  o:['Wireframe Liga','Wireframe Turniere'], dep:'Tag 5–7'},
+ {n:'9',t:'Wireframes: Events + Locations + CMS',s:'+ Content-Modell einfrieren',
+  f:['Content-Modell gegen reale Daten prüfen','Event-Pakete/Add-ons liefern'],
+  c:['Events-Wireframe (Pakete + Preisrechner-Block)','Locations-Wireframe (Übersicht + Detail/Glattbrugg)','CMS-Content-Modell (Collections + Felder)'],
+  o:['Wireframe Events','Wireframe Locations','CMS-Content-Modell'], dep:'Tag 6–8'},
+ {n:'10',t:'Finalisierung & Ready-to-code',s:'Einfrieren & freigeben',
+  f:['Gesamtreview Wireframes & Komponenten','FINALE Freigabe / Lock (keine Redesigns)'],
+  c:['Konsistenz-QA + A11y-Check','Definition-of-Ready finalisieren','Handoff-Paket (Mapping, Tokens, Folder)'],
+  o:['Eingefrorenes Design-System','Handoff-Paket','„Ready"-Sign-off'], dep:'alle'}
+];
+
+const DOR=['Farb-Tokens final (States, AA)','Typografie-Scale final (mobil→desktop)','Spacing/Grid/Radius/Elevation final','Tokens exportierbar vorbereitet',
+'Komponenten-Inventar komplett (Varianten/States)','Code-taugliche Benennung','Komponenten-Map vollständig',
+'Alle 6 Seiten als Wireframe (mobil+desktop)','Wireframes nutzen nur definierte Komponenten','Responsive-Verhalten je Breakpoint dokumentiert','Navigation/IA final (= Sitemap)',
+'CMS-Content-Modell eingefroren','Art-Direction + Aspect-Ratios fix; Bilder/Placeholder','Phase-1-Texte oder Platzhalter-Regel',
+'A11y-Basics (Kontrast, Tap≥44px, Fokus)','Folder-/Naming-Conventions vereinbart','Tech-Stack bestätigt (Next.js+TS+Tailwind)','Founder-Sign-off: Design eingefroren'];
+
+let state={};
+try{state=JSON.parse(localStorage.getItem('ppl_sprint1')||'{}')}catch(e){state={}}
+function save(){try{localStorage.setItem('ppl_sprint1',JSON.stringify(state))}catch(e){}}
+
+function itemRow(id,label){
+  const ck=state[id]?'checked':'';
+  return `<label class="item ${ck}" onclick="toggle('${id}')"><input type="checkbox" ${ck} onclick="event.preventDefault()"><span>${label}</span></label>`;
+}
+function render(){
+  const root=document.getElementById('days');
+  let html=DAYS.map((d,i)=>{
+    const ids=[];
+    const sec=(arr,pre)=>arr.map((x,j)=>{const id=`d${d.n}-${pre}${j}`;ids.push(id);return itemRow(id,x);}).join('');
+    const fH=sec(d.f,'f'),cH=sec(d.c,'c'),oH=sec(d.o,'o');
+    const done=ids.filter(id=>state[id]).length, tot=ids.length;
+    const collapsed=i>0?'collapsed':'';
+    const dclass=done===tot&&tot>0?'done':'';
+    return `<div class="day ${collapsed} ${dclass}" id="day${d.n}">
+      <div class="dhead" onclick="document.getElementById('day${d.n}').classList.toggle('collapsed')">
+        <div class="dnum">T${d.n}</div>
+        <div class="dtitle">${d.t}<small>${d.s}</small></div>
+        <div class="dprog">${done}/${tot}</div><div class="tw">▾</div>
+      </div>
+      <div class="dbody">
+        <div class="grp"><div class="glabel"><span class="gdot" style="background:var(--blue)"></span>Founder-Tasks</div>${fH}</div>
+        <div class="grp"><div class="glabel"><span class="gdot" style="background:var(--accent)"></span>Claude-Tasks</div>${cH}</div>
+        <div class="grp"><div class="glabel"><span class="gdot" style="background:var(--green)"></span>Outputs</div>${oH}</div>
+        <div class="meta-line">Abhängig von: <b>${d.dep}</b></div>
+      </div></div>`;
+  }).join('');
+  // Definition of Ready
+  const dorIds=DOR.map((x,j)=>`dor-${j}`);
+  const dorH=DOR.map((x,j)=>itemRow(`dor-${j}`,x)).join('');
+  const dorDone=dorIds.filter(id=>state[id]).length;
+  html+=`<div class="day dor collapsed" id="dayDOR">
+     <div class="dhead" onclick="document.getElementById('dayDOR').classList.toggle('collapsed')">
+       <div class="dnum">✓</div><div class="dtitle">Definition of Ready<small>Muss komplett sein, bevor Coding startet</small></div>
+       <div class="dprog">${dorDone}/${DOR.length}</div><div class="tw">▾</div></div>
+     <div class="dbody"><div class="grp">${dorH}</div></div></div>`;
+  root.innerHTML=html;
+  updateProg();
+}
+function toggle(id){state[id]=!state[id];save();render();}
+function updateProg(){
+  const keys=Object.keys(state).filter(k=>state[k]);
+  // total items
+  let tot=0;DAYS.forEach(d=>tot+=d.f.length+d.c.length+d.o.length);tot+=DOR.length;
+  const done=Object.keys(state).filter(k=>state[k]).length;
+  const pct=tot?Math.round(done/tot*100):0;
+  document.getElementById('fill').style.width=pct+'%';
+  document.getElementById('ptext').textContent=`${done} / ${tot} erledigt · ${pct}%`;
+}
+function resetAll(){if(confirm('Allen Fortschritt zurücksetzen?')){state={};save();render();}}
+render();
+</script>
+</body>
+</html>

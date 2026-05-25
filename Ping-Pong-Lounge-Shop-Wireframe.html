@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Pong Lounge — Shop Wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF00C8;--pink6:#E000B0;--violet:#7A3CFF;--turq:#1FD1C4;--green:#39FF14;--ink:#0A0A0C;--s850:#101114;--s800:#15161A;--s750:#1C1E23;
+    --b6:#26282E;--b5:#34373F;--cream:#F5F1E8;--cream3:#B4B2AC;--grey:#7E8088;
+    --disp:'League Spartan','Arial Narrow',sans-serif;--body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#050506;color:var(--cream);font-family:var(--body);font-size:15px;line-height:1.55}
+
+  /* ── TOOLBAR ── */
+  .toolbar{position:sticky;top:0;z-index:100;background:rgba(5,5,6,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--b6);padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .toolbar .t{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:15px;margin-right:auto}
+  .toolbar .t small{display:block;font-weight:400;font-family:var(--body);color:var(--grey);font-size:11px;text-transform:none;letter-spacing:0}
+  .seg{display:flex;gap:3px;background:var(--s800);border:1px solid var(--b6);border-radius:10px;padding:3px}
+  .seg button{background:none;border:none;color:var(--cream3);padding:7px 14px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;font-family:var(--body)}
+  .seg button.on{background:var(--pink);color:#000}
+  .viewseg button.on{background:var(--turq);color:#000}
+  .toggle{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--cream3);cursor:pointer;user-select:none}
+  .toggle input{accent-color:var(--pink)}
+
+  /* ── CANVAS / STAGE ── */
+  .canvas{display:flex;justify-content:center;padding:26px 16px 80px}
+  #stage{width:100%;background:var(--ink);position:relative}
+  #stage.mobile{max-width:390px;border:1px solid var(--b5);border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);padding-bottom:78px}
+  #stage.desktop{max-width:1280px;border:1px solid var(--b6);border-radius:14px;overflow:hidden}
+
+  /* ── ANNOTATIONS ── */
+  .anno{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:10px;color:var(--pink);background:rgba(255,0,200,.1);border:1px solid rgba(255,0,200,.4);border-radius:6px;padding:3px 8px;display:inline-block}
+  .annobar{padding:10px 16px 0}
+  body.noanno .annobar{display:none}
+
+  /* ── DESIGN TOKENS (same as homepage) ── */
+  .sect{display:block;padding:28px 18px;border-bottom:1px solid var(--b6)}
+  .eyebrow{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.22em;font-size:11px;color:var(--pink)}
+  .eyebrow.turq{color:var(--turq)}
+  .h2{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:24px;letter-spacing:-.01em;margin:4px 0 0}
+  .secthead{display:flex;justify-content:space-between;align-items:flex-end}
+  .ghost{background:none;border:none;color:var(--pink);font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:12px;cursor:pointer;padding:0}
+  .btn{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;border-radius:999px;padding:13px 24px;border:1.5px solid transparent;cursor:pointer}
+  .btn-p{background:transparent;color:var(--pink);border-color:var(--pink);box-shadow:0 0 18px rgba(255,0,200,.18)}
+  .btn-p:hover{background:rgba(255,0,200,.12);box-shadow:0 0 26px rgba(255,0,200,.38)}
+  .btn-fill{background:var(--pink);color:#000;border-color:var(--pink);box-shadow:0 0 22px rgba(255,0,200,.35)}
+  .btn-fill:hover{background:var(--pink6);box-shadow:0 0 32px rgba(255,0,200,.5)}
+  .btn-turq{background:transparent;color:var(--turq);border-color:var(--turq)}
+  .btn-turq:hover{background:rgba(31,209,196,.12);box-shadow:0 0 18px rgba(31,209,196,.35)}
+  .btn-s{background:transparent;color:var(--cream);border-color:var(--cream3)}
+  .badge{font-family:var(--disp);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--cream3);border:1px solid var(--b5);border-radius:999px;padding:3px 9px}
+  .badge.pk{color:var(--pink);border-color:rgba(255,0,200,.45)}
+  .badge.tq{color:var(--turq);border-color:rgba(31,209,196,.5)}
+  .badge.new{color:#000;background:var(--turq);border-color:var(--turq)}
+  .badge.sale{color:#000;background:var(--pink);border-color:var(--pink)}
+
+  /* ── HEADER ── */
+  .hdr{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--b6);position:sticky;top:0;z-index:50;background:rgba(10,10,12,.96);backdrop-filter:blur(10px)}
+  .logoimg{height:30px;width:auto;display:block}
+  .navpill{display:none;gap:4px;margin:0 auto;border:1px solid rgba(255,0,200,.45);border-radius:999px;padding:7px 8px}
+  .navpill a{color:var(--cream);font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px;padding:5px 12px;border-radius:999px;text-decoration:none;cursor:pointer}
+  .navpill a.act{color:var(--pink)}
+  .hdr-icons{display:flex;align-items:center;gap:14px;margin-left:auto}
+  .hdr-icons svg{width:22px;height:22px;color:var(--cream);cursor:pointer}
+  .hdr-icons svg:hover{color:var(--cream)}
+  .cart-badge{position:relative;display:inline-flex}
+  .cart-badge .dot{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--pink);border-radius:50%;font-family:var(--disp);font-weight:700;font-size:9px;color:#000;display:flex;align-items:center;justify-content:center}
+  .burger{font-size:20px;cursor:pointer;color:var(--cream)}
+
+  /* ── SHOP HERO (same pattern as homepage) ── */
+  .shop-hero{position:relative;min-height:86vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 72px;overflow:hidden;background:#0a0a0c}
+  .herovideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#101114}
+  .heroshade{position:absolute;inset:0;z-index:1;background:
+    linear-gradient(180deg,rgba(10,10,12,.14),rgba(10,10,12,.52) 55%,rgba(10,10,12,.97)),
+    radial-gradient(circle at 76% 20%,rgba(122,60,255,.28),transparent 58%),
+    radial-gradient(circle at 10% 95%,rgba(31,209,196,.1),transparent 45%)}
+  .shop-hero-content{position:relative;z-index:2}
+  .shop-hero .eyebrow{margin-bottom:8px}
+  .shop-hero .h{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:46px;line-height:.9;letter-spacing:-.02em}
+  .shop-hero .h .pk{-webkit-text-fill-color:transparent;-webkit-text-stroke:1.5px #FF00C8;filter:drop-shadow(0 0 3px rgba(255,0,200,.25))}
+  .shop-hero .sub{color:var(--cream3);font-size:14px;margin:8px 0 18px;max-width:380px}
+  .shop-hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .scrollcue{position:absolute;left:50%;bottom:18px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--cream3);font-family:var(--disp);text-transform:uppercase;letter-spacing:.22em;font-size:9.5px;animation:bob 1.8s ease-in-out infinite;transform:translateX(-50%)}
+  .scrollcue svg{width:18px;height:18px}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+
+  /* ── CATEGORY PILLS ── */
+  .catpills{display:flex;gap:8px;overflow-x:auto;padding:16px 18px;border-bottom:1px solid var(--b6);scrollbar-width:none}
+  .catpills::-webkit-scrollbar{display:none}
+  .catpill{flex-shrink:0;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--b5);color:var(--cream3);cursor:pointer;transition:.15s;background:var(--s800);white-space:nowrap}
+  .catpill:hover{border-color:var(--pink);color:var(--cream)}
+  .catpill.act{border-color:var(--pink);color:var(--pink);box-shadow:0 0 12px rgba(255,0,200,.2)}
+
+  /* ── PRODUCT GRID ── */
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .pcard{background:var(--s800);border:1px solid var(--b6);border-radius:14px;overflow:hidden;cursor:pointer;transition:.15s;position:relative}
+  .pcard:hover{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,0,200,.3),0 8px 24px rgba(255,0,200,.1);transform:translateY(-2px)}
+  .pcard-img{height:140px;background:var(--s750);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .pcard-img::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 60% 30%,rgba(122,60,255,.12),transparent 60%)}
+  .pcard-img .ph-icon{font-size:36px;opacity:.3}
+  .pcard-img .pcard-badges{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px}
+  .pcard-body{padding:12px}
+  .pcard-brand{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.18em;font-size:9px;color:var(--grey);margin-bottom:3px}
+  .pcard-name{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:-.01em;line-height:1.1}
+  .pcard-sub{color:var(--cream3);font-size:11px;margin:3px 0 8px}
+  .pcard-foot{display:flex;align-items:center;justify-content:space-between}
+  .pcard-price{font-family:var(--disp);font-weight:800;font-size:16px}
+  .pcard-price .was{font-size:11px;font-weight:400;color:var(--grey);text-decoration:line-through;margin-right:4px}
+  .pcard-add{width:30px;height:30px;border-radius:50%;background:var(--pink);border:none;color:#000;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:900;flex-shrink:0;box-shadow:0 0 12px rgba(255,0,200,.35)}
+  .pcard-add:hover{background:var(--pink6);box-shadow:0 0 20px rgba(255,0,200,.5)}
+
+  /* ── FEATURED STRIP (horizontal scroll) ── */
+  .hscroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .hscroll::-webkit-scrollbar{display:none}
+  .hscroll .pcard{flex:0 0 160px;scroll-snap-align:start}
+  .hscroll .pcard-img{height:120px}
+
+  /* ── BUNDLE / MEMBERSHIP CARD ── */
+  .bundle{background:linear-gradient(135deg,var(--s800),#1a0d1f);border:1px solid rgba(255,0,200,.3);border-radius:16px;padding:20px;margin-top:14px;position:relative;overflow:hidden}
+  .bundle::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,0,200,.18),transparent 70%)}
+  .bundle .eyebrow{margin-bottom:6px}
+  .bundle .title{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:22px;letter-spacing:-.01em;line-height:1}
+  .bundle .desc{color:var(--cream3);font-size:13px;margin:8px 0 14px}
+  .bundle-perks{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+  .bundle-perk{display:flex;align-items:center;gap:8px;font-size:13px}
+  .bundle-perk::before{content:'✓';font-family:var(--disp);font-weight:900;color:var(--turq);font-size:13px}
+  .bundle-price{font-family:var(--disp);font-weight:900;font-size:26px;margin-bottom:14px}
+  .bundle-price small{font-family:var(--body);font-weight:400;color:var(--cream3);font-size:12px}
+
+  /* ── TRUST STRIP ── */
+  .trust{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .trust-item{background:var(--s800);border:1px solid var(--b6);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px}
+  .trust-item svg{width:20px;height:20px;flex-shrink:0;color:var(--turq)}
+  .trust-item .tl{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:11px}
+  .trust-item .td{color:var(--cream3);font-size:11px}
+
+  /* ── BOTTOM NAV ── */
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:390px;z-index:60;display:flex;justify-content:space-around;align-items:flex-end;background:rgba(16,17,20,.98);backdrop-filter:blur(10px);border-top:1px solid var(--b6);padding:9px 6px 12px}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;color:var(--cream);font-family:var(--disp);text-transform:uppercase;letter-spacing:.05em;font-size:9px;text-decoration:none;cursor:pointer}
+  .tabbar a svg{width:21px;height:21px;stroke:var(--cream)}
+  .tabbar a.act{color:var(--pink)}
+  .tabbar a.act svg{stroke:var(--pink)}
+  .tabbar a.fab{font-size:9px;color:var(--cream)}
+  #stage.desktop .tabbar{display:none}
+
+  /* ── PRODUCT LISTING VIEW ── */
+  .filter-bar{display:flex;gap:8px;overflow-x:auto;padding:14px 18px;border-bottom:1px solid var(--b6);align-items:center;scrollbar-width:none}
+  .filter-bar::-webkit-scrollbar{display:none}
+  .filter-chip{flex-shrink:0;display:flex;align-items:center;gap:5px;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px;padding:7px 12px;border-radius:999px;border:1.5px solid var(--b5);color:var(--cream3);cursor:pointer;background:var(--s800);white-space:nowrap}
+  .filter-chip svg{width:14px;height:14px}
+  .filter-chip.act{border-color:var(--turq);color:var(--turq)}
+  .sort-row{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font-size:12px;color:var(--cream3)}
+  .sort-row select{background:var(--s800);border:1px solid var(--b5);color:var(--cream);font-family:var(--disp);font-size:11px;padding:5px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.04em}
+
+  /* ── PRODUCT DETAIL VIEW ── */
+  .pdp-gallery{background:var(--s800);position:relative;overflow:hidden}
+  .pdp-main-img{height:280px;display:flex;align-items:center;justify-content:center;background:var(--s750);position:relative}
+  .pdp-main-img::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 65% 30%,rgba(122,60,255,.14),transparent 60%)}
+  .pdp-main-img .ph-icon{font-size:72px;opacity:.2}
+  .pdp-thumbs{display:flex;gap:8px;padding:12px 18px;border-bottom:1px solid var(--b6)}
+  .pdp-thumb{width:56px;height:56px;border-radius:8px;background:var(--s750);border:1.5px solid var(--b5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.5;flex-shrink:0}
+  .pdp-thumb.act{border-color:var(--pink);opacity:1}
+  .pdp-info{padding:20px 18px}
+  .pdp-brand{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.2em;font-size:10px;color:var(--grey);margin-bottom:4px}
+  .pdp-name{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:26px;line-height:.95;letter-spacing:-.01em}
+  .pdp-rating{display:flex;align-items:center;gap:6px;margin:8px 0}
+  .pdp-stars{color:var(--pink);font-size:13px;letter-spacing:1px}
+  .pdp-rating-count{color:var(--cream3);font-size:12px}
+  .pdp-price-row{display:flex;align-items:baseline;gap:10px;margin:12px 0}
+  .pdp-price{font-family:var(--disp);font-weight:900;font-size:30px}
+  .pdp-price-was{font-family:var(--disp);font-size:16px;color:var(--grey);text-decoration:line-through}
+  .pdp-price-save{font-family:var(--disp);font-weight:700;font-size:12px;color:var(--pink)}
+  .pdp-variants{margin:14px 0}
+  .pdp-variants .label{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.08em;color:var(--cream3);margin-bottom:8px}
+  .variant-row{display:flex;gap:8px;flex-wrap:wrap}
+  .variant{padding:7px 14px;border-radius:8px;border:1.5px solid var(--b5);font-family:var(--disp);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;color:var(--cream3);background:var(--s800)}
+  .variant.act{border-color:var(--pink);color:var(--pink);background:rgba(255,0,200,.06)}
+  .variant.oos{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+  .pdp-atc{display:flex;gap:10px;align-items:center;margin:18px 0}
+  .qty-ctrl{display:flex;align-items:center;gap:0;border:1.5px solid var(--b5);border-radius:10px;overflow:hidden;background:var(--s800)}
+  .qty-ctrl button{background:none;border:none;color:var(--cream);width:38px;height:44px;cursor:pointer;font-size:18px;font-family:var(--disp);font-weight:700}
+  .qty-ctrl button:hover{background:var(--s750)}
+  .qty-ctrl span{font-family:var(--disp);font-weight:700;font-size:15px;min-width:28px;text-align:center}
+  .atc-btn{flex:1;padding:14px;border-radius:12px;background:var(--pink);color:#000;border:none;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:16px;cursor:pointer;box-shadow:0 0 22px rgba(255,0,200,.35)}
+  .atc-btn:hover{background:var(--pink6);box-shadow:0 0 34px rgba(255,0,200,.5)}
+  .pdp-tabs{display:flex;border-bottom:1px solid var(--b6);margin-top:4px}
+  .pdp-tab{flex:1;padding:12px 4px;text-align:center;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--cream3);cursor:pointer;border-bottom:2px solid transparent}
+  .pdp-tab.act{color:var(--pink);border-bottom-color:var(--pink)}
+  .pdp-tabcontent{padding:16px 18px;color:var(--cream3);font-size:13.5px;line-height:1.6}
+  .spec-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b6);font-size:13px}
+  .spec-row:last-child{border:none}
+  .spec-row .sk{color:var(--cream3)}
+  .spec-row .sv{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:12px;color:var(--cream)}
+
+  /* ── CART DRAWER ── */
+  .cart-drawer{position:fixed;inset:0;z-index:300;display:none}
+  .cart-drawer.open{display:block}
+  .cart-overlay{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+  .cart-panel{position:absolute;right:0;top:0;bottom:0;width:100%;max-width:390px;background:var(--s800);border-left:1px solid var(--b5);display:flex;flex-direction:column;animation:slidein .25s ease}
+  @keyframes slidein{from{transform:translateX(100%)}to{transform:none}}
+  .cart-header{display:flex;align-items:center;justify-content:space-between;padding:20px 18px;border-bottom:1px solid var(--b6)}
+  .cart-title{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:20px}
+  .cart-close{background:none;border:1px solid var(--b5);color:var(--cream);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
+  .cart-items{flex:1;overflow-y:auto;padding:14px 18px}
+  .cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--b6)}
+  .cart-item-img{width:64px;height:64px;border-radius:10px;background:var(--s750);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--b6)}
+  .cart-item-info{flex:1}
+  .cart-item-brand{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.16em;font-size:9px;color:var(--grey)}
+  .cart-item-name{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:13px;margin:2px 0}
+  .cart-item-variant{color:var(--cream3);font-size:11px}
+  .cart-item-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+  .cart-item-qty{display:flex;align-items:center;gap:8px}
+  .cart-item-qty button{width:24px;height:24px;border-radius:6px;background:var(--s750);border:1px solid var(--b5);color:var(--cream);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .cart-item-qty span{font-family:var(--disp);font-weight:700;font-size:14px;min-width:16px;text-align:center}
+  .cart-item-price{font-family:var(--disp);font-weight:800;font-size:15px}
+  .cart-footer{padding:18px;border-top:1px solid var(--b6)}
+  .cart-subtotal{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13.5px}
+  .cart-subtotal .label{color:var(--cream3)}
+  .cart-subtotal .amount{font-family:var(--disp);font-weight:900;font-size:20px}
+  .cart-note{color:var(--grey);font-size:11.5px;margin-bottom:14px}
+  .checkout-btn{width:100%;padding:16px;border-radius:14px;background:var(--pink);color:#000;border:none;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:17px;cursor:pointer;box-shadow:0 0 24px rgba(255,0,200,.4)}
+  .checkout-btn:hover{background:var(--pink6)}
+  .continue-btn{width:100%;padding:11px;border-radius:14px;background:none;color:var(--cream3);border:1.5px solid var(--b5);font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:13px;cursor:pointer;margin-top:8px}
+
+  /* ── TECH ANALYSIS VIEW ── */
+  .tech-view{padding:24px 18px;font-size:14px;line-height:1.65}
+  .tech-view h3{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:18px;letter-spacing:-.01em;margin:28px 0 10px;color:var(--cream)}
+  .tech-view h3:first-child{margin-top:0}
+  .tech-view h4{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.1em;color:var(--turq);margin:18px 0 6px}
+  .tech-view p{color:var(--cream3);margin:0 0 10px}
+  .tech-card{background:var(--s800);border:1px solid var(--b6);border-radius:12px;padding:16px;margin-bottom:12px}
+  .tech-card .tc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .tech-card .tc-title{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:14px}
+  .tech-card p{margin:0;font-size:13px;color:var(--cream3)}
+  .rec-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--b6);font-size:13px}
+  .rec-row:last-child{border:none}
+  .rec-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+  .rec-dot.go{background:var(--turq)}
+  .rec-dot.warn{background:var(--fortg, #FF9F2E)}
+  .rec-dot.pk{background:var(--pink)}
+  .pro-con{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .pro-con .col{background:var(--s750);border-radius:10px;padding:12px}
+  .pro-con .col-title{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.1em;margin-bottom:8px}
+  .pro-con .col-title.pos{color:var(--turq)}
+  .pro-con .col-title.neg{color:var(--pink)}
+  .pro-con li{color:var(--cream3);font-size:12px;margin-bottom:4px;list-style:none;padding-left:12px;position:relative}
+  .pro-con li::before{content:'·';position:absolute;left:0;color:var(--grey)}
+
+  /* ── DESKTOP OVERRIDES ── */
+  #stage.desktop .hdr .navpill{display:flex}
+  #stage.desktop .hdr .burger{display:none}
+  #stage.desktop .sect,#stage.desktop .shop-hero,#stage.desktop .filter-bar{padding-left:54px;padding-right:54px}
+  #stage.desktop .shop-hero{min-height:92vh;padding-bottom:88px}
+  #stage.desktop .shop-hero .h{font-size:84px;max-width:840px}
+  #stage.desktop .pgrid{grid-template-columns:repeat(4,1fr)}
+  #stage.desktop .pcard-img{height:180px}
+  #stage.desktop .hscroll .pcard{flex:0 0 200px}
+  #stage.desktop .trust{grid-template-columns:repeat(4,1fr)}
+  #stage.desktop .pdp-gallery{display:grid;grid-template-columns:1fr 1fr}
+  #stage.desktop .pdp-thumbs{flex-direction:column;padding:12px;border-right:1px solid var(--b6);border-bottom:none}
+  #stage.desktop .pdp-main-img{height:100%}
+  #stage.desktop .pdp-name{font-size:36px}
+  #stage.desktop .cart-panel{max-width:460px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     TOOLBAR
+════════════════════════════════════════════ -->
+<div class="toolbar">
+  <div class="t">Shop Wireframe<small>Ping Pong Lounge · mid-fidelity · Brand-Look</small></div>
+  <div class="seg viewseg">
+    <button id="vHome" class="on" onclick="setView('home')">🏠 Shop Home</button>
+    <button id="vList" onclick="setView('listing')">📋 Listing</button>
+    <button id="vPdp"  onclick="setView('pdp')">🏓 Produkt</button>
+    <button id="vCart" onclick="setView('cart')">🛒 Cart</button>
+    <button id="vTech" onclick="setView('tech')">⚙️ Tech</button>
+  </div>
+  <div class="seg">
+    <button id="bM" class="on" onclick="setDevice('mobile')">📱 Mobile</button>
+    <button id="bD" onclick="setDevice('desktop')">🖥 Desktop</button>
+  </div>
+  <label class="toggle"><input type="checkbox" id="annoChk" checked onchange="document.body.classList.toggle('noanno',!this.checked)"> Annotationen</label>
+</div>
+
+<div class="canvas">
+<div id="stage" class="mobile">
+
+<!-- ════════════════════════════════
+     VIEW: SHOP HOMEPAGE
+════════════════════════════════ -->
+<div id="view-home">
+
+  <!-- HEADER -->
+  <div class="annobar"><span class="anno">00 · S-ShopHeader (sticky, shared component)</span></div>
+  <div class="hdr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <nav class="navpill">
+      <a>Buchen</a><a>Liga</a><a>Events</a><a class="act">Shop</a><a>Locations</a>
+    </nav>
+    <button class="btn btn-p" style="margin-left:auto;font-size:13px;padding:9px 18px">Tisch buchen</button>
+    <div class="hdr-icons">
+      <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+      <div class="cart-badge" onclick="openCart()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="dot">3</span>
+      </div>
+    </div>
+    <span class="burger">☰</span>
+  </div>
+
+  <!-- SHOP HERO -->
+  <div class="annobar"><span class="anno">01 · S-ShopHero — Vollbild Bild/Video · Headline unten · Scroll-Cue</span></div>
+  <div class="shop-hero">
+    <div class="herovideo" style="background:#101114"></div>
+    <!-- ↑ HIER: <video autoplay muted loop> mit shop-hero.mp4 ersetzen -->
+    <div class="heroshade"></div>
+    <div class="shop-hero-content">
+      <div class="eyebrow">Premium Gear · Merch · Memberships</div>
+      <div class="h">Spiel.<br><span class="pk">Gear Up.</span><br>Win.</div>
+      <div class="sub">Offizielle Ausrüstung, Merch & Memberships — direkt von Ping Pong Lounge.</div>
+      <div class="ctas">
+        <button class="btn btn-p">Shop entdecken</button>
+        <button class="btn btn-turq">Membership</button>
+      </div>
+    </div>
+    <div class="scrollcue"><span>Entdecken</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+
+  <!-- CATEGORY PILLS -->
+  <div class="annobar"><span class="anno">02 · S-CategoryPills — horizontal scroll · sticky on listing</span></div>
+  <div class="catpills">
+    <div class="catpill act">Alle</div>
+    <div class="catpill">🏓 Paddles</div>
+    <div class="catpill">⚡ Rubbers</div>
+    <div class="catpill">👕 Merch</div>
+    <div class="catpill">👟 Clothing</div>
+    <div class="catpill">🎽 Accessories</div>
+    <div class="catpill">🥤 Drinks</div>
+    <div class="catpill">🎁 Gift Cards</div>
+    <div class="catpill">🏆 Event Tickets</div>
+    <div class="catpill">💳 Membership</div>
+  </div>
+
+  <!-- FEATURED PRODUCTS -->
+  <div class="annobar"><span class="anno">03 · S-FeaturedProducts — 2-col grid (4-col desktop)</span></div>
+  <div class="sect" style="padding-top:20px">
+    <div class="secthead">
+      <div><div class="eyebrow">Neu & Beliebt</div><div class="h2">Top Picks</div></div>
+      <button class="ghost">Alle →</button>
+    </div>
+    <div class="pgrid">
+
+      <div class="pcard">
+        <div class="pcard-img">
+          <span class="ph-icon">🏓</span>
+          <div class="pcard-badges"><span class="badge new">Neu</span></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Butterfly</div>
+          <div class="pcard-name">Timo Boll ALC</div>
+          <div class="pcard-sub">Profi-Blade · Carbon</div>
+          <div class="pcard-foot">
+            <div class="pcard-price">CHF 189</div>
+            <button class="pcard-add">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img">
+          <span class="ph-icon">⚡</span>
+          <div class="pcard-badges"><span class="badge sale">–20%</span></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Tenergy</div>
+          <div class="pcard-name">05 FX Rubber</div>
+          <div class="pcard-sub">Speed · Control</div>
+          <div class="pcard-foot">
+            <div class="pcard-price"><span class="was">CHF 62</span>CHF 49</div>
+            <button class="pcard-add">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img">
+          <span class="ph-icon">👕</span>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-brand">PPL Merch</div>
+          <div class="pcard-name">Core Tee</div>
+          <div class="pcard-sub">XS – XXL · 4 Farben</div>
+          <div class="pcard-foot">
+            <div class="pcard-price">CHF 38</div>
+            <button class="pcard-add">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img">
+          <span class="ph-icon">💳</span>
+          <div class="pcard-badges"><span class="badge pk">Popular</span></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-brand">PPL</div>
+          <div class="pcard-name">Member Pass</div>
+          <div class="pcard-sub">12 Monate · alle Standorte</div>
+          <div class="pcard-foot">
+            <div class="pcard-price">CHF 149</div>
+            <button class="pcard-add">+</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HORIZONTAL FEATURED SCROLL: PADDLES -->
+  <div class="annobar"><span class="anno">04 · S-PaddleStrip — horizontal scroll mit deep-link</span></div>
+  <div class="sect" style="padding-top:20px">
+    <div class="secthead">
+      <div><div class="eyebrow turq">Equipment</div><div class="h2">Paddles</div></div>
+      <button class="ghost">Alle →</button>
+    </div>
+    <div class="hscroll" style="margin-top:14px">
+
+      <div class="pcard">
+        <div class="pcard-img"><span class="ph-icon">🏓</span></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Donic</div>
+          <div class="pcard-name">Waldner 900</div>
+          <div class="pcard-foot"><div class="pcard-price">CHF 79</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img">
+          <span class="ph-icon">🏓</span>
+          <div class="pcard-badges"><span class="badge new">Neu</span></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Stiga</div>
+          <div class="pcard-name">Infinity VPS V</div>
+          <div class="pcard-foot"><div class="pcard-price">CHF 139</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img"><span class="ph-icon">🏓</span></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">PPL</div>
+          <div class="pcard-name">Starter Set</div>
+          <div class="pcard-foot"><div class="pcard-price">CHF 45</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img">
+          <span class="ph-icon">🏓</span>
+          <div class="pcard-badges"><span class="badge sale">–15%</span></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Xiom</div>
+          <div class="pcard-name">Vega Pro</div>
+          <div class="pcard-foot"><div class="pcard-price">CHF 89</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MEMBERSHIP BUNDLE -->
+  <div class="annobar"><span class="anno">05 · S-MembershipBundle — premium upsell card</span></div>
+  <div class="sect" style="padding-top:20px">
+    <div class="eyebrow">Community</div>
+    <div class="h2">Membership</div>
+    <div class="bundle">
+      <div class="eyebrow">Most Popular</div>
+      <div class="title">Annual<br>Member Pass</div>
+      <div class="desc">Alle Vorteile. Alle Standorte. Ein Pass.</div>
+      <div class="bundle-perks">
+        <div class="bundle-perk">Unlimitierte Open Games</div>
+        <div class="bundle-perk">10% Rabatt im Shop</div>
+        <div class="bundle-perk">Priority Booking</div>
+        <div class="bundle-perk">Liga-Zugang inkl.</div>
+        <div class="bundle-perk">Gültig an allen 6 Standorten</div>
+      </div>
+      <div class="bundle-price">CHF 149 <small>/ Jahr · CHF 12.40/Mt.</small></div>
+      <button class="btn btn-fill" style="width:100%;border-radius:12px;padding:14px">Jetzt Mitglied werden</button>
+    </div>
+  </div>
+
+  <!-- TRUST STRIP -->
+  <div class="annobar"><span class="anno">06 · S-TrustStrip — social proof + logistics</span></div>
+  <div class="sect" style="padding-top:16px">
+    <div class="trust">
+      <div class="trust-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+        <div><div class="tl">Versand</div><div class="td">1–3 Werktage CH</div></div>
+      </div>
+      <div class="trust-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v2"/><path d="M3 11v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Z"/></svg>
+        <div><div class="tl">Returns</div><div class="td">30 Tage kostenlos</div></div>
+      </div>
+      <div class="trust-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        <div><div class="tl">Sicher</div><div class="td">SSL · TWINT · Karte</div></div>
+      </div>
+      <div class="trust-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 0 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <div><div class="tl">Abholung</div><div class="td">In-Lounge möglich</div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /view-home -->
+
+<!-- ════════════════════════════════
+     VIEW: PRODUCT LISTING
+════════════════════════════════ -->
+<div id="view-listing" style="display:none">
+
+  <div class="annobar"><span class="anno">00 · S-ShopHeader (sticky, shared)</span></div>
+  <div class="hdr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <nav class="navpill"><a>Buchen</a><a>Liga</a><a>Events</a><a class="act">Shop</a><a>Locations</a></nav>
+    <button class="btn btn-p" style="margin-left:auto;font-size:13px;padding:9px 18px">Tisch buchen</button>
+    <div class="hdr-icons">
+      <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+      <div class="cart-badge" onclick="openCart()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="dot">3</span>
+      </div>
+    </div>
+    <span class="burger">☰</span>
+  </div>
+
+  <div class="annobar"><span class="anno">01 · S-ListingHero — minimal breadcrumb + heading</span></div>
+  <div class="sect" style="padding:20px 18px 16px;border-bottom:1px solid var(--b6)">
+    <div style="font-size:11px;color:var(--grey);margin-bottom:6px">Shop → <span style="color:var(--cream3)">Paddles</span></div>
+    <div class="eyebrow turq">Equipment</div>
+    <div class="h2">Paddles</div>
+    <div style="color:var(--cream3);font-size:13px;margin-top:4px">24 Produkte</div>
+  </div>
+
+  <div class="annobar"><span class="anno">02 · S-FilterBar — sticky below header · horizontal scroll</span></div>
+  <div class="filter-bar">
+    <div class="filter-chip act">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      Filter
+    </div>
+    <div class="filter-chip">Marke ▾</div>
+    <div class="filter-chip">Preis ▾</div>
+    <div class="filter-chip">Level ▾</div>
+    <div class="filter-chip act">Neu</div>
+    <div class="filter-chip">Sale</div>
+    <div class="filter-chip">Verfügbar</div>
+  </div>
+
+  <div class="sort-row">
+    <span>24 Produkte</span>
+    <select><option>Beliebtheit</option><option>Neu</option><option>Preis ↑</option><option>Preis ↓</option></select>
+  </div>
+
+  <div class="annobar"><span class="anno">03 · S-ProductGrid — 2-col mobile · 4-col desktop</span></div>
+  <div style="padding:0 18px 18px">
+    <div class="pgrid">
+
+      <div class="pcard">
+        <div class="pcard-img">
+          <span class="ph-icon">🏓</span>
+          <div class="pcard-badges"><span class="badge new">Neu</span></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Butterfly</div>
+          <div class="pcard-name">Timo Boll ALC</div>
+          <div class="pcard-sub">Profi · Carbon</div>
+          <div class="pcard-foot"><div class="pcard-price">CHF 189</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img">
+          <span class="ph-icon">🏓</span>
+          <div class="pcard-badges"><span class="badge sale">–20%</span></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Donic</div>
+          <div class="pcard-name">Waldner 900</div>
+          <div class="pcard-sub">All-round</div>
+          <div class="pcard-foot"><div class="pcard-price"><span class="was">CHF 99</span>CHF 79</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img"><span class="ph-icon">🏓</span></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Stiga</div>
+          <div class="pcard-name">Infinity VPS V</div>
+          <div class="pcard-sub">Speed · Spin</div>
+          <div class="pcard-foot"><div class="pcard-price">CHF 139</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img"><span class="ph-icon">🏓</span></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">PPL</div>
+          <div class="pcard-name">Starter Set</div>
+          <div class="pcard-sub">Beginner · Komplett</div>
+          <div class="pcard-foot"><div class="pcard-price">CHF 45</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img"><span class="ph-icon">🏓</span></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Xiom</div>
+          <div class="pcard-name">Vega Pro</div>
+          <div class="pcard-sub">Attack · Power</div>
+          <div class="pcard-foot"><div class="pcard-price">CHF 89</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-img">
+          <span class="ph-icon">🏓</span>
+          <div class="pcard-badges"><span class="badge pk">Popular</span></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-brand">DHS</div>
+          <div class="pcard-name">Hurricane Long 5</div>
+          <div class="pcard-sub">Control · Spin</div>
+          <div class="pcard-foot"><div class="pcard-price">CHF 112</div><button class="pcard-add">+</button></div>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="btn btn-s" style="width:100%;margin-top:18px;border-radius:12px">Mehr laden</button>
+  </div>
+
+  <!-- CATPILLS (sticky during scroll on listing) -->
+  <div class="catpills" style="border-top:1px solid var(--b6)">
+    <div class="catpill">🏓 Paddles</div>
+    <div class="catpill act">⚡ Rubbers</div>
+    <div class="catpill">👕 Merch</div>
+    <div class="catpill">👟 Clothing</div>
+    <div class="catpill">🎽 Accessories</div>
+    <div class="catpill">🥤 Drinks</div>
+  </div>
+
+</div><!-- /view-listing -->
+
+<!-- ════════════════════════════════
+     VIEW: PRODUCT DETAIL PAGE
+════════════════════════════════ -->
+<div id="view-pdp" style="display:none">
+
+  <div class="annobar"><span class="anno">00 · S-ShopHeader (sticky)</span></div>
+  <div class="hdr">
+    <svg style="width:20px;height:20px;color:var(--cream3);cursor:pointer;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <nav class="navpill"><a>Buchen</a><a>Liga</a><a>Events</a><a class="act">Shop</a><a>Locations</a></nav>
+    <button class="btn btn-p" style="margin-left:auto;font-size:13px;padding:9px 18px">Tisch buchen</button>
+    <div class="hdr-icons">
+      <div class="cart-badge" onclick="openCart()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="dot">3</span>
+      </div>
+    </div>
+    <span class="burger">☰</span>
+  </div>
+
+  <!-- PRODUCT GALLERY -->
+  <div class="annobar"><span class="anno">01 · S-PDPGallery — main image + thumb strip</span></div>
+  <div class="pdp-gallery">
+    <div class="pdp-main-img">
+      <span class="ph-icon" style="font-size:90px;opacity:.18">🏓</span>
+      <div style="position:absolute;top:12px;right:12px"><span class="badge new">Neu</span></div>
+    </div>
+    <div class="pdp-thumbs">
+      <div class="pdp-thumb act">🏓</div>
+      <div class="pdp-thumb">📐</div>
+      <div class="pdp-thumb">🔍</div>
+      <div class="pdp-thumb">📦</div>
+    </div>
+  </div>
+
+  <!-- PRODUCT INFO -->
+  <div class="annobar"><span class="anno">02 · S-PDPInfo — brand · name · rating · price · variants</span></div>
+  <div class="pdp-info">
+    <div class="pdp-brand">Butterfly</div>
+    <div class="pdp-name">Timo Boll ALC</div>
+    <div class="pdp-rating">
+      <span class="pdp-stars">★★★★★</span>
+      <span class="pdp-rating-count">4.9 (128 Reviews)</span>
+    </div>
+    <div class="pdp-price-row">
+      <span class="pdp-price">CHF 189.00</span>
+      <span class="pdp-price-save">inkl. MwSt.</span>
+    </div>
+
+    <div class="pdp-variants">
+      <div class="label">Grösse / Ausführung</div>
+      <div class="variant-row">
+        <div class="variant">FL (Flared)</div>
+        <div class="variant act">ST (Straight)</div>
+        <div class="variant">AN (Anatomic)</div>
+        <div class="variant oos">CO (Conical)</div>
+      </div>
+    </div>
+
+    <div class="pdp-variants">
+      <div class="label">Belag-Bundle</div>
+      <div class="variant-row">
+        <div class="variant act">Ohne Belag</div>
+        <div class="variant">+ Tenergy 05</div>
+        <div class="variant">+ Rozena</div>
+      </div>
+    </div>
+
+    <div class="annobar" style="padding:0 0 12px"><span class="anno">03 · S-AddToCart — qty + ATC button</span></div>
+    <div class="pdp-atc">
+      <div class="qty-ctrl">
+        <button>−</button>
+        <span>1</span>
+        <button>+</button>
+      </div>
+      <button class="atc-btn" onclick="openCart()">In den Warenkorb</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:18px">
+      <div style="flex:1;padding:10px;background:var(--s800);border:1px solid var(--b6);border-radius:10px;text-align:center;font-size:11px;color:var(--cream3)">
+        <div style="color:var(--turq);font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:10px">Versand</div>
+        1–3 Werktage
+      </div>
+      <div style="flex:1;padding:10px;background:var(--s800);border:1px solid var(--b6);border-radius:10px;text-align:center;font-size:11px;color:var(--cream3)">
+        <div style="color:var(--turq);font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:10px">Abholung</div>
+        In-Lounge gratis
+      </div>
+      <div style="flex:1;padding:10px;background:var(--s800);border:1px solid var(--b6);border-radius:10px;text-align:center;font-size:11px;color:var(--cream3)">
+        <div style="color:var(--turq);font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:10px">Returns</div>
+        30 Tage
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT TABS -->
+  <div class="annobar"><span class="anno">04 · S-PDPTabs — Beschreibung · Specs · Reviews</span></div>
+  <div class="pdp-tabs">
+    <div class="pdp-tab act">Beschreibung</div>
+    <div class="pdp-tab">Specs</div>
+    <div class="pdp-tab">Reviews (128)</div>
+  </div>
+  <div class="pdp-tabcontent">
+    <p>Das Timo Boll ALC ist das meistverkaufte Profi-Blade von Butterfly. Die einzigartigen ALC-Fasern (Arylat-Carbon) im Aufbau sorgen für maximale Kontrolle bei gleichzeitig hoher Direktheit und Schnelligkeit — perfekt für den Allround-Angriffsspieler.</p>
+    <div class="spec-row"><span class="sk">Kategorie</span><span class="sv">OFF–</span></div>
+    <div class="spec-row"><span class="sk">Schichten</span><span class="sv">5 Holz + 2 ALC</span></div>
+    <div class="spec-row"><span class="sk">Speed</span><span class="sv">90</span></div>
+    <div class="spec-row"><span class="sk">Control</span><span class="sv">87</span></div>
+    <div class="spec-row"><span class="sk">Gewicht</span><span class="sv">ca. 89g</span></div>
+  </div>
+
+  <!-- RELATED PRODUCTS -->
+  <div class="annobar"><span class="anno">05 · S-RelatedProducts — horizontal scroll</span></div>
+  <div class="sect" style="padding-top:16px">
+    <div class="eyebrow">Passt dazu</div>
+    <div class="h2">Ergänzungen</div>
+    <div class="hscroll" style="margin-top:14px">
+      <div class="pcard"><div class="pcard-img"><span class="ph-icon">⚡</span></div><div class="pcard-body"><div class="pcard-brand">Tenergy</div><div class="pcard-name">05 FX</div><div class="pcard-foot"><div class="pcard-price">CHF 49</div><button class="pcard-add">+</button></div></div></div>
+      <div class="pcard"><div class="pcard-img"><span class="ph-icon">🎽</span></div><div class="pcard-body"><div class="pcard-brand">PPL</div><div class="pcard-name">Paddle Case</div><div class="pcard-foot"><div class="pcard-price">CHF 22</div><button class="pcard-add">+</button></div></div></div>
+      <div class="pcard"><div class="pcard-img"><span class="ph-icon">⚡</span></div><div class="pcard-body"><div class="pcard-brand">Rozena</div><div class="pcard-name">Belag</div><div class="pcard-foot"><div class="pcard-price">CHF 38</div><button class="pcard-add">+</button></div></div></div>
+    </div>
+  </div>
+
+</div><!-- /view-pdp -->
+
+<!-- ════════════════════════════════
+     VIEW: CART (as drawer preview)
+════════════════════════════════ -->
+<div id="view-cart" style="display:none">
+
+  <div class="annobar"><span class="anno">00 · S-CartDrawer — slide-in from right · works on all views</span></div>
+  <div class="hdr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <button class="btn btn-p" style="margin-left:auto;font-size:13px;padding:9px 18px">Tisch buchen</button>
+    <div class="hdr-icons">
+      <div class="cart-badge" onclick="openCart()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="dot">3</span>
+      </div>
+    </div>
+    <span class="burger">☰</span>
+  </div>
+  <div style="padding:18px;color:var(--cream3);font-size:13px;text-align:center;border-bottom:1px solid var(--b6)">
+    ← Klicke auf 🛒 um den Cart-Drawer zu öffnen (auf jedem View)
+  </div>
+
+  <!-- STATIC CART PREVIEW (inline, for desktop view) -->
+  <div style="padding:20px 18px">
+    <div class="eyebrow">Warenkorb</div>
+    <div class="h2" style="margin-bottom:16px">3 Artikel</div>
+
+    <div class="cart-item">
+      <div class="cart-item-img">🏓</div>
+      <div class="cart-item-info">
+        <div class="cart-item-brand">Butterfly</div>
+        <div class="cart-item-name">Timo Boll ALC</div>
+        <div class="cart-item-variant">Ausführung: ST</div>
+        <div class="cart-item-foot">
+          <div class="cart-item-qty">
+            <button>−</button><span>1</span><button>+</button>
+          </div>
+          <div class="cart-item-price">CHF 189</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cart-item">
+      <div class="cart-item-img">⚡</div>
+      <div class="cart-item-info">
+        <div class="cart-item-brand">Tenergy</div>
+        <div class="cart-item-name">05 FX Rubber</div>
+        <div class="cart-item-variant">Dicke: 2.1mm</div>
+        <div class="cart-item-foot">
+          <div class="cart-item-qty">
+            <button>−</button><span>2</span><button>+</button>
+          </div>
+          <div class="cart-item-price">CHF 98</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cart-item">
+      <div class="cart-item-img">👕</div>
+      <div class="cart-item-info">
+        <div class="cart-item-brand">PPL Merch</div>
+        <div class="cart-item-name">Core Tee</div>
+        <div class="cart-item-variant">Grösse: L · Schwarz</div>
+        <div class="cart-item-foot">
+          <div class="cart-item-qty">
+            <button>−</button><span>1</span><button>+</button>
+          </div>
+          <div class="cart-item-price">CHF 38</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPSELL -->
+    <div style="background:rgba(255,0,200,.06);border:1px solid rgba(255,0,200,.2);border-radius:12px;padding:14px;margin:14px 0">
+      <div class="eyebrow" style="margin-bottom:4px">Member-Vorteil</div>
+      <div style="font-size:13px;color:var(--cream3)">Werde Mitglied und spare <strong style="color:var(--pink)">CHF 32.50</strong> auf diese Bestellung.</div>
+      <button class="btn btn-p" style="font-size:12px;padding:8px 16px;margin-top:10px">Member werden →</button>
+    </div>
+
+    <!-- DISCOUNT -->
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <input type="text" placeholder="Rabattcode" style="flex:1;background:var(--s800);border:1px solid var(--b5);border-radius:10px;padding:11px 14px;color:var(--cream);font-family:var(--body);font-size:13px">
+      <button class="btn btn-s" style="font-size:13px;padding:11px 16px;border-radius:10px">OK</button>
+    </div>
+
+    <div style="padding:14px;background:var(--s800);border:1px solid var(--b6);border-radius:12px;margin-bottom:14px">
+      <div class="cart-subtotal"><span class="label">Zwischensumme</span><span class="amount">CHF 325</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--cream3);padding:4px 0"><span>Versand</span><span style="color:var(--turq)">Gratis ab CHF 79 ✓</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--cream3);padding:4px 0;border-top:1px solid var(--b6);margin-top:8px;padding-top:8px"><span style="font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:12px;color:var(--cream)">Total</span><span style="font-family:var(--disp);font-weight:900;font-size:20px">CHF 325</span></div>
+    </div>
+
+    <div class="cart-note" style="margin-bottom:12px;text-align:center">Alle Preise inkl. MwSt. · Sicherer Checkout via Shopify</div>
+    <button class="checkout-btn">Zur Kasse →</button>
+    <div style="display:flex;justify-content:center;gap:12px;margin-top:12px;font-size:11px;color:var(--grey)">
+      <span>TWINT</span><span>Visa</span><span>Mastercard</span><span>PostFinance</span><span>Apple Pay</span>
+    </div>
+  </div>
+
+</div><!-- /view-cart -->
+
+<!-- ════════════════════════════════
+     VIEW: TECH ANALYSIS
+════════════════════════════════ -->
+<div id="view-tech" style="display:none">
+
+  <div class="annobar"><span class="anno">Tech · Shopify Integration Analysis</span></div>
+  <div class="hdr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <button class="btn btn-p" style="margin-left:auto;font-size:13px;padding:9px 18px">Tisch buchen</button>
+    <span class="burger">☰</span>
+  </div>
+
+  <div class="tech-view">
+
+    <div class="eyebrow">Technologie</div>
+    <div class="h2" style="margin-bottom:20px">Shopify Integration</div>
+
+    <h3>Empfehlung: Headless Shopify</h3>
+    <p>Die Ping Pong Lounge Plattform hat ein eigenes Design-System und eine eigene Navigation — ein Standard-Shopify-Theme würde die visuelle Identität zerstören. Headless ist der einzig sinnvolle Ansatz.</p>
+
+    <div class="tech-card">
+      <div class="tc-head">
+        <div class="tc-title">Option A · Headless Shopify + Hydrogen</div>
+        <span class="badge tq">Empfohlen</span>
+      </div>
+      <p>Shopify's eigenes React-Framework (Vite + Remix). Volle Kontrolle über UI, vollständige Storefront API Integration, optimiert für Performance. Design-System wird 1:1 übernommen.</p>
+      <div class="pro-con">
+        <div class="col">
+          <div class="col-title pos">Vorteile</div>
+          <ul>
+            <li>Volle Design-Kontrolle</li>
+            <li>Shopify Payments + TWINT</li>
+            <li>Shopify Admin bleibt</li>
+            <li>Schnell · Edge-deployed</li>
+            <li>Shared Account möglich</li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="col-title neg">Aufwand</div>
+          <ul>
+            <li>Höherer Dev-Aufwand</li>
+            <li>Separates Deployment</li>
+            <li>Lernkurve Hydrogen</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tc-head">
+        <div class="tc-title">Option B · Storefront API + Custom Frontend</div>
+        <span class="badge pk">Flexibler</span>
+      </div>
+      <p>Shopify Storefront API (GraphQL) direkt in die bestehende Plattform einbetten. Shop-Seiten werden Teil der PPL-Plattform — kein Subdomain-Wechsel, kein Kontext-Break.</p>
+      <div class="pro-con">
+        <div class="col">
+          <div class="col-title pos">Vorteile</div>
+          <ul>
+            <li>Nahtlose Integration</li>
+            <li>Ein Deployment</li>
+            <li>Shared Nav nativ</li>
+            <li>Account-Sharing einfach</li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="col-title neg">Aufwand</div>
+          <ul>
+            <li>Checkout bleibt Shopify</li>
+            <li>Mehr API-Arbeit</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tc-head">
+        <div class="tc-title">Option C · Standard Shopify Theme</div>
+        <span class="badge" style="color:#FF9F2E;border-color:rgba(255,159,46,.5)">Nicht empfohlen</span>
+      </div>
+      <p>Ein angepasstes Shopify-Theme auf shop.pingponglounge.ch. Schnell zu deployen, aber massive Design-Kompromisse — visuelle Identität geht verloren, kein Shared Nav/Account.</p>
+    </div>
+
+    <h3>Navigation: Shared Header</h3>
+    <div class="rec-row"><div class="rec-dot go"></div><div>Der Header wird als eigenständiges Web-Component oder npm-Paket gebaut und in beide Systeme eingebunden — PPL-Plattform und Shop teilen exakt denselben Nav.</div></div>
+    <div class="rec-row"><div class="rec-dot go"></div><div>Bottom-Nav (Mobile App) enthält bereits den "Shop"-Tab — Deep-Link zu /shop ohne Kontext-Break.</div></div>
+    <div class="rec-row"><div class="rec-dot warn"></div><div>Checkout-Flow verbleibt auf Shopify (checkout.shopify.com) — kurzer Context-Break unvermeidbar, aber industry-standard und vertrauenswürdig.</div></div>
+
+    <h3>Account: Shared Identity</h3>
+    <div class="rec-row"><div class="rec-dot pk"></div><div><strong>Phase 1:</strong> Shopify Customer Account separat. Nutzer loggen sich in PPL-Plattform UND Shopify-Shop ein (getrennt).</div></div>
+    <div class="rec-row"><div class="rec-dot go"></div><div><strong>Phase 2:</strong> Shopify Multipass API: PPL-Account-Token wird zu Shopify-Session. Single Sign-On — ein Login für alles.</div></div>
+    <div class="rec-row"><div class="rec-dot go"></div><div><strong>Phase 3:</strong> Membership-Status aus PPL-Account steuert Shopify-Preise via Automatic Discounts — Member-Rabatt automatisch.</div></div>
+
+    <h3>Performance</h3>
+    <div class="rec-row"><div class="rec-dot go"></div><div>Shopify CDN für Produktbilder — automatisch optimiert, weltweites Edge-Netzwerk.</div></div>
+    <div class="rec-row"><div class="rec-dot go"></div><div>Storefront API Responses cachen (SWR/ISR) — keine Latenz für Produktlisten.</div></div>
+    <div class="rec-row"><div class="rec-dot go"></div><div>Cart-State im Browser (localStorage/Shopify Cart API) — optimistische UI, kein Reload.</div></div>
+    <div class="rec-row"><div class="rec-dot warn"></div><div>Shopify Checkout kann nicht serverseitig gecacht werden — Accept Trade-off oder Hydrogen einsetzen.</div></div>
+
+    <h3>Design-System Konsistenz</h3>
+    <div class="rec-row"><div class="rec-dot go"></div><div>CSS Custom Properties (:root-Variablen) als einzige Source of Truth — --pink, --turq, --ink etc. in einer shared tokens.css Datei.</div></div>
+    <div class="rec-row"><div class="rec-dot go"></div><div>Komponenten (Buttons, Cards, Badges, Eyebrows) als Web Components oder Storybook-Library — identisch in PPL-Plattform und Shop.</div></div>
+    <div class="rec-row"><div class="rec-dot go"></div><div>League Spartan via Google Fonts in beiden Systemen — identische Typografie garantiert.</div></div>
+    <div class="rec-row"><div class="rec-dot pk"></div><div>Shopify Admin / Liquid Theme ist irrelevant — nur die Storefront API wird konsumiert.</div></div>
+
+    <h3>Empfohlener Stack</h3>
+    <div class="tech-card" style="border-color:rgba(31,209,196,.35)">
+      <div class="rec-row" style="border-color:var(--b6)"><div class="rec-dot go"></div><div><strong>Frontend:</strong> Next.js oder Remix auf Vercel/Cloudflare Pages</div></div>
+      <div class="rec-row" style="border-color:var(--b6)"><div class="rec-dot go"></div><div><strong>Commerce:</strong> Shopify Storefront API (GraphQL) · Headless</div></div>
+      <div class="rec-row" style="border-color:var(--b6)"><div class="rec-dot go"></div><div><strong>Payments:</strong> Shopify Payments + TWINT + Apple Pay</div></div>
+      <div class="rec-row" style="border-color:var(--b6)"><div class="rec-dot go"></div><div><strong>Auth:</strong> PPL Account → Shopify Multipass (Phase 2)</div></div>
+      <div class="rec-row" style="border-color:var(--b6)"><div class="rec-dot go"></div><div><strong>Domain:</strong> pingponglounge.ch/shop (kein Subdomain-Break)</div></div>
+      <div class="rec-row" style="border-color:var(--b6)"><div class="rec-dot pk"></div><div><strong>Admin:</strong> Shopify Admin für Produkte, Bestellungen, Lager</div></div>
+      <div class="rec-row"><div class="rec-dot warn"></div><div><strong>Checkout:</strong> Shopify Hosted Checkout (customizable mit Shopify Plus)</div></div>
+    </div>
+
+  </div>
+</div><!-- /view-tech -->
+
+<!-- ═══════════════════════════
+     CART DRAWER (global)
+═══════════════════════════ -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-overlay" onclick="closeCart()"></div>
+  <div class="cart-panel">
+    <div class="cart-header">
+      <div class="cart-title">Warenkorb <span style="color:var(--pink)">3</span></div>
+      <button class="cart-close" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-items">
+      <div class="cart-item">
+        <div class="cart-item-img">🏓</div>
+        <div class="cart-item-info">
+          <div class="cart-item-brand">Butterfly</div>
+          <div class="cart-item-name">Timo Boll ALC</div>
+          <div class="cart-item-variant">ST · Ohne Belag</div>
+          <div class="cart-item-foot">
+            <div class="cart-item-qty"><button>−</button><span>1</span><button>+</button></div>
+            <div class="cart-item-price">CHF 189</div>
+          </div>
+        </div>
+      </div>
+      <div class="cart-item">
+        <div class="cart-item-img">⚡</div>
+        <div class="cart-item-info">
+          <div class="cart-item-brand">Tenergy</div>
+          <div class="cart-item-name">05 FX Rubber</div>
+          <div class="cart-item-variant">2.1mm · Rot</div>
+          <div class="cart-item-foot">
+            <div class="cart-item-qty"><button>−</button><span>2</span><button>+</button></div>
+            <div class="cart-item-price">CHF 98</div>
+          </div>
+        </div>
+      </div>
+      <div class="cart-item">
+        <div class="cart-item-img">👕</div>
+        <div class="cart-item-info">
+          <div class="cart-item-brand">PPL Merch</div>
+          <div class="cart-item-name">Core Tee</div>
+          <div class="cart-item-variant">L · Schwarz</div>
+          <div class="cart-item-foot">
+            <div class="cart-item-qty"><button>−</button><span>1</span><button>+</button></div>
+            <div class="cart-item-price">CHF 38</div>
+          </div>
+        </div>
+      </div>
+      <!-- Member upsell -->
+      <div style="background:rgba(255,0,200,.06);border:1px solid rgba(255,0,200,.2);border-radius:12px;padding:12px;margin-top:8px">
+        <div class="eyebrow" style="font-size:10px;margin-bottom:4px">Member-Vorteil</div>
+        <div style="font-size:12px;color:var(--cream3)">Als Mitglied sparst du <strong style="color:var(--pink)">CHF 32.50</strong> auf diese Bestellung.</div>
+        <button class="btn btn-p" style="font-size:11px;padding:6px 14px;margin-top:8px">Member werden →</button>
+      </div>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-subtotal">
+        <span class="label">Total (3 Artikel)</span>
+        <span class="amount">CHF 325</span>
+      </div>
+      <div class="cart-note">Inkl. MwSt. · Gratis-Versand ab CHF 79 ✓</div>
+      <button class="checkout-btn">Zur Kasse →</button>
+      <button class="continue-btn" onclick="closeCart()">Weiter einkaufen</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="tabbar">
+  <a onclick="setView('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+  <a class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="9" r="6.4" fill="currentColor" stroke="none"/><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" fill="currentColor" stroke="none"/><circle cx="19.4" cy="4.9" r="2" fill="currentColor" stroke="none"/></svg>Buchen</a>
+  <a class="act" onclick="setView('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Shop</a>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11a7 7 0 0 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>Lokale</a>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</a>
+</div>
+
+</div><!-- /stage -->
+</div><!-- /canvas -->
+
+<script>
+const views = ['home','listing','pdp','cart','tech'];
+const vBtns = {home:'vHome',listing:'vList',pdp:'vPdp',cart:'vCart',tech:'vTech'};
+
+function setView(v){
+  views.forEach(id=>{
+    document.getElementById('view-'+id).style.display = id===v?'':'none';
+  });
+  Object.entries(vBtns).forEach(([id,btn])=>{
+    document.getElementById(btn).classList.toggle('on', id===v);
+  });
+}
+
+function setDevice(d){
+  const s=document.getElementById('stage');
+  s.className=d;
+  document.getElementById('bM').classList.toggle('on',d==='mobile');
+  document.getElementById('bD').classList.toggle('on',d==='desktop');
+}
+
+function openCart(){
+  document.getElementById('cartDrawer').classList.add('open');
+}
+function closeCart(){
+  document.getElementById('cartDrawer').classList.remove('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Pong Lounge — Homepage Wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF00C8;--pink6:#E000B0;--violet:#7A3CFF;--turq:#1FD1C4;--green:#39FF14;--ink:#0A0A0C;--s850:#101114;--s800:#15161A;--s750:#1C1E23;
+    --b6:#26282E;--b5:#34373F;--cream:#F5F1E8;--cream3:#B4B2AC;--grey:#7E8088;
+    --locker:#3FA9FF;--hobby:#2FD08A;--fortg:#FF9F2E;--comp:#FF00C8;
+    --disp:'League Spartan','Arial Narrow',sans-serif;--body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#050506;color:var(--cream);font-family:var(--body);font-size:15px;line-height:1.55}
+  /* toolbar */
+  .toolbar{position:sticky;top:0;z-index:100;background:rgba(5,5,6,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--b6);padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .toolbar .t{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:15px;margin-right:auto}
+  .toolbar .t small{display:block;font-weight:400;font-family:var(--body);color:var(--grey);font-size:11px;text-transform:none;letter-spacing:0}
+  .seg{display:flex;gap:3px;background:var(--s800);border:1px solid var(--b6);border-radius:10px;padding:3px}
+  .seg button{background:none;border:none;color:var(--cream3);padding:7px 14px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;font-family:var(--body)}
+  .seg button.on{background:var(--pink);color:#000}
+  .toggle{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--cream3);cursor:pointer;user-select:none}
+  .toggle input{accent-color:var(--pink)}
+
+  .canvas{display:flex;justify-content:center;padding:26px 16px 80px}
+  /* stage */
+  #stage{width:100%;background:var(--ink);position:relative}
+  #stage.mobile{max-width:390px;border:1px solid var(--b5);border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);padding-bottom:78px}
+  #stage.desktop{max-width:1280px;border:1px solid var(--b6);border-radius:14px;overflow:hidden}
+
+  /* annotation labels */
+  .anno{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:10px;color:var(--pink);background:var(--pink-soft);background:rgba(255,0,200,.1);border:1px solid rgba(255,0,200,.4);border-radius:6px;padding:3px 8px;display:inline-block;margin:0}
+  .annobar{padding:10px 16px 0}
+  body.noanno .annobar{display:none}
+
+  /* generic */
+  sec, .sect{display:block;padding:30px 18px;border-bottom:1px solid var(--b6)}
+  .eyebrow{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.22em;font-size:11px;color:var(--pink)}
+  .eyebrow.turq{color:var(--turq)}
+  .h2{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:24px;letter-spacing:-.01em;margin:4px 0 0}
+  .ghost{background:none;border:none;color:var(--pink);font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:12px;cursor:pointer}
+  .btn{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;border-radius:999px;padding:13px 24px;border:1.5px solid transparent;cursor:pointer}
+  .btn-p{background:transparent;color:var(--pink);border-color:var(--pink);box-shadow:0 0 18px rgba(255,0,200,.18)}.btn-p:hover{background:rgba(255,0,200,.12);box-shadow:0 0 26px rgba(255,0,200,.38)}
+  .btn-s{background:transparent;color:var(--cream);border-color:var(--cream3)}.btn-s:hover{background:rgba(255,249,243,.08)}
+  .btn-turq{background:transparent;color:var(--turq);border-color:var(--turq)}.btn-turq:hover{background:rgba(31,209,196,.12);box-shadow:0 0 18px rgba(31,209,196,.35)}
+  .small{font-size:12px;padding:6px 14px;background:transparent;color:var(--pink);border:1.5px solid var(--pink);border-radius:999px;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;transition:.15s}
+  .small:hover{background:rgba(255,0,200,.12);box-shadow:0 0 14px rgba(255,0,200,.35)}
+  .small.live{color:var(--turq);border-color:var(--turq)}
+  .small.live:hover{background:rgba(31,209,196,.12);box-shadow:0 0 14px rgba(31,209,196,.35)}
+  .cap{font-family:var(--disp);font-weight:700;color:var(--pink);font-size:14px}
+  .cap.live{color:var(--turq)}
+  .ldot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .badge{font-family:var(--disp);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--cream3);border:1px solid var(--b5);border-radius:999px;padding:3px 9px}
+  .badge.qr{color:var(--turq);border-color:rgba(31,209,196,.5)}
+  .badge.green{color:var(--green);border-color:rgba(57,255,20,.5)}
+
+  /* header */
+  .hdr{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--b6)}
+  .logo{font-family:var(--disp);line-height:.8}
+  .logo .r1{font-weight:900;font-size:20px;display:flex;align-items:center;letter-spacing:-.02em}
+  .logo .ball{width:.6em;height:.6em;background:var(--pink);border-radius:50%;margin:0 .02em;box-shadow:0 0 10px rgba(255,0,200,.6)}
+  .logo .r2{font-weight:300;font-size:9px;letter-spacing:.4em;margin-top:2px}
+  .logoimg{height:30px;width:auto;display:block}
+  .ftr .logoimg{height:32px;margin-bottom:6px}
+  .navpill{display:none;gap:4px;margin:0 auto;border:1px solid rgba(255,0,200,.45);border-radius:999px;padding:7px 8px}
+  .navpill a{color:var(--cream);font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px;padding:5px 12px;border-radius:999px;text-decoration:none}
+  .navpill a.act{color:var(--pink)}
+  .langtog{display:flex;align-items:center;gap:4px;margin-left:auto;margin-right:8px}
+  .langopt{font-family:var(--disp);font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--cream3);cursor:pointer;padding:3px 6px;border-radius:4px;transition:.15s}
+  .langopt.act{color:var(--pink)}
+  .langsep{color:var(--b5);font-size:11px}
+  .burger{font-size:20px}
+  .hdr .btn{display:none}
+
+  /* hero (Vollbild, feeling-first) */
+  .hero{position:relative;min-height:86vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 72px;overflow:hidden;background:#0a0a0c}
+  .herovideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .heroshade{position:absolute;inset:0;z-index:1;background:
+    linear-gradient(180deg,rgba(10,10,12,.14),rgba(10,10,12,.52) 55%,rgba(10,10,12,.97)),
+    radial-gradient(circle at 76% 20%,rgba(122,60,255,.32),transparent 58%),
+    radial-gradient(circle at 10% 95%,rgba(31,209,196,.12),transparent 45%)}
+  .herocontent{position:relative;z-index:2}
+  .hero .eyebrow{margin-bottom:8px}
+  .hero .h{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:46px;line-height:.9;letter-spacing:-.02em}
+  .hero .h .pk{
+    -webkit-text-fill-color:transparent;
+    -webkit-text-stroke:1.5px #FF00C8;
+    filter:drop-shadow(0 0 3px rgba(255,0,200,.25));
+  }
+  .hero .sub{color:var(--cream3);margin:4px 0 18px;max-width:480px}
+  .hero .ctas{display:flex;flex-direction:row;flex-wrap:wrap;gap:10px}
+  .scrollcue{position:absolute;left:50%;bottom:18px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--cream3);font-family:var(--disp);text-transform:uppercase;letter-spacing:.22em;font-size:9.5px;animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+  .scrollcue svg{width:18px;height:18px}
+  .qbsect{background:var(--s850)}
+  .qbsect .qb{margin-top:0}
+  .qb{position:relative;margin-top:16px;background:rgba(16,17,20,.85);border:1px solid var(--b5);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .qb .field{background:var(--ink);border:1px solid var(--b6);border-radius:8px;padding:10px 12px;color:var(--cream3);font-size:13px;display:flex;justify-content:space-between}
+  .qb .btn{align-self:flex-start}
+
+  /* icon quad */
+  .quad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .qcard{background:var(--s800);border:1px solid var(--b6);border-radius:12px;padding:18px 16px;cursor:pointer;text-align:center;transition:.15s}
+  .qcard:hover{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,0,200,.35)}
+  .qcard:hover .ic{color:var(--pink)}
+  .qcard .ic{color:var(--cream)}
+  .qcard .ic svg{width:28px;height:28px;display:block;margin:0 auto 10px}
+  .qcard .tt{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:14px;margin-top:8px}
+  .qcard .ds{color:var(--cream3);font-size:12px;margin-top:2px}
+
+  /* open play rows */
+  .oprow{display:flex;align-items:center;gap:10px;background:var(--s800);border:1px solid var(--b6);border-radius:10px;padding:12px 14px;margin-top:8px}
+  .optime{font-family:var(--disp);font-weight:800;font-size:15px;min-width:48px}
+  .oploc{font-size:13px;color:var(--cream3);flex:1}
+  .opright{display:flex;align-items:center;gap:10px}
+
+  /* events */
+  .events .inner{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+  .ephoto{height:170px;border-radius:14px;background:#16121a center/cover no-repeat;position:relative;overflow:hidden}
+  .ephoto::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 65% 35%,rgba(122,60,255,.18),transparent 62%)}
+  .dep{display:flex;gap:8px;margin:12px 0}
+  .depi{flex:1;background:var(--s800);border:1px solid var(--b6);border-radius:10px;padding:10px;text-align:center;font-size:11px;color:var(--cream3)}
+  .depi .e{color:var(--pink)}
+  .depi .e svg{width:22px;height:22px;display:block;margin:0 auto 2px}
+  .price{font-family:var(--disp);font-weight:800;font-size:18px;margin:4px 0 12px}
+  .price small{font-family:var(--body);font-weight:400;color:var(--cream3);font-size:12px}
+
+  /* community + locations cards */
+  .crow{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;margin-top:14px;scroll-snap-type:x mandatory}
+  .card{flex:0 0 220px;background:var(--s800);border:1px solid var(--b6);border-radius:12px;overflow:hidden;scroll-snap-align:start;cursor:pointer;transition:.15s}
+  .card:hover{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,0,200,.45),0 12px 30px rgba(255,0,200,.12);transform:translateY(-2px)}
+  .card .ph{height:120px;background:#16121a center/cover no-repeat;position:relative}
+  .card .ph::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(122,60,255,.16),transparent 62%)}
+  .card .bd{padding:14px 12px;text-align:center}
+  .card .nm{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:16px}
+  .card .mt{color:var(--cream3);font-size:12px;margin:3px 0 10px}
+  .card .ft{display:flex;justify-content:center;align-items:center;gap:12px}
+  .winner{background:var(--s800);border:1px solid var(--b6);border-radius:12px;padding:14px;margin-top:12px;display:flex;align-items:center;gap:12px}
+  .winner .tr{color:var(--pink)}
+  .winner .tr svg{width:28px;height:28px;display:block}
+  .rank{margin-top:10px;font-size:13px;color:var(--cream3)}
+  .rank div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b6)}
+
+  /* proof */
+  .proof{background:var(--s850)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+  .stat .n{font-family:var(--disp);font-weight:900;font-size:30px;color:var(--cream)}
+  .stat .l{color:var(--cream3);font-size:12px}
+
+  /* final cta */
+  .final{text-align:center;position:relative;background:linear-gradient(0deg,#1a0a12,#0a0a0c);overflow:hidden}
+  .final::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(255,0,200,.2),transparent 60%)}
+  .final .h{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:30px;position:relative}
+  .final .ctas{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px;position:relative}
+
+  /* footer */
+  .ftr{background:#000;color:var(--cream3);font-size:13px}
+  .ftr .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+  .ftr h4{font-family:var(--disp);text-transform:uppercase;font-size:12px;color:var(--cream);margin:0 0 8px}
+  .ftr a{color:var(--cream3);text-decoration:none;display:block;padding:3px 0}
+
+  /* sticky mobile cta */
+  .stickycta{position:sticky;bottom:0;background:linear-gradient(0deg,var(--ink),rgba(10,10,12,.9));border-top:1px solid var(--b6);padding:12px 16px;text-align:center}
+  /* MEHR-Popup (Modal) */
+  .modal{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+  .modal.open{display:flex}
+  .dialog{background:var(--s800);border:1px solid var(--b5);border-radius:20px 20px 0 0;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;position:relative;animation:slideup .25s ease}
+  @keyframes slideup{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}
+  .mclose{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0,0,.5);border:1px solid var(--b5);color:var(--cream);width:34px;height:34px;border-radius:999px;cursor:pointer;font-size:14px}
+  .mph{height:160px;background:#16121a center/cover no-repeat;position:relative}
+  .mph::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 65% 35%,rgba(122,60,255,.22),transparent 62%)}
+  .mbd{padding:20px;text-align:center}
+  .mtitle{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:26px;line-height:1;margin:4px 0 14px}
+  .mrows{display:flex;flex-direction:column;margin-bottom:14px;text-align:left}
+  .mrows .r{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--b6);font-size:14px}
+  .mrows .r span{color:var(--cream3)}
+  .mrows .r b{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+  .mrows .r b.pk{color:var(--pink)}
+  .mdesc{color:var(--cream3);font-size:13.5px;line-height:1.5;margin:0 0 16px}
+  .mcta{text-align:center}
+  .mcta .btn{min-width:220px}
+  .mhint{text-align:center;color:var(--grey);font-size:11.5px;margin-top:10px}
+  @media(min-width:560px){.modal{align-items:center}.dialog{border-radius:20px}}
+  #stage.desktop .stickycta{display:none}
+  /* Mobile Bottom-Nav (App-Stil) */
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:390px;z-index:60;display:flex;justify-content:space-around;align-items:flex-end;background:rgba(16,17,20,.98);backdrop-filter:blur(10px);border-top:1px solid var(--b6);padding:9px 6px 12px}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;color:var(--cream3);font-family:var(--disp);text-transform:uppercase;letter-spacing:.05em;font-size:9px;text-decoration:none;cursor:pointer}
+  .tabbar a svg{width:21px;height:21px}
+  .tabbar a.act{color:var(--pink)}
+  .tabbar a.fab{flex:1;background:none;border:none;border-radius:0;width:auto;height:auto;margin-top:0;box-shadow:none;font-size:9px;color:var(--cream3)}
+  #stage.desktop .tabbar{display:none}
+
+  /* ===== DESKTOP OVERRIDES ===== */
+  #stage.desktop .hdr .btn{display:inline-block;margin-left:auto}
+  #stage.desktop .navpill{display:flex}
+  #stage.desktop .burger{display:none}
+  #stage.desktop .sect,#stage.desktop .hero{padding-left:54px;padding-right:54px}
+  #stage.desktop .hero{padding-bottom:88px;min-height:92vh}
+  #stage.desktop .hero .h{font-size:84px;max-width:840px}
+  #stage.desktop .qbsect .qb{margin:0 auto}
+  #stage.desktop .hero .ctas{flex-direction:row}
+  #stage.desktop .hero .ctas .btn{width:auto}
+  #stage.desktop .qb{flex-direction:row;align-items:center;max-width:760px}
+  #stage.desktop .qb .field{flex:1}
+  #stage.desktop .qb .btn{width:auto;white-space:nowrap}
+  #stage.desktop .quad{grid-template-columns:repeat(4,1fr)}
+  #stage.desktop .h2{font-size:32px}
+  #stage.desktop .events .inner{flex-direction:row;align-items:center}
+  #stage.desktop .events .ephoto{flex:0 0 52%;height:300px}
+  #stage.desktop .events .txt{flex:1}
+  #stage.desktop .crow{overflow:visible;flex-wrap:wrap}
+  #stage.desktop .card{flex:1 1 30%}
+  #stage.desktop .stats{grid-template-columns:repeat(4,1fr);text-align:center}
+  #stage.desktop .final .ctas{flex-direction:row;justify-content:center}
+  #stage.desktop .ftr .cols{grid-template-columns:repeat(5,1fr)}
+  #stage.desktop .secthead{display:flex;justify-content:space-between;align-items:flex-end}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="t">Homepage Wireframe<small>Ping Pong Lounge · mid-fidelity · Brand-Look</small></div>
+  <div class="seg"><button id="bM" class="on" onclick="setView('mobile')">📱 Mobile</button><button id="bD" onclick="setView('desktop')">🖥 Desktop</button></div>
+  <label class="toggle"><input type="checkbox" id="annoChk" checked onchange="document.body.classList.toggle('noanno',!this.checked)"> Annotationen</label>
+</div>
+
+<div class="canvas">
+<div id="stage" class="mobile">
+
+  <!-- HEADER -->
+  <div class="annobar"><span class="anno">00 · S-Header (sticky)</span></div>
+  <div class="hdr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <nav class="navpill"><a class="act">Buchen</a><a>Liga</a><a>Turniere</a><a>Events</a><a>Locations</a></nav>
+    <button class="btn btn-p">Event anfragen</button>
+    <div class="langtog"><span class="langopt act">DE</span><span class="langsep">|</span><span class="langopt">EN</span></div>
+    <span class="burger">☰</span>
+  </div>
+
+  <!-- HERO (Vollbild Bild/Video · Text unten · Scroll-Cue) -->
+  <div class="annobar"><span class="anno">01 · S-Hero — Vollbild Bild/Video · Headline unten · Scroll-Cue</span></div>
+  <div class="hero">
+    <div class="herovideo" style="background:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiPgogIDxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iMTkxNiIgaGVpZ2h0PSIxMDc2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjAwQzgiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtZGFzaGFycmF5PSI4IDQiIG9wYWNpdHk9IjAuNCIvPgogIDxyZWN0IHg9IjkzMCIgeT0iNTEwIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHJ4PSIzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC41Ii8+CiAgPGxpbmUgeDE9Ijk0MiIgeTE9IjU0MCIgeDI9Ijk3OCIgeTI9IjU0MCIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC41Ii8+CiAgPGxpbmUgeDE9Ijk2MCIgeTE9IjUyMiIgeDI9Ijk2MCIgeTI9IjU1OCIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC41Ii8+CiAgPHRleHQgeD0iOTYwIiB5PSI1OTgiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjRkYwMEM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iMiI+SEVSTyDCtyBQT1NURVI8L3RleHQ+CiAgPHRleHQgeD0iOTYwIiB5PSI2MTgiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjN0U4MDg4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Wb2xsZm9ybWF0LVN0YW5kYmlsZCAoMTY6OSkgwrcgTmFjaHRjbHViLUF0bW9zcGjDpHJlLCBUaXNjaGUsIExpY2h0PC90ZXh0Pgo8L3N2Zz4=') center/cover no-repeat;"></div>
+    <!-- ↑ HIER: <video autoplay muted loop> mit hero.mp4 ersetzen · Poster: hero-poster.jpg -->
+    <div class="heroshade"></div>
+    <div class="herocontent">
+      <div class="eyebrow">Sportsbar · Nightlife</div>
+      <div class="h">Ping Pong<br><span class="pk">Drinks & Food</span><br>Community</div>
+      <div class="sub">Spontan spielen, Tisch buchen, Liga & Events.</div>
+      <div class="ctas"><button class="btn btn-p">Tisch buchen</button><button class="btn btn-turq">Open Game</button></div>
+    </div>
+    <div class="scrollcue"><span>Entdecken</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+
+  <!-- QUICK-BOOK (nach dem Feeling) -->
+  <div class="annobar"><span class="anno">01b · S-BookingQuickBar</span></div>
+  <div class="sect qbsect">
+    <div class="qb">
+      <div class="field">Standort wählen <span>▾</span></div>
+      <div class="field">Datum · Zeit <span>▾</span></div>
+      <button class="btn btn-p">Verfügbarkeit prüfen →</button>
+    </div>
+  </div>
+
+  <!-- ICON QUAD -->
+  <div class="annobar"><span class="anno">02 · S-IconQuad — „Was suchst du?"</span></div>
+  <div class="sect">
+    <div class="eyebrow">Plattform</div><div class="h2">Was suchst du?</div>
+    <div class="quad">
+      <div class="qcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="9" r="6.4" fill="currentColor" stroke="none"/><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" fill="currentColor" stroke="none"/><circle cx="19.4" cy="4.9" r="2" fill="currentColor" stroke="none"/></svg></div><div class="tt">Tisch buchen</div><div class="ds">Single & Multi-Table</div></div>
+      <div class="qcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/><path d="M16 14.6c2.2.4 4 2.3 4 4.9"/></svg></div><div class="tt">Open Game</div><div class="ds">Spontan mitspielen</div></div>
+      <div class="qcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M9.5 20h5"/><path d="M12 14v4"/></svg></div><div class="tt">Turniere & Liga</div><div class="ds">Spiel um Ranking</div></div>
+      <div class="qcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/></svg></div><div class="tt">Team Events</div><div class="ds">Firmen & Gruppen</div></div>
+    </div>
+  </div>
+
+  <!-- OPEN PLAY -->
+  <div class="annobar"><span class="anno">03 · S-OpenPlayStrip ⭐ (Open Game + Community)</span></div>
+  <div class="sect">
+    <div class="secthead"><div><div class="eyebrow turq">Live · Diese Woche</div><div class="h2">Open Game</div></div><button class="ghost">Alle Sessions →</button></div>
+    <div class="oprow"><span class="optime">18:00</span><span class="ldot" style="background:var(--hobby)"></span><span class="oploc">Oerlikon</span><div class="opright"><span class="cap live">12/16</span><button class="small live">Join</button></div></div>
+    <div class="oprow"><span class="optime">19:00</span><span class="ldot" style="background:var(--locker)"></span><span class="oploc">Langstrasse</span><div class="opright"><span class="cap live">8/16</span><button class="small live">Join</button></div></div>
+    <div class="oprow"><span class="optime">18:30</span><span class="ldot" style="background:var(--fortg)"></span><span class="oploc">Oerlikon · After Work</span><div class="opright"><span class="cap live">10/16</span><button class="small live">Join</button></div></div>
+  </div>
+
+  <!-- EVENTS -->
+  <div class="annobar"><span class="anno">04 · S-EventsFeature ⭐ „Drink. Eat. Play."</span></div>
+  <div class="sect events">
+    <div class="eyebrow">Für Gruppen & Firmen</div><div class="h2">Drink. Eat. Play.</div>
+    <div class="inner">
+      <div class="ephoto" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgOTAwIDYwMCI+CiAgPHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iODk2IiBoZWlnaHQ9IjU5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSI0MjAiIHk9IjI3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSI0MzIiIHkxPSIzMDAiIHgyPSI0NjgiIHkyPSIzMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSI0NTAiIHkxPSIyODIiIHgyPSI0NTAiIHkyPSIzMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjQ1MCIgeT0iMzU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPkVWRU5UUyBGRUFUVVJFPC90ZXh0PgogIDx0ZXh0IHg9IjQ1MCIgeT0iMzc4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzdFODA4OCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+R3Jvc3NlcyBFdmVudC1CaWxkICgzOjIpIMK3IEdydXBwZSBzcGllbHQsIExvdW5nZS1TdGltbXVuZzwvdGV4dD4KPC9zdmc+')"></div>
+      <div class="txt">
+        <div class="dep"><div class="depi"><div class="e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14l-7 7.5z"/><path d="M12 12.5V19"/><path d="M8.5 19h7"/></svg></div>Drink</div><div class="depi"><div class="e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a2 2 0 0 0 4 0V3"/><path d="M8 9v12"/><path d="M17 3c-1.3 0-2.2 1.7-2.2 4.2S15.7 11 17 11v10"/></svg></div>Eat</div><div class="depi"><div class="e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="9" r="6.4" fill="currentColor" stroke="none"/><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" fill="currentColor" stroke="none"/><circle cx="19.4" cy="4.9" r="2" fill="currentColor" stroke="none"/></svg></div>Play</div></div>
+        <p style="color:var(--cream3);font-size:14px;margin:0 0 6px">Team-Events, Firmenfeiern & Geburtstage mit Ping Pong, Drinks & Food — wir planen alles.</p>
+        <div class="price">ab CHF 38 <small>/ Person</small></div>
+        <button class="btn btn-p">Event anfragen</button> <button class="ghost">Packages ansehen →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMUNITY -->
+  <div class="annobar"><span class="anno">05 · S-CommunityActivity (Turniere + Resultate)</span></div>
+  <div class="sect">
+    <div class="secthead"><div><div class="eyebrow">Community</div><div class="h2">Diese Woche</div></div><button class="ghost">Alle →</button></div>
+    <div class="crow">
+      <div class="card" onclick="openModal('e',0)"><div class="ph" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCI+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNTk2IiBoZWlnaHQ9IjM5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSIyNzAiIHk9IjE3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIyODIiIHkxPSIyMDAiIHgyPSIzMTgiIHkyPSIyMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSIxODIiIHgyPSIzMDAiIHkyPSIyMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMjU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPlNJTkdMRVMgTklHSFQ8L3RleHQ+CiAgPHRleHQgeD0iMzAwIiB5PSIyNzgiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjN0U4MDg4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FdmVudC1LYXJ0ZSAoMzoyKSDCtyBad2Vpa2FtcGYgYW0gVGlzY2gsIGRyYW1hdGlzY2g8L3RleHQ+Cjwvc3ZnPg==')"></div><div class="bd"><div class="nm">Singles Night</div><div class="mt">Fr 24.05 · Oerlikon</div><div class="ft"><span class="cap">32/40</span><button class="small">Mehr</button></div></div></div>
+      <div class="card" onclick="openModal('e',1)"><div class="ph" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCI+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNTk2IiBoZWlnaHQ9IjM5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSIyNzAiIHk9IjE3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIyODIiIHkxPSIyMDAiIHgyPSIzMTgiIHkyPSIyMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSIxODIiIHgyPSIzMDAiIHkyPSIyMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMjU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPk9QRU4gQ1VQPC90ZXh0PgogIDx0ZXh0IHg9IjMwMCIgeT0iMjc4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzdFODA4OCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RXZlbnQtS2FydGUgKDM6MikgwrcgVHVybmllci1BdG1vc3Bow6RyZSwgU2llZ2VyL1Bva2FsPC90ZXh0Pgo8L3N2Zz4=')"></div><div class="bd"><div class="nm">Open Cup</div><div class="mt">So 26.05 · Basel</div><div class="ft"><span class="cap">20/64</span><button class="small">Mehr</button></div></div></div>
+      <div class="card" onclick="openModal('e',2)"><div class="ph" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCI+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNTk2IiBoZWlnaHQ9IjM5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSIyNzAiIHk9IjE3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIyODIiIHkxPSIyMDAiIHgyPSIzMTgiIHkyPSIyMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSIxODIiIHgyPSIzMDAiIHkyPSIyMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMjU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPkZVTiBOSUdIVDwvdGV4dD4KICA8dGV4dCB4PSIzMDAiIHk9IjI3OCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM3RTgwODgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkV2ZW50LUthcnRlICgzOjIpIMK3IExhY2hlbiwgR3J1cHBlIHNwaWVsdCwgZW50c3Bhbm50PC90ZXh0Pgo8L3N2Zz4=')"></div><div class="bd"><div class="nm">Fun Night</div><div class="mt">Fr 31.05 · Langstr.</div><div class="ft"><span class="cap">16/32</span><button class="small">Mehr</button></div></div></div>
+    </div>
+    <div class="winner"><span class="tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M9.5 20h5"/><path d="M12 14v4"/></svg></span><div><div style="font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:14px">Gewinner Open Cup Basel</div><div style="color:var(--cream3);font-size:13px">PingPongPhil</div></div></div>
+    <div class="rank">
+      <div><span>1 · PingPongPhil</span><span class="cap">48</span></div>
+      <div><span>2 · LoopMaster</span><span class="cap">44</span></div>
+      <div><span>3 · SpinKing</span><span class="cap">40</span></div>
+    </div>
+  </div>
+
+  <!-- LOCATIONS -->
+  <div class="annobar"><span class="anno">06 · S-LocationsStrip (6 Standorte)</span></div>
+  <div class="sect">
+    <div class="secthead"><div><div class="eyebrow">6 Standorte</div><div class="h2">Unsere Locations</div></div><button class="ghost">Alle →</button></div>
+    <div class="crow">
+      <div class="card" onclick="openModal('l',0)"><div class="ph" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCI+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNTk2IiBoZWlnaHQ9IjM5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSIyNzAiIHk9IjE3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIyODIiIHkxPSIyMDAiIHgyPSIzMTgiIHkyPSIyMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSIxODIiIHgyPSIzMDAiIHkyPSIyMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMjU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPk9FUkxJS09OPC90ZXh0PgogIDx0ZXh0IHg9IjMwMCIgeT0iMjc4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzdFODA4OCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TG9jYXRpb24tS2FydGUgKDM6MikgwrcgTG91bmdlLcOcYmVyYmxpY2ssIDE2IFRpc2NoZTwvdGV4dD4KPC9zdmc+')"></div><div class="bd"><div class="nm">Oerlikon</div><div class="mt">Hertistrasse 310 · 16 Tische</div><div class="ft"><span class="badge qr">24/7 · QR</span><button class="small">Mehr</button></div></div></div>
+      <div class="card" onclick="openModal('l',1)"><div class="ph" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCI+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNTk2IiBoZWlnaHQ9IjM5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSIyNzAiIHk9IjE3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIyODIiIHkxPSIyMDAiIHgyPSIzMTgiIHkyPSIyMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSIxODIiIHgyPSIzMDAiIHkyPSIyMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMjU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPkdMQVRUQlJVR0c8L3RleHQ+CiAgPHRleHQgeD0iMzAwIiB5PSIyNzgiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjN0U4MDg4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Mb2NhdGlvbi1LYXJ0ZSAoMzoyKSDCtyAyNC83LUxvY2F0aW9uLCBtb2Rlcm5lcyBBbWJpZW50ZTwvdGV4dD4KPC9zdmc+')"></div><div class="bd"><div class="nm">Glattbrugg</div><div class="mt">Hertistrasse 20 · 10 Tische</div><div class="ft"><span class="badge green">24/7 · QR</span><button class="small">Mehr</button></div></div></div>
+      <div class="card" onclick="openModal('l',2)"><div class="ph" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCI+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNTk2IiBoZWlnaHQ9IjM5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSIyNzAiIHk9IjE3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIyODIiIHkxPSIyMDAiIHgyPSIzMTgiIHkyPSIyMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSIxODIiIHgyPSIzMDAiIHkyPSIyMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMjU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPkxBTkdTVFJBU1NFPC90ZXh0PgogIDx0ZXh0IHg9IjMwMCIgeT0iMjc4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzdFODA4OCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TG9jYXRpb24tS2FydGUgKDM6MikgwrcgVXJiYW4sIE5hY2h0bGViZW4sIFrDvHJpY2g8L3RleHQ+Cjwvc3ZnPg==')"></div><div class="bd"><div class="nm">Langstrasse</div><div class="mt">Langstrasse 64 · 14 Tische</div><div class="ft"><span class="badge">Zürich</span><button class="small">Mehr</button></div></div></div>
+      <div class="card" onclick="openModal('l',3)"><div class="ph" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCI+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNTk2IiBoZWlnaHQ9IjM5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSIyNzAiIHk9IjE3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIyODIiIHkxPSIyMDAiIHgyPSIzMTgiIHkyPSIyMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSIxODIiIHgyPSIzMDAiIHkyPSIyMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMjU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPkJBU0VMPC90ZXh0PgogIDx0ZXh0IHg9IjMwMCIgeT0iMjc4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzdFODA4OCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TG9jYXRpb24tS2FydGUgKDM6MikgwrcgSGVsbGVzIEFtYmllbnRlLCBNZXNzZXBsYXR6PC90ZXh0Pgo8L3N2Zz4=')"></div><div class="bd"><div class="nm">Basel</div><div class="mt">Messeplatz 10 · 12 Tische</div><div class="ft"><span class="badge">Basel</span><button class="small">Mehr</button></div></div></div>
+      <div class="card" onclick="openModal('l',4)"><div class="ph" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCI+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNTk2IiBoZWlnaHQ9IjM5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSIyNzAiIHk9IjE3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIyODIiIHkxPSIyMDAiIHgyPSIzMTgiIHkyPSIyMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSIxODIiIHgyPSIzMDAiIHkyPSIyMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMjU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPkxVWkVSTjwvdGV4dD4KICA8dGV4dCB4PSIzMDAiIHk9IjI3OCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM3RTgwODgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkxvY2F0aW9uLUthcnRlICgzOjIpIMK3IEx1emVybmVyIExvdW5nZS1TdGltbXVuZzwvdGV4dD4KPC9zdmc+')"></div><div class="bd"><div class="nm">Luzern</div><div class="mt">Zürichstrasse 23 · 10 Tische</div><div class="ft"><span class="badge">Luzern</span><button class="small">Mehr</button></div></div></div>
+      <div class="card" onclick="openModal('l',5)"><div class="ph" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNjAwIDQwMCI+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxMDExMTQiLz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNTk2IiBoZWlnaHQ9IjM5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkYwMEM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iOCA0IiBvcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSIyNzAiIHk9IjE3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIyODIiIHkxPSIyMDAiIHgyPSIzMTgiIHkyPSIyMDAiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSIxODIiIHgyPSIzMDAiIHkyPSIyMTgiIHN0cm9rZT0iI0ZGMDBDOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNSIvPgogIDx0ZXh0IHg9IjMwMCIgeT0iMjU4IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGMDBDOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjIiPlNULiBHQUxMRU48L3RleHQ+CiAgPHRleHQgeD0iMzAwIiB5PSIyNzgiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjN0U4MDg4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Mb2NhdGlvbi1LYXJ0ZSAoMzoyKSDCtyDimqDvuI8gTm9jaCBrZWluIEZvdG9tYXRlcmlhbDwvdGV4dD4KPC9zdmc+')"></div><div class="bd"><div class="nm">St. Gallen</div><div class="mt">Rosenbergstr. 42 · 6 Tische</div><div class="ft"><span class="badge">St. Gallen</span><button class="small">Mehr</button></div></div></div>
+    </div>
+  </div>
+
+  <!-- PROOF -->
+  <div class="annobar"><span class="anno">07 · S-ProofBand (Stats)</span></div>
+  <div class="sect proof">
+    <div class="stats">
+      <div class="stat"><div class="n">6</div><div class="l">Standorte</div></div>
+      <div class="stat"><div class="n">68</div><div class="l">Tische</div></div>
+      <div class="stat"><div class="n">4</div><div class="l">Liga-Level</div></div>
+      <div class="stat"><div class="n" style="color:var(--turq)">24/7</div><div class="l">in Glattbrugg</div></div>
+    </div>
+  </div>
+
+  <!-- FINAL CTA -->
+  <div class="annobar"><span class="anno">08 · S-FinalCTA</span></div>
+  <div class="sect final">
+    <div class="h">Ready to play?</div>
+    <div class="ctas"><button class="btn btn-p">Tisch buchen</button><button class="btn btn-s">Event anfragen</button></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="annobar"><span class="anno">09 · S-Footer</span></div>
+  <div class="sect ftr">
+    <img class="logoimg" src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge">
+    <div class="cols">
+      <div><h4>Spielen</h4><a>Buchen</a><a>Open Game</a><a>Training</a></div>
+      <div><h4>Compete</h4><a>Liga</a><a>Turniere</a><a>Rankings</a></div>
+      <div><h4>Events</h4><a>Packages</a><a>Anfrage</a></div>
+      <div><h4>Lounge</h4><a>Locations</a><a>Über uns</a><a>Kontakt</a></div>
+      <div><h4>Newsletter</h4><a>Bleib informiert →</a><a>Impressum · Datenschutz</a></div>
+    </div>
+  </div>
+
+  <!-- MEHR-POPUP (Event / Location) -->
+  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+    <div class="dialog">
+      <button class="mclose" onclick="closeModal()">✕</button>
+      <div class="mph" id="mPh"></div>
+      <div class="mbd">
+        <div class="eyebrow" id="mEy"></div>
+        <div class="mtitle" id="mTi"></div>
+        <div class="mrows" id="mRows"></div>
+        <p class="mdesc" id="mDe"></p>
+        <div class="mcta"><button class="btn btn-p" id="mCta"></button></div>
+        <div class="mhint" id="mHi"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM-NAV (App-Stil, nur Mobile) -->
+  <div class="tabbar">
+    <a class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+    <a class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="9" r="6.4" fill="currentColor" stroke="none"/><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" fill="currentColor" stroke="none"/><circle cx="19.4" cy="4.9" r="2" fill="currentColor" stroke="none"/></svg>Buchen</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Shop</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11a7 7 0 0 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>Lokale</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</a>
+  </div>
+
+</div>
+</div>
+
+<script>
+function setView(v){
+  const s=document.getElementById('stage');
+  s.className=v;
+  document.getElementById('bM').classList.toggle('on',v==='mobile');
+  document.getElementById('bD').classList.toggle('on',v==='desktop');
+}
+
+// Daten für die Mehr-Popups
+const EVENTS=[
+ {ey:'Turnier · Singles Night',ti:'Singles Night',
+  rows:[['Datum','Fr 24.05.2024'],['Zeit','20:00 Uhr'],['Standort','Oerlikon'],['Format','Singles · K.-o.'],['Level','Alle'],['Plätze','32/40',true],['Startgeld','CHF 25',true]],
+  de:'Schneller Wettkampf-Abend im K.-o.-System. Drinks an der Bar, Musik, lockere Stimmung — für alle Levels.',
+  cta:'Jetzt anmelden',hi:'Sichere Bezahlung · Storno bis 24h vorher'},
+ {ey:'Turnier · Cup',ti:'Open Cup',
+  rows:[['Datum','So 26.05.2024'],['Zeit','13:00 Uhr'],['Standort','Basel'],['Format','Gruppen + K.-o.'],['Level','Hobby+'],['Plätze','20/64',true],['Startgeld','CHF 35',true]],
+  de:'Tagesturnier mit Gruppenphase und Finalrunde. Preise für die Top 3.',
+  cta:'Jetzt anmelden',hi:'Sichere Bezahlung · Storno bis 24h vorher'},
+ {ey:'Turnier · Fun',ti:'Fun Night',
+  rows:[['Datum','Fr 31.05.2024'],['Zeit','20:00 Uhr'],['Standort','Langstrasse'],['Format','Rundlauf · Fun'],['Level','Locker'],['Plätze','16/32',true],['Startgeld','CHF 20',true]],
+  de:'Lockerer Rundlauf-Abend ohne Druck — Spass, Drinks & neue Leute.',
+  cta:'Jetzt anmelden',hi:'Sichere Bezahlung · Storno bis 24h vorher'}
+];
+const LOCS=[
+ {ey:'Standort · Zürich',ti:'Oerlikon',
+  rows:[['Adresse','Hertistrasse 310, 8006 Zürich'],['Tische','16'],['Öffnung','24/7'],['Zutritt','QR-Code',true],['Angebote','Open Game · Liga · Events']],
+  de:'Unser grösster Standort. Self-Check-in rund um die Uhr via QR-Code.',
+  cta:'Tisch buchen',hi:'Self-Check-in via QR-Code'},
+ {ey:'Standort · Zürich',ti:'Glattbrugg',
+  rows:[['Adresse','Hertistrasse 20, 8152 Glattbrugg'],['Tische','10'],['Öffnung','24/7'],['Zutritt','QR-Code',true],['Angebote','Open Game · Training']],
+  de:'24/7-Standort mit QR-Zutritt — spiele wann immer du willst.',
+  cta:'Tisch buchen',hi:'Self-Check-in via QR-Code'},
+ {ey:'Standort · Zürich',ti:'Langstrasse',
+  rows:[['Adresse','Langstrasse 64, 8004 Zürich'],['Tische','14'],['Öffnung','Mo–So'],['Zutritt','Empfang'],['Angebote','Open Game · Events · Bar']],
+  de:'Mitten im Ausgehviertel — Ping Pong trifft Nightlife.',
+  cta:'Tisch buchen',hi:'Check-in am Empfang'},
+ {ey:'Standort · Basel',ti:'Basel',
+  rows:[['Adresse','Messeplatz 10, 4058 Basel'],['Tische','12'],['Öffnung','Mo–So'],['Zutritt','Empfang'],['Angebote','Open Game · Turniere']],
+  de:'Zentral beim Messeplatz, ideal für Gruppen und Events.',
+  cta:'Tisch buchen',hi:'Check-in am Empfang'},
+ {ey:'Standort · Luzern',ti:'Luzern',
+  rows:[['Adresse','Zürichstrasse 23, 6004 Luzern'],['Tische','10'],['Öffnung','Mo–So'],['Zutritt','Empfang'],['Angebote','Open Game · Training']],
+  de:'Unser Standort in der Zentralschweiz.',
+  cta:'Tisch buchen',hi:'Check-in am Empfang'},
+ {ey:'Standort · St. Gallen',ti:'St. Gallen',
+  rows:[['Adresse','Rosenbergstrasse 42, 9000 St. Gallen'],['Tische','6'],['Öffnung','Mo–So'],['Zutritt','Empfang'],['Angebote','Open Game']],
+  de:'Kompakter Standort im Osten — gemütlich und zentral.',
+  cta:'Tisch buchen',hi:'Check-in am Empfang'}
+];
+function openModal(kind,i){
+  const d=(kind==='e'?EVENTS:LOCS)[i];
+  const imgs=kind==='e'?['event-singles','event-cup','event-fun']:['loc-oerlikon','loc-glattbrugg','loc-langstrasse','loc-basel','loc-luzern','loc-stgallen'];
+  document.getElementById('mPh').style.backgroundImage="url('assets/"+imgs[i]+".jpg')";
+  document.getElementById('mEy').textContent=d.ey;
+  document.getElementById('mTi').textContent=d.ti;
+  document.getElementById('mRows').innerHTML=d.rows.map(r=>
+    '<div class="r"><span>'+r[0]+'</span><b class="'+(r[2]?'pk':'')+'">'+r[1]+'</b></div>').join('');
+  document.getElementById('mDe').textContent=d.de;
+  document.getElementById('mCta').textContent=d.cta;
+  document.getElementById('mHi').textContent=d.hi;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Pong Lounge — Living Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF00C8;--pink-600:#E000B0;--pink-400:#FF3FD6;--pink-soft:rgba(255,0,200,.12);
+    --ink:#0A0A0C;--s850:#101114;--s800:#15161A;--s750:#1C1E23;--b600:#26282E;--b500:#34373F;
+    --cream:#F5F1E8;--cream3:#B4B2AC;--grey:#7E8088;
+    --lvl-locker:#3FA9FF;--lvl-hobby:#2FD08A;--lvl-fortg:#FF9F2E;--lvl-comp:#FF00C8;
+    --disp:'League Spartan','Arial Narrow',sans-serif;
+    --body:'Inter',system-ui,-apple-system,sans-serif;
+    --r-sm:8px;--r-md:12px;--r-lg:20px;--r-pill:999px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--cream);font-family:var(--body);font-size:15px;line-height:1.55}
+  .layout{display:flex}
+  /* sidebar */
+  .side{width:250px;flex:0 0 250px;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--s850);border-right:1px solid var(--b600);padding:24px 14px}
+  .side .logo{margin:0 8px 20px}
+  .nav a{display:block;color:var(--cream3);padding:8px 12px;border-radius:var(--r-sm);font-size:13px;font-weight:500;text-decoration:none;letter-spacing:.02em}
+  .nav a:hover{background:var(--s750);color:var(--cream)}
+  .nav a.active{background:var(--pink-soft);color:var(--cream);box-shadow:inset 2px 0 0 var(--pink)}
+  main{flex:1;min-width:0;max-width:1100px;padding:40px 48px 120px}
+  /* logo lockup (CSS-Nachbau) */
+  .logo{font-family:var(--disp);line-height:.82;user-select:none}
+  .logo .row1{font-weight:900;font-size:34px;letter-spacing:-.02em;display:flex;align-items:center;color:var(--cream)}
+  .logo .ball{width:.62em;height:.62em;background:var(--pink);border-radius:50%;display:inline-block;margin:0 .02em;box-shadow:0 0 14px rgba(255,0,200,.55)}
+  .logo .row2{font-weight:300;font-size:15.5px;letter-spacing:.42em;margin-top:4px;color:var(--cream)}
+  .logo.big .row1{font-size:64px}.logo.big .row2{font-size:28px}
+
+  h2.sec{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-size:30px;margin:0 0 4px}
+  .eyebrow{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:var(--pink)}
+  section{padding:46px 0;border-bottom:1px solid var(--b600);scroll-margin-top:20px}
+  section:first-of-type{padding-top:8px}
+  p.lead{color:var(--cream3);max-width:680px}
+  .hint{color:var(--grey);font-size:12.5px}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+  .sw{border:1px solid var(--b600);border-radius:var(--r-md);overflow:hidden;background:var(--s800)}
+  .sw .chip{height:64px}
+  .sw .info{padding:9px 11px}
+  .sw .nm{font-weight:600;font-size:12.5px}
+  .sw .hex{font-family:var(--disp);font-weight:500;font-size:12px;color:var(--cream3);letter-spacing:.04em;text-transform:uppercase}
+
+  .typerow{display:flex;align-items:baseline;gap:16px;border-bottom:1px dashed var(--b600);padding:14px 0}
+  .typerow .tk{font-family:var(--disp);font-size:11px;color:var(--grey);min-width:120px;text-transform:uppercase;letter-spacing:.08em}
+  .d-display{font-family:var(--disp);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;font-size:54px;line-height:.95}
+  .d-h1{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:40px;line-height:1}
+  .d-h2{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:30px}
+  .d-h3{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:22px}
+  .d-eyebrow{font-family:var(--disp);font-weight:300;text-transform:uppercase;letter-spacing:.22em;font-size:13px}
+  .d-body{font-size:16px;color:var(--cream)}
+  .d-small{font-size:14px;color:var(--cream3)}
+  .d-btn{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px}
+
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+  /* buttons */
+  .btn{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;border-radius:var(--r-pill);padding:13px 26px;border:1.5px solid transparent;cursor:pointer;transition:.15s}
+  .btn-primary{background:transparent;color:var(--pink);border-color:var(--pink);box-shadow:0 0 18px rgba(255,0,200,.18)}
+  .btn-primary:hover{background:rgba(255,0,200,.12);box-shadow:0 0 26px rgba(255,0,200,.38)}
+  .btn-secondary{background:transparent;color:var(--cream);border-color:var(--cream3)}
+  .btn-secondary:hover{border-color:var(--cream)}
+  .btn-small{font-size:12px;padding:6px 15px;background:transparent;color:var(--pink);border:1.5px solid var(--pink);border-radius:var(--r-pill);font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;transition:.15s}
+  .btn-small:hover{background:rgba(255,0,200,.12);box-shadow:0 0 12px rgba(255,0,200,.3)}
+  .btn-small.turq{color:#1FD1C4;border-color:#1FD1C4}
+  .btn-small.turq:hover{background:rgba(31,209,196,.12);box-shadow:0 0 12px rgba(31,209,196,.3)}
+  .btn-ghost{background:none;border:none;color:var(--pink);font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:13px;cursor:pointer}
+
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .tag{font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;padding:6px 14px;border-radius:var(--r-pill);border:1px solid var(--b500);color:var(--cream3)}
+  .tag.on{background:var(--pink);color:#000;border-color:var(--pink)}
+  .badge-cap{font-family:var(--disp);font-weight:700;color:var(--pink);font-size:14px}
+  .badge-status{font-family:var(--disp);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--cream);border:1px solid var(--b500);border-radius:var(--r-pill);padding:3px 10px}
+  .levels{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
+  .lvl{display:flex;align-items:center;gap:9px;font-size:13px}
+  .ldot{width:12px;height:12px;border-radius:50%}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:18px}
+  .card{background:var(--s800);border:1px solid var(--b600);border-radius:var(--r-md);overflow:hidden;transition:.15s}
+  .card:hover{border-color:var(--b500);transform:translateY(-2px)}
+  .card .ph{height:120px;background:linear-gradient(135deg,#241016,#2a0f24 60%,#101114);position:relative}
+  .card .ph::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(255,0,200,.25),transparent 60%)}
+  .card .bd{padding:14px}
+  .card .nm{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:18px}
+  .card .meta{color:var(--cream3);font-size:13px;margin:4px 0 12px}
+  .card .foot{display:flex;justify-content:space-between;align-items:center}
+
+  .pathcard{display:flex;align-items:center;gap:14px;background:var(--s800);border:1px solid var(--b600);border-radius:var(--r-md);padding:16px;margin-top:10px}
+  .pathcard .ic{width:42px;height:42px;border-radius:var(--r-sm);background:var(--s750);display:flex;align-items:center;justify-content:center;color:var(--pink);flex:0 0 auto}
+  .pathcard .ic svg{width:22px;height:22px}
+  .pathcard .tt{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:15px}
+  .pathcard .ds{color:var(--cream3);font-size:13px}
+  .pathcard .chev{margin-left:auto;color:var(--grey)}
+
+  /* hero demo */
+  .hero{position:relative;border-radius:var(--r-lg);overflow:hidden;padding:54px 30px;margin-top:18px;background:linear-gradient(120deg,#1a0a12,#0a0a0c 70%)}
+  .hero::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 78% 18%,rgba(255,0,200,.28),transparent 55%);pointer-events:none}
+  .hero .h{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:46px;line-height:.96;letter-spacing:-.02em;position:relative;max-width:620px}
+  .hero .h .pk{color:var(--pink)}
+  .hero .sb{color:var(--cream3);margin:14px 0 22px;max-width:440px;position:relative}
+
+  .scale-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:flex-end}
+  .sb-box{background:var(--pink-soft);border:1px solid var(--pink);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--cream3);font-size:10px;font-family:var(--disp)}
+  .princ{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .princ .p{background:var(--s800);border:1px solid var(--b600);border-left:3px solid var(--pink);border-radius:var(--r-sm);padding:14px 16px}
+  .princ .p b{font-family:var(--disp);text-transform:uppercase;font-size:14px;letter-spacing:.02em}
+  .grid-demo{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:16px}
+  .grid-demo div{background:var(--pink-soft);border:1px solid var(--pink);height:46px;border-radius:5px}
+  .note{background:var(--s800);border:1px solid var(--b600);border-radius:var(--r-md);padding:14px 16px;margin-top:18px;color:var(--cream3);font-size:13.5px}
+  .menubtn{display:none}
+  @media(max-width:860px){
+    .side{position:fixed;transform:translateX(-100%);z-index:50;transition:.25s}
+    .side.open{transform:none}
+    main{padding:60px 20px 100px}
+    .menubtn{display:flex;position:fixed;top:12px;left:12px;z-index:60;background:var(--pink);color:#000;border:none;width:42px;height:42px;border-radius:11px;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+    .princ{grid-template-columns:1fr}
+    .grid-demo{grid-template-columns:repeat(4,1fr)}
+  }
+</style>
+</head>
+<body>
+<button class="menubtn" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout">
+  <aside class="side">
+    <img src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge" style="height:30px;width:auto;display:block;margin:0 8px 20px">
+    <nav class="nav" id="nav">
+      <a href="#brand">Brand & Logo</a>
+      <a href="#color">Color Tokens</a>
+      <a href="#type">Typografie</a>
+      <a href="#space">Spacing & Radius</a>
+      <a href="#grid">Grid</a>
+      <a href="#buttons">Buttons</a>
+      <a href="#tags">Tags · Badges · Level</a>
+      <a href="#cards">Cards</a>
+      <a href="#sections">Section-Patterns</a>
+      <a href="#principles">UI-Principles</a>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="brand">
+      <div class="eyebrow">Living Design System · v1.0</div>
+      <img src="logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge" style="height:66px;width:auto;display:block;margin:14px 0 18px">
+      <p class="lead">Die bestehende Marke — systematisiert, nicht neu erfunden. Cinematic, dunkel, premium: eine Sport-Plattform mit Nightlife-DNA, in der Pink das Spotlight ist und League Spartan die Stimme. Diese Seite rendert die Tokens & Komponenten im echten Look.</p>
+      <div class="note">Pink <b style="color:var(--pink)">#FF00C8</b> ist exakt. Creme & Anthrazit sind aus dem Logo abgelesen — bitte einmal gegen euer Brand-Guide bestätigen. Schrift: League Spartan (Display) + Inter (Body).</div>
+    </section>
+
+    <section id="color">
+      <div class="eyebrow">05 · Foundations</div>
+      <h2 class="sec">Color Tokens</h2>
+      <p class="lead"><b>Pink Spotlight, not Wallpaper:</b> Pink = Outline/Glow/Accent/Active — gefüllt nur für Primär-CTA & FAB. <b style="color:#1FD1C4">Türkis</b> = Tech/Live (Open Play, QR/24-7), <b style="color:#7A3CFF">Violett</b> = Atmosphäre (Hero/Card-Lighting). Dunkle Neutrals sind das Fundament.</p>
+      <div class="swatches" id="sw"></div>
+      <div class="hint" style="margin-top:14px">Level-System:</div>
+      <div class="levels">
+        <div class="lvl"><span class="ldot" style="background:var(--lvl-locker)"></span>Locker</div>
+        <div class="lvl"><span class="ldot" style="background:var(--lvl-hobby)"></span>Hobby</div>
+        <div class="lvl"><span class="ldot" style="background:var(--lvl-fortg)"></span>Fortgeschritten</div>
+        <div class="lvl"><span class="ldot" style="background:var(--lvl-comp)"></span>Competitive</div>
+      </div>
+      <div class="hint" style="margin-top:20px">Visual-Ratio (Ziel) — „Accent colors, not color overload":</div>
+      <div style="display:flex;height:28px;border-radius:8px;overflow:hidden;border:1px solid var(--b6);margin-top:8px;font-size:9px;font-family:var(--disp);font-weight:700">
+        <div style="width:75%;background:#15161A;color:var(--cream3);display:flex;align-items:center;justify-content:center">75% DARK / ANTHRAZIT</div>
+        <div style="width:15%;background:#F5F1E8;color:#000;display:flex;align-items:center;justify-content:center">15% CREME</div>
+        <div style="width:5%;background:#FF00C8;color:#000;display:flex;align-items:center;justify-content:center">5%</div>
+        <div style="width:3%;background:#1FD1C4"></div>
+        <div style="width:2%;background:#7A3CFF"></div>
+      </div>
+      <div class="hint" style="margin-top:6px">5% <b style="color:#FF00C8">Pink</b> · 3% <b style="color:#1FD1C4">Türkis</b> · 2% <b style="color:#7A3CFF">Violett</b>-Atmosphäre. <b style="color:#39FF14">Neon-Grün #39FF14</b> ist <b>nicht global</b> — nur Glattbrugg / 24-7 / Access / Performance (nie gleichzeitig dominant mit Pink).</div>
+    </section>
+
+    <section id="type">
+      <div class="eyebrow">Foundations</div>
+      <h2 class="sec">Typografie · League Spartan</h2>
+      <p class="lead">Signatur = schwer × dünn: schwere Versal-Headlines + dünne, weit gesperrte Labels (das „LOUNGE"-Echo).</p>
+      <div class="typerow"><span class="tk">display / 900</span><span class="d-display">Ping Pong</span></div>
+      <div class="typerow"><span class="tk">h1 / 800</span><span class="d-h1">Spiel. Drink. Community.</span></div>
+      <div class="typerow"><span class="tk">h2 / 800</span><span class="d-h2">Was suchst du?</span></div>
+      <div class="typerow"><span class="tk">h3 / 700</span><span class="d-h3">Open Play heute</span></div>
+      <div class="typerow"><span class="tk">eyebrow / 300</span><span class="d-eyebrow">Diese Woche</span></div>
+      <div class="typerow"><span class="tk">body / 400</span><span class="d-body">Spiele spontan, buche deinen Tisch, tritt einer Liga bei oder plane dein Teamevent.</span></div>
+      <div class="typerow"><span class="tk">small / 400</span><span class="d-small">Hertistrasse 310 · 8006 Zürich · 16 Tische</span></div>
+      <div class="typerow"><span class="tk">button / 700</span><span class="d-btn">Tisch buchen</span></div>
+    </section>
+
+    <section id="space">
+      <div class="eyebrow">Foundations</div>
+      <h2 class="sec">Spacing & Radius</h2>
+      <p class="lead">4/8-pt-Skala. Buttons & Nav als Pill, Karten leicht gerundet (12 px).</p>
+      <div class="scale-strip" id="spaceStrip"></div>
+      <div class="row" style="margin-top:22px">
+        <div style="width:90px;height:60px;background:var(--s750);border:1px solid var(--b500);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--cream3)">sm 8</div>
+        <div style="width:90px;height:60px;background:var(--s750);border:1px solid var(--b500);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--cream3)">md 12</div>
+        <div style="width:90px;height:60px;background:var(--s750);border:1px solid var(--b500);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--cream3)">lg 20</div>
+        <div style="width:120px;height:44px;background:var(--pink);color:#000;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--disp);text-transform:uppercase">pill</div>
+      </div>
+    </section>
+
+    <section id="grid">
+      <div class="eyebrow">Foundations</div>
+      <h2 class="sec">Grid</h2>
+      <p class="lead">Mobile 4 · Tablet 8 · Desktop 12 Spalten. Container max 1280 px, zentriert. Bilder dürfen full-bleed.</p>
+      <div class="grid-demo"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+      <div class="hint" style="margin-top:10px">Breakpoints: 375 / 768 / 1024 / 1440</div>
+    </section>
+
+    <section id="buttons">
+      <div class="eyebrow">02 · Components</div>
+      <h2 class="sec">Buttons</h2>
+      <div class="row">
+        <button class="btn btn-primary">Tisch buchen</button>
+        <button class="btn btn-secondary">Event anfragen</button>
+        <button class="btn-small turq">Join (Open Play)</button>
+        <button class="btn-small">Mehr</button>
+        <button class="btn-ghost">Alle Events ansehen →</button>
+      </div>
+      <div class="hint" style="margin-top:14px"><b>Alle Buttons = Outline</b> (transparenter Hintergrund, nur der Rand farbig). Primär = Pink-Rand + Glow · Secondary = Creme-Rand · Open-Play/Live = <b style="color:#1FD1C4">Türkis</b>-Rand · Ghost = Text + Pfeil. Hover füllt nur ganz dezent. FAB = dunkle Fläche mit Pink-Rand.</div>
+    </section>
+
+    <section id="tags">
+      <div class="eyebrow">Components</div>
+      <h2 class="sec">Tags · Badges · Level</h2>
+      <div class="tags">
+        <span class="tag on">Alle</span><span class="tag">24/7</span><span class="tag">Open Play</span><span class="tag">Events</span><span class="tag">Training</span>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <span class="badge-cap">32/40</span>
+        <span class="badge-cap">12/16</span>
+        <span class="badge-status">24/7 · QR-Zutritt</span>
+        <span class="badge-status">Ausgebucht</span>
+      </div>
+      <div class="hint" style="margin-top:12px">Kapazitäts-Badges in Pink (freie Plätze). Filter-Tags: aktiv = Pink.</div>
+    </section>
+
+    <section id="cards">
+      <div class="eyebrow">Components</div>
+      <h2 class="sec">Cards</h2>
+      <div class="cards">
+        <div class="card"><div class="ph"></div><div class="bd"><div class="nm">Oerlikon</div><div class="meta">Hertistrasse 310 · 16 Tische</div><div class="foot"><span class="badge-status">24/7 · QR</span><button class="btn-small">Ansehen</button></div></div></div>
+        <div class="card"><div class="ph"></div><div class="bd"><div class="nm">Singles Night</div><div class="meta">Fr 24.05 · 20:00 · Oerlikon</div><div class="foot"><span class="badge-cap">32/40</span><button class="btn-small">Anmelden</button></div></div></div>
+        <div class="card"><div class="ph"></div><div class="bd"><div class="nm">Glattbrugg</div><div class="meta">Hertistrasse 20 · 10 Tische</div><div class="foot"><span class="badge-status">24/7 · QR</span><button class="btn-small">Ansehen</button></div></div></div>
+      </div>
+      <div class="pathcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="9" r="6.4" fill="currentColor" stroke="none"/><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" fill="currentColor" stroke="none"/><circle cx="19.4" cy="4.9" r="2" fill="currentColor" stroke="none"/></svg></div><div><div class="tt">Tisch buchen</div><div class="ds">Buche deinen Tisch für dich & Freunde</div></div><div class="chev">→</div></div>
+      <div class="pathcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/><path d="M16 14.6c2.2.4 4 2.3 4 4.9"/></svg></div><div><div class="tt">Open Play</div><div class="ds">Spontan mit anderen spielen</div></div><div class="chev">→</div></div>
+      <div class="pathcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div><div><div class="tt">Training</div><div class="ds">Werde besser mit unseren Coaches</div></div><div class="chev">→</div></div>
+    </section>
+
+    <section id="sections">
+      <div class="eyebrow">08 · Reusable Sections</div>
+      <h2 class="sec">Section-Patterns</h2>
+      <p class="lead">Jede Sektion folgt der Choreografie: Eyebrow → Headline → Inhalt → CTA. Beispiel-Hero:</p>
+      <div class="hero">
+        <div class="h">Ping Pong.<br><span class="pk">Drinks.</span> Community.</div>
+        <div class="sb">Spiele spontan, buche deinen Tisch, tritt einer Liga bei oder plane dein Teamevent.</div>
+        <div class="row" style="margin-top:0">
+          <button class="btn btn-primary">Tisch buchen</button>
+          <button class="btn btn-secondary">Event anfragen</button>
+        </div>
+      </div>
+      <div class="note">Sektions-Katalog (~26 Blöcke) im Dokument §8 — alle 6 Seiten sind reine Komposition daraus.</div>
+    </section>
+
+    <section id="principles" style="border-bottom:none">
+      <div class="eyebrow">10 · Principles</div>
+      <h2 class="sec">UI-Principles</h2>
+      <div class="princ">
+        <div class="p"><b>Dark is the stage</b><br><span class="d-small">Hintergrund tritt zurück, Fotos & Pink leuchten.</span></div>
+        <div class="p"><b>Pink is a spotlight</b><br><span class="d-small">Outline/Glow/Accent/Active — gefüllt nur Primär-CTA & FAB. Kein Pink-Nebel, kein Beauty-Look.</span></div>
+        <div class="p"><b>Heavy meets thin</b><br><span class="d-small">Schwere Versal-Headline + dünnes Label.</span></div>
+        <div class="p"><b>The ball is the hero</b><br><span class="d-small">Der pinke Kreis als Marken-Motiv.</span></div>
+        <div class="p"><b>Cinematic & real</b><br><span class="d-small">Echte Lounge-Fotos mit Dark-Overlay.</span></div>
+        <div class="p"><b>One primary action</b><br><span class="d-small">Klare Hierarchie pro Screen.</span></div>
+        <div class="p"><b>Space = premium</b><br><span class="d-small">Großzügige Abstände, wenig Chrome.</span></div>
+        <div class="p"><b>Mobile-first, thumb-first</b><br><span class="d-small">Entwurf bei 375 px, Aktion daumenreichbar.</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const COLORS=[
+ ['pink-500','#FF00C8'],['pink-600','#E000B0'],['pink-400','#FF3FD6'],
+ ['turquoise-500 · Tech/Live','#1FD1C4'],['violet-500 · Atmosphäre','#7A3CFF'],
+ ['green-500 · Glattbrugg/24-7','#39FF14'],
+ ['ink-900','#0A0A0C'],['surface-800','#15161A'],['surface-750','#1C1E23'],
+ ['border-600','#26282E'],['border-500','#34373F'],
+ ['cream-50','#F5F1E8'],['cream-300','#B4B2AC'],['grey-500','#7E8088']
+];
+document.getElementById('sw').innerHTML=COLORS.map(c=>
+ `<div class="sw"><div class="chip" style="background:${c[1]}"></div><div class="info"><div class="nm">${c[0]}</div><div class="hex">${c[1]}</div></div></div>`
+).join('');
+
+const SPACES=[4,8,12,16,24,32,48,64];
+document.getElementById('spaceStrip').innerHTML=SPACES.map(s=>
+ `<div class="sb-box" style="width:${s+14}px;height:${s+14}px">${s}</div>`
+).join('');
+
+// scrollspy
+const links=[...document.querySelectorAll('#nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function spy(){let i=0;for(let k=0;k<secs.length;k++){if(secs[k].getBoundingClientRect().top<=120)i=k;}
+ links.forEach(l=>l.classList.remove('active'));if(links[i])links[i].classList.add('active');}
+document.addEventListener('scroll',spy,{passive:true});spy();
+document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>document.querySelector('.side').classList.remove('open'));
+</script>
+</body>
+</html>
