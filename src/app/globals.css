@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* ── Brand Colors ─────────────────────────────── */
+  --color-pink:         #FF00C8;
+  --color-pink-dark:    #E000B0;
+  --color-cream:        #F5F1E8;
+  --color-cream-muted:  #B4B2AC;
+  --color-grey:         #7E8088;
+  --color-ink:          #0A0A0C;
+  --color-surface:      #15161A;
+  --color-raised:       #1C1E23;
+  --color-border:       #26282E;
+  --color-border-light: #34373F;
+  --color-turq:         #1FD1C4;
+  --color-violet:       #7A3CFF;
+  --color-neon:         #39FF14;
+
+  /* ── Level Colors ─────────────────────────────── */
+  --color-locker: #3FA9FF;
+  --color-hobby:  #2FD08A;
+  --color-adv:    #FF9F2E;
+  --color-comp:   #FF00C8;
+
+  /* ── Fonts ─────────────────────────────────────── */
+  --font-display: var(--font-league-spartan), 'Arial Narrow', sans-serif;
+  --font-body:    var(--font-inter), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Base ─────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #0A0A0C;
+  color: #F5F1E8;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* ── Typography helpers ───────────────────────────── */
+.font-display {
+  font-family: var(--font-league-spartan), 'Arial Narrow', sans-serif;
+}
+
+/* ── Pink rule: ONLY eyebrow labels use pink. Buttons, cards, headings → white/cream/grey. */
+.eyebrow {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 11px;
+  color: #FF00C8; /* Pink intentional — small label only */
+}
+
+.eyebrow-turq {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 11px;
+  color: #1FD1C4;
+}
+
+/* ── Buttons ──────────────────────────────────────── */
+.btn {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Primary CTA — filled white/cream */
+.btn-pink {
+  color: #0A0A0C;
+  background: #F5F1E8;
+  border-color: #F5F1E8;
+  padding: 12px 24px;
+  font-size: 14px;
+}
+.btn-pink:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+/* Secondary — outline grey */
+.btn-cream {
+  color: #B4B2AC;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: transparent;
+  padding: 12px 24px;
+  font-size: 14px;
+}
+.btn-cream:hover {
+  color: #F5F1E8;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 11px;
+}
+
+/* ── Cards ────────────────────────────────────────── */
+.card {
+  background: #15161A;
+  border: 1px solid #26282E;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.card:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+/* ── Scrollbar ────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #15161A; }
+::-webkit-scrollbar-thumb { background: #34373F; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
