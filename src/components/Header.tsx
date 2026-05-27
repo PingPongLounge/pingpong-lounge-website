@@ -11,15 +11,28 @@ const navLinks = [
 ];
 
 const bookItems = [
-  { href: "/buchen", label: "Tisch buchen" },
-  { href: "/events", label: "Teamevent buchen" },
+  { href: "/buchen", label: "Tisch buchen", icon: "🏓" },
+  { href: "/buchen/open-game", label: "Open Game buchen", icon: "🎮" },
+  { href: "/events", label: "Teamevent buchen", icon: "🎉" },
 ];
 
 const mobileNavLinks = [
-  { href: "/", label: "Home", icon: "⌂" },
-  { href: "/liga", label: "Liga", icon: "🏆" },
-  { href: "/events", label: "Events", icon: "🎉" },
-  { href: "/locations", label: "Locations", icon: "📍" },
+  {
+    href: "/", label: "Home",
+    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12L12 4l9 8"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-4h4v4h4a1 1 0 0 0 1-1v-9"/></svg>,
+  },
+  {
+    href: "/liga", label: "Liga",
+    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M9.5 20h5"/><path d="M12 14v4"/></svg>,
+  },
+  {
+    href: "/events", label: "Events",
+    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/></svg>,
+  },
+  {
+    href: "/locations", label: "Locations",
+    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>,
+  },
 ];
 
 export default function Header() {
@@ -52,46 +65,21 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/" className="flex-shrink-0 mr-auto sm:mr-0">
-            <div className="font-display" style={{ lineHeight: 0.85 }}>
-              <div
-                className="font-black text-cream flex items-center gap-0.5"
-                style={{ fontSize: "18px", letterSpacing: "-0.02em", textTransform: "uppercase" }}
-              >
-                PING
-                <span
-                  style={{
-                    width: "9px",
-                    height: "9px",
-                    background: "#FF00C8",
-                    borderRadius: "50%",
-                    display: "inline-block",
-                    margin: "0 2px",
-                    boxShadow: "0 0 10px rgba(255,0,200,0.7)",
-                    flexShrink: 0,
-                  }}
-                />
-                PONG
-              </div>
-              <div
-                className="text-grey font-light tracking-widest"
-                style={{ fontSize: "8px", letterSpacing: "0.4em", marginTop: "2px" }}
-              >
-                LOUNGE
-              </div>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge" style={{ height: "30px", width: "auto", display: "block" }} />
           </Link>
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center mx-auto">
             <div
               className="flex gap-1 items-center px-2 py-2 rounded-full"
-              style={{ border: "1px solid rgba(255,0,200,0.35)" }}
+              style={{ border: "1px solid rgba(255,255,255,0.18)" }}
             >
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="font-display font-semibold text-cream hover:text-pink transition-colors px-3 py-1.5 rounded-full hover:bg-pink/10"
+                  className="font-display font-semibold text-cream-muted hover:text-cream transition-colors px-3 py-1.5 rounded-full"
                   style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.06em" }}
                 >
                   {link.label}
@@ -156,16 +144,16 @@ export default function Header() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setDropOpen(false)}
-                      className="font-display font-semibold text-cream hover:text-pink hover:bg-surface transition-colors"
+                      className="font-display font-semibold text-cream hover:text-cream hover:bg-raised transition-colors flex items-center gap-2"
                       style={{
                         fontSize: "12px",
                         textTransform: "uppercase",
                         letterSpacing: "0.06em",
-                        padding: "12px 16px",
+                        padding: "11px 16px",
                         borderBottom: i < bookItems.length - 1 ? "1px solid #26282E" : "none",
-                        display: "block",
                       }}
                     >
+                      <span style={{ fontSize: "16px", width: "22px", textAlign: "center", flexShrink: 0 }}>{item.icon}</span>
                       {item.label}
                     </Link>
                   ))}
@@ -208,7 +196,7 @@ export default function Header() {
               href={link.href}
               className="flex flex-col items-center justify-center gap-1 text-grey hover:text-cream transition-colors"
             >
-              <span style={{ fontSize: "18px", lineHeight: 1 }}>{link.icon}</span>
+              <span style={{ width: "21px", height: "21px", display: "block" }}>{link.svg}</span>
               <span
                 className="font-display font-bold"
                 style={{ fontSize: "9px", textTransform: "uppercase", letterSpacing: "0.08em" }}

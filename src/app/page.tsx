@@ -1,4 +1,10 @@
+"use client";
 import Link from "next/link";
+
+const IconTable = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="10.5" cy="9" r="6.4" fill="currentColor" stroke="none"/><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" fill="currentColor" stroke="none"/><circle cx="19.4" cy="4.9" r="2" fill="currentColor" stroke="none"/></svg>;
+const IconGroup = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/><path d="M16 14.6c2.2.4 4 2.3 4 4.9"/></svg>;
+const IconTrophy = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M9.5 20h5"/><path d="M12 14v4"/></svg>;
+const IconBriefcase = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/></svg>;
 
 const locations = [
   { name: "Oerlikon", city: "Zürich", tables: 7, slug: "oerlikon", tag: null },
@@ -14,28 +20,28 @@ const offerings = [
     label: "Tisch buchen",
     desc: "Reserviere deinen Tisch für Training, Match oder einfach Spass. Flexibel nach Stunden.",
     href: "/buchen",
-    icon: "🏓",
-    cta: "Jetzt anfragen",
+    Icon: IconTable,
+    cta: "Jetzt buchen",
   },
   {
-    label: "Open Play",
+    label: "Open Game",
     desc: "Einfach vorbeikommen und mitspielen. Keine Reservation nötig — triff die Community.",
-    href: "/buchen/open-play",
-    icon: "🎮",
+    href: "/buchen/open-game",
+    Icon: IconGroup,
     cta: "Mehr erfahren",
   },
   {
     label: "Liga",
     desc: "Spiele in deiner Liga. Von Locker bis Competitive — für jedes Level das richtige Match.",
     href: "/liga",
-    icon: "🏆",
+    Icon: IconTrophy,
     cta: "Liga entdecken",
   },
   {
     label: "Events & Turniere",
-    desc: "Firmenevents, Team-Building, Geburtstage und Turniere. Massgeschneiderte Packages mit Sofort-Preisrechner.",
+    desc: "Firmenevents, Team-Building, Geburtstage und Turniere. Massgeschneiderte Packages.",
     href: "/events",
-    icon: "🎉",
+    Icon: IconBriefcase,
     cta: "Preis berechnen",
   },
 ];
@@ -132,7 +138,7 @@ export default function Home() {
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
                   <div
-                    className="font-display font-black text-pink"
+                    className="font-display font-black text-cream"
                     style={{ fontSize: "clamp(20px, 3vw, 28px)", letterSpacing: "-0.02em" }}
                   >
                     {s.n}
@@ -200,7 +206,7 @@ export default function Home() {
 
               <div>
                 <p
-                  className="font-display font-bold text-cream group-hover:text-pink transition-colors"
+                  className="font-display font-bold text-cream group-hover:text-cream transition-colors"
                   style={{ fontSize: "14px", textTransform: "uppercase", letterSpacing: "0.02em" }}
                 >
                   {loc.name}
@@ -241,10 +247,10 @@ export default function Home() {
             {offerings.map((o) => (
               <Link key={o.href} href={o.href} className="card group p-6 flex flex-col gap-4">
                 <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
-                  style={{ background: "rgba(255,0,200,0.1)", border: "1px solid rgba(255,0,200,0.2)" }}
+                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-cream"
+                  style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}
                 >
-                  {o.icon}
+                  <span style={{ width: "28px", height: "28px", display: "block" }}><o.Icon /></span>
                 </div>
                 <div className="flex-1">
                   <h3
