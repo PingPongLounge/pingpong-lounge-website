@@ -70,7 +70,7 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1.5px solid transparent;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -117,7 +117,7 @@ body {
 .card {
   background: #15161A;
   border: 1px solid #26282E;
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
