@@ -128,10 +128,17 @@ export default function Header() {
             <div className="hidden md:block relative" ref={dropRef}>
               <button
                 onClick={() => setDropOpen(!dropOpen)}
-                className="btn btn-pink flex items-center gap-2"
-                style={{ fontSize: "15px", padding: "13px 22px", borderRadius: "10px" }}
+                className="btn flex items-center gap-2"
+                style={{
+                  fontSize: "13px",
+                  padding: "9px 18px",
+                  borderRadius: "8px",
+                  background: "linear-gradient(#0A0A0C, #0A0A0C) padding-box, linear-gradient(135deg, #FF00C8, #7A3CFF) border-box",
+                  border: "1.5px solid transparent",
+                  color: "#F5F1E8",
+                }}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: "18px", height: "18px", flexShrink: 0 }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: "15px", height: "15px", flexShrink: 0 }}>
                   <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
                 {lang === "de" ? "Buchen" : "Book"}
