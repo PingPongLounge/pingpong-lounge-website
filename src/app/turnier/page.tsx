@@ -436,14 +436,14 @@ function SegControl<T extends string>({ options, value, onChange }: {
           }}
         >
           <div style={{
-            fontWeight: 800, fontSize: "13px", lineHeight: 1.1,
-            color: value === o.val ? "#0A0A0C" : "#5A5C68",
-            letterSpacing: "0.02em",
+            fontWeight: 800, fontSize: "15px", lineHeight: 1.1,
+            color: value === o.val ? "#0A0A0C" : "#FFFFFF",
+            letterSpacing: "0.01em",
           }}>{o.label}</div>
           {o.sub && (
             <div style={{
-              fontSize: "10px", marginTop: "2px",
-              color: value === o.val ? "rgba(10,10,12,0.6)" : "#3A3D47",
+              fontSize: "11px", marginTop: "3px",
+              color: value === o.val ? "rgba(10,10,12,0.65)" : "#7E8088",
               fontWeight: 600,
             }}>{o.sub}</div>
           )}
@@ -519,8 +519,8 @@ function SetupScreen({
 
   // Label style for section headers
   const labelStyle: React.CSSProperties = {
-    fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700,
-    color: "#3A3D47", letterSpacing: "0.14em", textTransform: "uppercase",
+    fontSize: "11px", fontFamily: "var(--font-display)", fontWeight: 700,
+    color: "#A8AAB2", letterSpacing: "0.12em", textTransform: "uppercase",
     marginBottom: "8px",
   };
 
@@ -564,7 +564,7 @@ function SetupScreen({
           style={{
             width: "100%", background: "transparent", border: "none", outline: "none",
             fontFamily: "var(--font-display)", fontWeight: 900,
-            fontSize: "clamp(24px, 6vw, 36px)", color: tournamentName ? "#F5F1E8" : "#2A2C35",
+            fontSize: "clamp(24px, 6vw, 36px)", color: tournamentName ? "#FFFFFF" : "#3A3D47",
             letterSpacing: "-0.02em", lineHeight: 1.1,
             paddingBottom: "18px",
             caretColor: "#FF00C8",
@@ -615,8 +615,8 @@ function SetupScreen({
                 flex: 1, border: "none", borderRadius: "8px", padding: "9px 4px",
                 cursor: "pointer", transition: "all 0.15s",
                 background: playerCount === n ? "#FF00C8" : "transparent",
-                fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "14px",
-                color: playerCount === n ? "#0A0A0C" : "#3A3D47",
+                fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "16px",
+                color: playerCount === n ? "#0A0A0C" : "#FFFFFF",
               }}>{n}</button>
             ))}
           </div>
@@ -626,7 +626,7 @@ function SetupScreen({
         <div style={{ marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <p style={{ ...labelStyle, marginBottom: 0 }}>
             {playerType === "doppel" ? "Teams" : "Spieler"} &nbsp;
-            <span style={{ color: filledCount > 0 ? "#FF00C8" : "#3A3D47" }}>{filledCount}/{playerCount}</span>
+            <span style={{ color: filledCount > 0 ? "#FF00C8" : "#7E8088" }}>{filledCount}/{playerCount}</span>
           </p>
           <div style={{ display: "flex", gap: "6px" }}>
             <button onClick={generateNames} style={{
@@ -639,7 +639,7 @@ function SetupScreen({
               background: "none", border: "1px solid #1E2028", borderRadius: "6px",
               padding: "5px 10px", cursor: "pointer",
               fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
-              color: "#3A3D47", letterSpacing: "0.1em", textTransform: "uppercase",
+              color: "#A8AAB2", letterSpacing: "0.1em", textTransform: "uppercase",
             }}>Leeren</button>
           </div>
         </div>
@@ -653,7 +653,7 @@ function SetupScreen({
             placeholder={playerType === "doppel" ? "Teamname hinzufügen…" : "Spieler hinzufügen…"}
             style={{
               flex: 1, background: "#0D0E12", border: "1px solid #1E2028", borderRadius: "8px",
-              padding: "9px 12px", color: "#F5F1E8", fontSize: "13px", outline: "none",
+              padding: "11px 14px", color: "#FFFFFF", fontSize: "15px", outline: "none",
               fontFamily: "var(--font-display)", fontWeight: 600, caretColor: "#FF00C8",
             }}
           />
@@ -682,7 +682,7 @@ function SetupScreen({
               }}>
                 <span style={{
                   fontSize: "11px", fontFamily: "var(--font-display)", fontWeight: 800,
-                  color: filled ? "#FF00C8" : "#252730", minWidth: "22px", textAlign: "right",
+                  color: filled ? "#FF00C8" : "#7E8088", minWidth: "22px", textAlign: "right",
                 }}>{i + 1}</span>
                 <div style={{ width: "1px", height: "14px", background: filled ? "#1E2028" : "#151618", flexShrink: 0 }} />
                 <input
@@ -691,8 +691,8 @@ function SetupScreen({
                   placeholder={playerType === "doppel" ? `Team ${i + 1}` : `Spieler ${i + 1}`}
                   style={{
                     flex: 1, background: "transparent", border: "none", outline: "none",
-                    color: "#F5F1E8", fontSize: "13px",
-                    fontFamily: "var(--font-display)", fontWeight: filled ? 700 : 400,
+                    color: filled ? "#FFFFFF" : "#7E8088", fontSize: "15px",
+                    fontFamily: "var(--font-display)", fontWeight: filled ? 800 : 500,
                     caretColor: "#FF00C8",
                   }}
                 />
