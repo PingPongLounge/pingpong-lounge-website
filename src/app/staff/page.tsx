@@ -4,6 +4,33 @@ import { useState, useEffect } from "react";
 
 const STAFF_PIN = "PPL2025";
 
+// ─── EMAILJS CONFIG ──────────────────────────────────────────────────────────
+// Fülle diese Werte aus nachdem du EmailJS eingerichtet hast (emailjs.com)
+const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";
+const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";
+
+async function sendLoginNotification(name: string) {
+  try {
+    await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id:      EMAILJS_SERVICE_ID,
+        template_id:     EMAILJS_TEMPLATE_ID,
+        user_id:         EMAILJS_PUBLIC_KEY,
+        template_params: {
+          staff_name: name,
+          login_date: new Date().toLocaleDateString("de-CH", { day: "2-digit", month: "2-digit", year: "numeric" }),
+          login_time: new Date().toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" }),
+        },
+      }),
+    });
+  } catch {
+    // Stilles Fehlschlagen — Login wird trotzdem gewährt
+  }
+}
+
 // ─── NAV STRUCTURE ──────────────────────────────────────────────────────────
 const nav = [
   {
@@ -322,20 +349,37 @@ function ChecklistBlock({ id, items }: { id: string; items: string[] }) {
 
 export default function StaffPage() {
   const [authed, setAuthed]       = useState(false);
+  const [name, setName]           = useState("");
   const [pin, setPin]             = useState("");
   const [pinError, setPinError]   = useState(false);
+  const [nameError, setNameError] = useState(false);
   const [active, setActive]       = useState("locations");
   const [mobileNav, setMobileNav] = useState(false);
+  const [staffName, setStaffName] = useState("");
 
   useEffect(() => {
-    if (typeof window !== "undefined" && sessionStorage.getItem("ppl-staff-auth") === "1") setAuthed(true);
+    if (typeof window !== "undefined" && sessionStorage.getItem("ppl-staff-auth") === "1") {
+      setAuthed(true);
+      setStaffName(sessionStorage.getItem("ppl-staff-name") ?? "");
+    }
   }, []);
 
   function handlePin(e?: React.FormEvent) {
     e?.preventDefault();
+    if (!name.trim()) {
+      setNameError(true);
+      setTimeout(() => setNameError(false), 2000);
+      return;
+    }
     if (pin === STAFF_PIN) {
+      const trimmedName = name.trim();
       setAuthed(true);
-      if (typeof window !== "undefined") sessionStorage.setItem("ppl-staff-auth", "1");
+      setStaffName(trimmedName);
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("ppl-staff-auth", "1");
+        sessionStorage.setItem("ppl-staff-name", trimmedName);
+      }
+      sendLoginNotification(trimmedName);
     } else {
       setPinError(true);
       setPin("");
@@ -358,10 +402,22 @@ export default function StaffPage() {
           <img src="/logo-pingpong-lounge-white.svg" alt="" style={{ height: "32px", margin: "0 auto 40px", display: "block" }} />
           <p className="eyebrow" style={{ fontSize: "10px", marginBottom: "8px" }}>Mitarbeiter-Bereich</p>
           <h1 className="font-display font-black text-cream uppercase" style={{ fontSize: "28px", letterSpacing: "-0.01em", marginBottom: "8px" }}>Employee Hub</h1>
-          <p className="text-grey" style={{ fontSize: "14px", marginBottom: "32px" }}>PIN vom Team-Lead eingeben.</p>
+          <p className="text-grey" style={{ fontSize: "14px", marginBottom: "32px" }}>Name eingeben und PIN bestätigen.</p>
           <form onSubmit={handlePin}>
             <input
-              type="password" value={pin} onChange={e => setPin(e.target.value)} placeholder="PIN" autoFocus
+              type="text"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="Dein Name"
+              autoFocus
+              style={{ width: "100%", background: "#15161A", border: `1.5px solid ${nameError ? "#FF4C4C" : "#34373F"}`, borderRadius: "8px", padding: "13px 18px", fontSize: "16px", color: "#F5F1E8", fontFamily: "var(--font-display)", textAlign: "center", letterSpacing: "0.05em", outline: "none", marginBottom: nameError ? "6px" : "12px", display: "block", transition: "border-color 0.2s" }}
+            />
+            {nameError && <p style={{ color: "#FF4C4C", fontSize: "12px", marginBottom: "8px" }}>Bitte Name eingeben.</p>}
+            <input
+              type="password"
+              value={pin}
+              onChange={e => setPin(e.target.value)}
+              placeholder="PIN"
               style={{ width: "100%", background: "#15161A", border: `1.5px solid ${pinError ? "#FF4C4C" : "#34373F"}`, borderRadius: "8px", padding: "14px 18px", fontSize: "20px", color: "#F5F1E8", fontFamily: "var(--font-display)", textAlign: "center", letterSpacing: "0.3em", outline: "none", marginBottom: pinError ? "8px" : "20px", display: "block", transition: "border-color 0.2s" }}
             />
             {pinError && <p style={{ color: "#FF4C4C", fontSize: "12px", marginBottom: "12px" }}>Falscher PIN.</p>}
@@ -388,6 +444,11 @@ export default function StaffPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-pingpong-lounge-white.svg" alt="" style={{ height: "24px", display: "block" }} />
           <p style={{ fontSize: "9px", color: "#7E8088", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.14em", marginTop: "6px" }}>Employee Hub</p>
+          {staffName && (
+            <p style={{ fontSize: "11px", color: "#FF00C8", fontFamily: "var(--font-display)", fontWeight: 700, marginTop: "6px" }}>
+              Hey {staffName} 👋
+            </p>
+          )}
         </div>
 
         {nav.map(group => (
