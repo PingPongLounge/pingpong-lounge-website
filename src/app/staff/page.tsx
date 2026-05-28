@@ -137,35 +137,191 @@ const content: Record<string, React.ReactNode> = {
   ),
 
   filialleiter: (
-    <Section title="Filialleiter" eyebrow="Rolle & Verantwortung">
-      <p style={styles.body}>Als Filialleiter bist du verantwortlich für den gesamten Betrieb — von Opening bis Closing, vom Team bis zum Gast.</p>
-      <Label>Verantwortlichkeiten</Label>
-      <BulletList items={["Google Kalender täglich prüfen — du bist die letzte Instanz", "Team-Einteilung und Briefing vor jedem Shift", "Opening- und Closing-Checklisten kontrollieren", "Raum 15 Minuten vor Event komplett ready", "Bei Problemen erste Anlaufstelle für Team und Gäste", "Qualitätskontrolle: Stimmung, Sauberkeit, Service"]} />
-      <Label>Opening</Label>
-      <BulletList items={["Alle Checklist-Punkte (Raum, Bar, Event, Lounge) abarbeiten", "Team briefen: Wer macht was?", "Spezialwünsche kommunizieren", "Backup-Plan bei kurzfristigen Ausfällen"]} />
-      <Label>Closing</Label>
-      <BulletList items={["Alle Closing-Checklisten abzeichnen", "Kasse abrechnen und sichern", "Türen abschliessen und Alarm aktivieren", "Google Kalender für nächsten Tag prüfen", "Oli / Elia bei Besonderheiten informieren"]} />
-      <Label>Notfallkontakte</Label>
-      <BulletList items={["Oli: bei grösseren Problemen oder Fragen", "Elia: bei Content/Marketing-Fragen", "Team-Chat für operative Fragen"]} />
-      <Highlight>Der Filialleiter setzt den Ton. Wenn du Energie hast, hat das ganze Team Energie.</Highlight>
+    <Section title="Filialleitung" eyebrow="Leadership Manual">
+      <p style={styles.body}>Die Filialleitung trägt die Gesamtverantwortung für den Betrieb vor Ort — Events, Team, Betrieb, Kommunikation und Umsatz. Probleme früh erkennen und aktiv lösen. Nicht warten. Lösungen schaffen.</p>
+
+      <Label>Verantwortungsbereiche</Label>
+      {[
+        { title: "Betrieb & Organisation", note: "Reibungsloser Ablauf, Ordnung & Sauberkeit, Standards, Materialkontrolle, Technik & Infrastruktur" },
+        { title: "Events", note: "Eventplanung, Qualität, Abläufe koordinieren, Gästeerlebnis sicherstellen" },
+        { title: "Team", note: "Koordinieren, Rollen verteilen, neue Mitarbeiter onboarden, Motivation & Leadership" },
+        { title: "Umsatz & Einkauf", note: "Getränkeverkauf fördern, Einkäufe organisieren, Lager & Inventar kontrollieren" },
+      ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+
+      <Label>Wochenstart — Weekly Routine</Label>
+      <ChecklistBlock id="fl-wochenstart" items={[
+        "Google Kalender prüfen — Reservierungen & Events kontrollieren",
+        "Weekly Call mit Geschäftsleitung am Montag",
+        "Eventübersicht prüfen, Sperrungen min. 1 Monat im Voraus setzen",
+        "Inventar, Zutaten, Apéro-Bestand & Getränke kontrollieren",
+        "Einkauf organisieren (Aldi oder Aldi Now Online)",
+        "Mitarbeiterplanung prüfen & Verfügbarkeiten kontrollieren",
+      ]} />
+      <Highlight>Einkauf via Aldi Now: Lieferung täglich 17:00–19:00 Uhr — jemand muss vor Ort sein. PPL Kreditkarte für Einkäufe verwenden. Quittungen immer aufbewahren.</Highlight>
+
+      <Label>Vor jedem Event</Label>
+      <ChecklistBlock id="fl-vor-event" items={[
+        "Offerte im Google Kalender & Eventdetails prüfen",
+        "Spezialwünsche kontrollieren",
+        "Ansprechpartner der Firma begrüssen & vorstellen",
+        "Eventdetails gemeinsam durchgehen",
+        "Mikrofon testen",
+        "Fernseher & Turnierbaum testen",
+        "Musik & Licht testen",
+        "Mitarbeiter briefen — Rollen klar verteilen",
+        "Willkommensschild vorbereiten (falls passend)",
+      ]} />
+
+      <Label>Turniermodus — Doppel K.O.</Label>
+      <p style={styles.body}>Standard bei allen PPL Events. Jeder darf einmal verlieren — nach erster Niederlage in den Loser Bracket, erst nach der zweiten scheidet man aus.</p>
+      <BulletList items={[
+        "Gewinner spielen im Hauptturnier weiter",
+        "Verlierer direkt in zweiten Turnierbaum eintragen",
+        "Beide Turnierbäume sauber führen",
+        "Finale klar kommunizieren",
+        "Mehr Spiele, fairer Wettbewerb, bessere Stimmung ✓",
+      ]} />
+
+      <Label>Während der Schicht</Label>
+      <ChecklistBlock id="fl-waehrend" items={[
+        "Gäste aktiv betreuen & auf Stimmung achten",
+        "Mitarbeiter koordinieren & Eventablauf überwachen",
+        "Ping-Pong-Bälle regelmässig auffüllen & einsammeln",
+        "Getränkeverkauf aktiv fördern",
+        "Probleme sofort & ruhig lösen",
+      ]} />
+
+      <Label>Problemlösung & Eskalation</Label>
+      <BulletList items={[
+        "Ruhig bleiben & Verantwortung übernehmen",
+        "Gäste ernst nehmen & Lösungen anbieten",
+        "Team koordinieren & klar kommunizieren",
+        "Eskalation zu Oli oder Elia falls nötig",
+      ]} />
+      {[
+        { do: "Sofort handeln und Lösung anbieten", dont: "Warten oder das Problem ignorieren" },
+        { do: "Ruhig & professionell kommunizieren", dont: "Diskutieren oder Fehler auf andere schieben" },
+      ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+
+      <Label>Closing Checkliste</Label>
+      <ChecklistBlock id="fl-closing" items={[
+        "Bar aufräumen & Lounge kontrollieren",
+        "Material reinigen & verstauen",
+        "Ping-Pong-Bälle einsammeln",
+        "Technik ausschalten",
+        "Aussenbereich kontrollieren & Aschenbecher leeren",
+        "Kalender für nächsten Tag prüfen",
+        "Wichtige Vorkommnisse dokumentieren",
+        "Rechnung nach Event senden → Gruppe: «Abrechnung Teamevents PPL»",
+      ]} />
+
+      <Label>Apéroplatten — Einkaufsliste (für 2 Platten)</Label>
+      <BulletList items={[
+        "Käse: Parmesan, Camembert (1x pro Platte), Gouda",
+        "Fleisch: Salametti, Poulet-Aufschnitt, Bündnerfleisch",
+        "Gemüse & Extras: Oliven, Peperoni 3er-Pack, Gurke, Trauben",
+      ]} />
+      <Highlight>Apéroplatten immer hochwertig, sauber und schön anrichten.</Highlight>
+
+      <Label>Pinsa — Einkauf & Zutaten</Label>
+      <p style={styles.body}>Teig bestellen bei: <strong>Ale Della – BIANCHI</strong> · +41 76 764 44 35</p>
+      <BulletList items={[
+        "Fleisch: Prosciutto, Salami, Putenbrust",
+        "Gemüse: Zucchini, Peperoni, Champignons, Rucola",
+        "Käse: Parmesan, Mozzarella",
+        "Basis: Tomatensauce, Olivenöl, Knoblauch, Pfeffer, Salz, Oregano, Pizzagewürz",
+      ]} />
+
+      <Highlight>Der Filialleiter setzt den Ton. Wenn du Energie hast, hat das ganze Team Energie. Qualität entsteht durch Organisation · Kommunikation · Eigeninitiative · Leadership.</Highlight>
     </Section>
   ),
 
   entertainer: (
-    <Section title="Entertainer" eyebrow="Energie & Moderation">
-      <p style={styles.body}>Als Entertainer bist du der Motor jedes Events. Du sorgst für Stimmung, Dynamik und unvergessliche Momente.</p>
-      <Label>Deine Aufgabe</Label>
-      <BulletList items={["Energie im Raum aktiv hochhalten", "Gruppe moderieren und motivieren", "Fun Games leiten und erklären", "Turnierbaum managen", "Content-Momente erkennen und festhalten", "Gäste individuell ansprechen"]} />
-      <Label>Moderations-Tipps</Label>
-      <BulletList items={["Laut und klar sprechen", "Kurze, klare Ansagen — nicht zu viele Worte", "Begeisterung ist ansteckend — zeig sie", "Namen verwenden wenn bekannt", "Auch stille Gäste einbeziehen"]} />
-      <Label>Energie-Management</Label>
-      <BulletList items={["Musik aktiv an Stimmung anpassen", "Bei Tief: Fun Game einleiten oder Überraschung einbauen", "Pausen kurz halten", "Gäste nicht warten lassen"]} />
+    <Section title="PingPongPro Entertainer" eyebrow="Rolle · Energie · Moderation · Coaching">
+      <p style={styles.body}>Der PingPongPro-Entertainer ist eine Mischung aus Tischtennis-Coach, Moderator, Entertainer und Eventleiter. Deine Aufgabe: dem Event Energie, Struktur, Dynamik und professionelle Moderation geben.</p>
+
+      <Label>Ziel des Events</Label>
+      <BulletList items={["Teilnehmer aktiv einbinden", "Spass haben & gemeinsam lachen", "Tischtennis erleben & Basics verstehen", "Als Gruppe interagieren"]} />
+
+      <Label>Zielgruppe & Rahmen</Label>
+      <BulletList items={["Firmenkunden, 15–250 Personen", "Viele Anfänger, teilweise Fortgeschrittene", "Eventdauer 1–4 Stunden", "Alle PPL Standorte schweizweit"]} />
+
+      <Label>1. Begrüssung & Einführung (5–10 Min)</Label>
+      <p style={styles.body}>Stil: locker, humorvoll, interaktiv, selbstbewusst, positiv. Gruppe direkt aktivieren und Energie reinbringen.</p>
+      <BulletList items={[
+        "PingPong vs. Tischtennis erklären — PingPong = Markenname, Tischtennis = offizieller Sport",
+        "Gespielt wird auf 11 Punkte, immer 2 Punkte Unterschied nötig (11:10 reicht nicht)",
+        "Smashes erreichen bis zu 120 km/h",
+        "Reaktionszeit: 0.1–0.3 Sekunden — eine der schnellsten Sportarten der Welt",
+      ]} />
+
+      <Label>Interaktive Fragen an die Gruppe</Label>
+      <BulletList items={[
+        "Auf wie viele Punkte spielt man?",
+        "Wer kennt den Unterschied PingPong & Tischtennis?",
+        "Wie gross & schwer ist ein Tischtennisball?",
+        "Wie schnell ist ein Smash?",
+        "Wie oft darf man im Doppel den Ball schlagen?",
+      ]} />
+
+      <Label>2. Aktivierung & Aufwärmen</Label>
+      <ChecklistBlock id="entertainer-warmup" items={[
+        "Vorhand-Jonglage zeigen & alle mitmachen lassen",
+        "Rückhand-Jonglage zeigen & alle mitmachen lassen",
+        "Riesenrundlauf über 2–4 Tische (je nach Gruppengrösse)",
+      ]} />
+
+      <Label>3. Teamübungen</Label>
+      {[
+        { title: "Übung 1 — Vorhand", desc: "Ball mit Vorhand-Schlägen kontrolliert um den Tisch spielen." },
+        { title: "Übung 2 — Rückhand", desc: "Gleiches Prinzip mit Rückhand-Schlägen." },
+        { title: "Übung 3 — Vorhand/Rückhand abwechselnd", desc: "Vorhand und Rückhand abwechselnd. Erste Gruppe die es schafft: 🥃 Gratis-Shot an der Bar." },
+      ].map(g => <GameCard key={g.title} title={g.title} desc={g.desc} />)}
+      <Highlight>Ziel: Ballgefühl · Kontrolle · Teamwork · Kommunikation · Energie</Highlight>
+
+      <Label>4. Fun Games (optional, je nach Zeit)</Label>
+      {[
+        { title: "Tische mit Abstand", desc: "Mehr Bewegung & schwierigere Winkel." },
+        { title: "Schräge Tische", desc: "Mehr Chaos & Unterhaltung." },
+        { title: "Mini-Rundlauf mit Hindernissen", desc: "Mehr Dynamik & Spass." },
+        { title: "Zielschiessen auf Becher", desc: "Treffsicherheit & Competition." },
+      ].map(g => <GameCard key={g.title} title={g.title} desc={g.desc} />)}
+
+      <Label>5. Doppelregeln erklären</Label>
+      <BulletList items={[
+        "Aufschlag immer diagonal — von rechts nach links",
+        "2 Aufschläge pro Spieler, dann Wechsel",
+        "Jeder Spieler schlägt abwechselnd — nie zweimal hintereinander",
+        "Gespielt auf 11 Punkte, bei 10:10 braucht es 2 Punkte Vorsprung",
+      ]} />
+
+      <Label>Turniermodus — Doppel K.O.</Label>
+      <p style={styles.body}>Standard bei PPL Events. Jeder darf einmal verlieren — nach erster Niederlage in den Loser Bracket. Erst nach zweiter Niederlage scheidet man aus.</p>
+      <BulletList items={[
+        "Mehr Spiele für alle ✓",
+        "Fairer Wettbewerb ✓",
+        "Teams bleiben länger integriert ✓",
+        "Bessere Dynamik im Event ✓",
+      ]} />
+
+      <Label>Koordination Bar & Küche</Label>
+      <ChecklistBlock id="entertainer-koordination" items={[
+        "Mit Eventteam & Firmenansprechperson abstimmen",
+        "Wann wird Apéro serviert?",
+        "Wann kommen Pinsas?",
+        "Wann werden Shots serviert?",
+        "Pausen zeitlich einplanen",
+        "Turnierablauf mit Bar-Timing koordinieren",
+      ]} />
+
       <Label>Do's & Don'ts</Label>
       {[
-        { do: "Immer lächeln und Energie ausstrahlen", dont: "Gelangweilt oder müde wirken" },
+        { do: "Immer Energie und Lächeln ausstrahlen", dont: "Müde oder gelangweilt wirken" },
         { do: "Kurz erklären, schnell spielen lassen", dont: "Ewig erklären und Schwung verlieren" },
-        { do: "Aktiv Content erstellen", dont: "Die ganze Zeit mit Kamera rumlaufen" },
+        { do: "Programm flexibel an Stimmung anpassen", dont: "Stur am Plan festhalten wenn Energie fehlt" },
       ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+
+      <Highlight>Das Ziel: Teilnehmer sagen am Ende — „Das war viel lustiger als erwartet." · „Mega Stimmung." · „Ich will nochmals spielen."</Highlight>
     </Section>
   ),
 
