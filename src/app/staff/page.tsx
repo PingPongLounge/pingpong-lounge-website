@@ -36,6 +36,12 @@ async function sendLoginNotification(name: string) {
 // ─── NAV STRUCTURE ──────────────────────────────────────────────────────────
 const nav = [
   {
+    group: "Start",
+    items: [
+      { id: "onboarding", label: "Onboarding" },
+    ],
+  },
+  {
     group: "Grundlagen",
     items: [
       { id: "locations", label: "Locations" },
@@ -62,7 +68,59 @@ const nav = [
   },
 ];
 
-const allItems = nav.flatMap(g => g.items);
+// ─── ONBOARDING CONFIG ──────────────────────────────────────────────────────
+const ONBOARDING_ROLES = [
+  {
+    id: "barmitarbeiter",
+    label: "Barmitarbeiter",
+    emoji: "🍹",
+    desc: "Bar, Service & Getränke",
+    color: "#1FD1C4",
+    steps: ["locations", "eat", "drink", "play", "barmitarbeiter"],
+  },
+  {
+    id: "entertainer",
+    label: "Entertainer",
+    emoji: "🎤",
+    desc: "Events, Moderation & Turniere",
+    color: "#FF00C8",
+    steps: ["locations", "eat", "drink", "play", "entertainer", "turnier"],
+  },
+  {
+    id: "trainer",
+    label: "Trainer",
+    emoji: "🏓",
+    desc: "Coaching & Gruppentraining",
+    color: "#FF9F2E",
+    steps: ["locations", "play", "trainings", "trainer"],
+  },
+  {
+    id: "filialleiter",
+    label: "Filialleiter",
+    emoji: "📋",
+    desc: "Operations, Team & Events",
+    color: "#3FA9FF",
+    steps: ["locations", "eat", "drink", "play", "filialleiter", "entertainer", "trainer", "barmitarbeiter", "trainings", "turnier"],
+  },
+] as const;
+
+type OnboardingRoleId = typeof ONBOARDING_ROLES[number]["id"];
+
+const STEP_LABELS: Record<string, string> = {
+  locations: "Locations",
+  eat: "Eat",
+  drink: "Drink",
+  play: "Play",
+  barmitarbeiter: "Barmitarbeiter",
+  entertainer: "Entertainer",
+  trainer: "Trainer",
+  filialleiter: "Filialleiter",
+  trainings: "Trainings",
+  turnier: "Turnier",
+};
+
+// allItems excludes onboarding from prev/next flow (it's the entry point, not a content step)
+const allItems = nav.flatMap(g => g.items).filter(i => i.id !== "onboarding");
 
 const styles = {
   body: { fontSize: "15px", lineHeight: 1.65, color: "#A8AAB2", marginBottom: "4px" } as React.CSSProperties,
@@ -326,20 +384,64 @@ const content: Record<string, React.ReactNode> = {
   ),
 
   trainer: (
-    <Section title="Trainer" eyebrow="Coaching & Technik">
-      <p style={styles.body}>Als Trainer vermittelst du Technik, Taktik und Freude am Ping Pong — für alle Level von Anfänger bis Fortgeschrittene.</p>
-      <Label>Grundtechniken die du erklärst</Label>
-      <BulletList items={["Schlägerhaltung (Shakehand & Penhold)", "Grundstellung & Footwork", "Topspin Vorhand & Rückhand", "Block & Konter", "Aufschlagvarianten", "Positionsspiel"]} />
-      <Label>Training strukturieren</Label>
-      <BulletList items={["Warm-up (5 Min): lockere Ballwechsel", "Technik-Block (20 Min): eine Technik pro Session fokussieren", "Spielformen (20 Min): Technik im Match anwenden", "Cool-down & Feedback (5 Min)"]} />
+    <Section title="Trainer" eyebrow="Gruppentraining Playbook">
+      <p style={styles.body}>Als PPL-Trainer leitest du Gruppentrainings — strukturiert, motivierend und spielerisch. Du vermittelst Technik, Taktik und Freude am Tischtennis für alle Level von Anfänger bis Fortgeschrittene.</p>
+
+      <Label>Leitgedanke</Label>
+      <p style={styles.body}>Jede Trainingseinheit folgt dem <strong style={{ color: "#F5F1E8" }}>AVIVA-Modell</strong> — einem bewährten didaktischen Rahmen für strukturiertes Lernen.</p>
+      {[
+        { title: "A — Ankommen & Einstimmen", note: "Gruppe ankommen lassen, Warm-up, Ziel der Einheit kommunizieren. Worum geht es heute?" },
+        { title: "V — Vorwissen aktivieren", note: "Was wissen die Teilnehmer bereits? Kurze Runde: Was kennen sie schon, was wollen sie lernen?" },
+        { title: "I — Informieren", note: "Neue Technik / Taktik / Konzept erklären — kurz, klar, mit Demo. Max. 5 Minuten Erklärung, dann sofort ausprobieren lassen." },
+        { title: "V — Verarbeiten", note: "Teilnehmer üben die neue Technik in Übungen und Spielformen. Trainer gibt individuelles Feedback." },
+        { title: "A — Auswerten & Abschluss", note: "Was haben wir heute gelernt? Kurzes Feedback, Reflexion, Ausblick auf nächste Session." },
+      ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+
+      <Label>Trainingsbereiche</Label>
+      {[
+        { title: "Technik", badge: "T1", note: "Schlägerhaltung (Shakehand/Penhold), Grundstellung & Footwork, Vorhand-Topspin, Rückhand-Block, Aufschlagvarianten, Positionsspiel" },
+        { title: "Taktik", badge: "T2", note: "Spieleröffnung, Aufschlag-Return-Strategie, Schwächen des Gegners nutzen, Doppel-Koordination, Angriff vs. Verteidigung" },
+        { title: "Physis", badge: "T3", note: "Reaktionszeit trainieren, Beinarbeit & Schnelligkeit, Ausdauer im langen Ballwechsel, Koordination verbessern" },
+        { title: "Psyche", badge: "T4", note: "Mentale Stärke unter Druck, Umgang mit Fehlern, Fokus & Konzentration, Selbstvertrauen aufbauen, Matchmentalität" },
+      ].map(t => <InfoCard key={t.title} title={t.title} badge={t.badge} note={t.note} />)}
+
       <Label>Level einschätzen</Label>
       {[
-        { level: "Locker",         color: "#3FA9FF", desc: "Unregelmässige Ballkontrolle, kein fixer Schlag" },
-        { level: "Hobby",          color: "#2FD08A", desc: "Stabile Ballwechsel, erste Topspin-Ansätze" },
-        { level: "Fortgeschritten",color: "#FF9F2E", desc: "Technik vorhanden, arbeitet an Konstanz & Taktik" },
-        { level: "Competitive",    color: "#FF00C8", desc: "Turnierspieler, arbeitet an Detailtechnik" },
+        { level: "Locker",          color: "#3FA9FF", desc: "Unregelmässige Ballkontrolle, kein fixer Schlag — Spass & Grundgefühl im Vordergrund" },
+        { level: "Hobby",           color: "#2FD08A", desc: "Stabile Ballwechsel, erste Topspin-Ansätze — Technikgrundlagen aufbauen" },
+        { level: "Fortgeschritten", color: "#FF9F2E", desc: "Technik vorhanden, arbeitet an Konstanz & Taktik — Spielformen vertiefen" },
+        { level: "Competitive",     color: "#FF00C8", desc: "Turnierspieler, arbeitet an Detailtechnik & Matchvorbereitung" },
       ].map(l => <LevelBadge key={l.level} {...l} />)}
-      <Highlight>Fehler nie negativ kommentieren. "Probier mal so..." statt "Das ist falsch."</Highlight>
+
+      <Label>Trainingsstruktur (90 Min Gruppentraining)</Label>
+      <ChecklistBlock id="trainer-struktur" items={[
+        "Ankommen & Warm-up (10 Min) — lockere Ballwechsel, Footwork-Übungen",
+        "Vorwissen abfragen (5 Min) — was kennen sie, was wollen sie lernen?",
+        "Technik-Input (10 Min) — eine Technik, kurze Erklärung + Demo",
+        "Übungsblock 1 (20 Min) — geführte Wiederholung, Trainer gibt Feedback",
+        "Spielformen (20 Min) — Technik im Matchsetting anwenden",
+        "Übungsblock 2 / Free Play (15 Min) — offenes Spielen, Trainer beobachtet",
+        "Abschluss & Auswertung (10 Min) — Was haben wir gelernt? Ausblick.",
+      ]} />
+
+      <Label>Coaching-Grundsätze</Label>
+      {[
+        { do: "Kurz erklären, sofort ausprobieren lassen", dont: "Lange Erklärungen ohne Praxis" },
+        { do: "\"Probier mal so...\" — positiv korrigieren", dont: "\"Das ist falsch\" — Fehler negativ kommentieren" },
+        { do: "Jeden Fortschritt sichtbar machen & loben", dont: "Erwartungen zu hoch setzen für Anfänger" },
+        { do: "Niveau anpassen — alle sollen Erfolgserlebnisse haben", dont: "Alle gleich behandeln — Levels ignorieren" },
+        { do: "Spielerische Elemente einbauen — Wettkämpfe, Punkte, Spass", dont: "Drill ohne Gamification bei Gruppentrainings" },
+      ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+
+      <Label>Häufige Fehler korrigieren</Label>
+      {[
+        { title: "Schläger zu hoch", note: "Grundstellung: Schläger auf Bauchnabelhöhe, Ellbogen leicht gebeugt — zeigen und sofort nachmachen lassen" },
+        { title: "Kein Körpereinsatz", note: "Topspin kommt aus der Hüftrotation, nicht nur vom Arm — mit Slow-Motion demonstrieren" },
+        { title: "Zu weit vom Tisch", note: "Grundposition: eine Armlänge vom Tisch — Markierung auf dem Boden helfen" },
+        { title: "Aufschlag zu hoch", note: "Ball mind. 16 cm werfen (Regelwerk) — mit flachem, platzierten Aufschlag üben" },
+      ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+
+      <Highlight>Ziel jeder Session: Alle gehen mit einem Erfolgserlebnis nach Hause. Nicht die Technik perfektionieren — sondern Lust auf mehr machen. Technik · Taktik · Physis · Psyche — in Balance.</Highlight>
     </Section>
   ),
 
@@ -503,6 +605,228 @@ function ChecklistBlock({ id, items }: { id: string; items: string[] }) {
   );
 }
 
+// ─── ONBOARDING SECTION ─────────────────────────────────────────────────────
+
+function OnboardingSection({ navigate, staffName }: { navigate: (id: string) => void; staffName: string }) {
+  const [role, setRole] = useState<OnboardingRoleId | null>(null);
+  const [step, setStep] = useState(0);
+  const [completed, setCompleted] = useState<string[]>([]);
+
+  // Load from sessionStorage on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const savedRole = sessionStorage.getItem("ppl-ob-role") as OnboardingRoleId | null;
+    const savedStep = parseInt(sessionStorage.getItem("ppl-ob-step") || "0", 10);
+    const savedCompleted = JSON.parse(sessionStorage.getItem("ppl-ob-completed") || "[]") as string[];
+    if (savedRole) { setRole(savedRole); setStep(savedStep); setCompleted(savedCompleted); }
+  }, []);
+
+  function save(r: OnboardingRoleId | null, s: number, c: string[]) {
+    if (typeof window === "undefined") return;
+    if (r) sessionStorage.setItem("ppl-ob-role", r);
+    sessionStorage.setItem("ppl-ob-step", String(s));
+    sessionStorage.setItem("ppl-ob-completed", JSON.stringify(c));
+  }
+
+  function selectRole(r: OnboardingRoleId) {
+    setRole(r); setStep(0); setCompleted([]);
+    save(r, 0, []);
+  }
+
+  function resetRole() {
+    setRole(null); setStep(0); setCompleted([]);
+    sessionStorage.removeItem("ppl-ob-role");
+    sessionStorage.removeItem("ppl-ob-step");
+    sessionStorage.removeItem("ppl-ob-completed");
+  }
+
+  function goToStep(idx: number, steps: readonly string[]) {
+    const newCompleted = [...completed];
+    if (idx > step) {
+      // mark current as completed
+      if (!newCompleted.includes(steps[step])) newCompleted.push(steps[step]);
+    }
+    setStep(idx);
+    setCompleted(newCompleted);
+    save(role, idx, newCompleted);
+    navigate(steps[idx]);
+  }
+
+  function markDone(steps: readonly string[]) {
+    const newCompleted = [...completed];
+    if (!newCompleted.includes(steps[step])) newCompleted.push(steps[step]);
+    const nextStep = step + 1;
+    if (nextStep < steps.length) {
+      setStep(nextStep);
+      setCompleted(newCompleted);
+      save(role, nextStep, newCompleted);
+      navigate(steps[nextStep]);
+    } else {
+      setCompleted(newCompleted);
+      save(role, step, newCompleted);
+    }
+  }
+
+  // ── No role yet: role picker ──────────────────────────────────────────────
+  if (!role) {
+    return (
+      <div>
+        <p className="eyebrow" style={{ fontSize: "10px", marginBottom: "6px" }}>Willkommen</p>
+        <h2 className="font-display font-black text-cream uppercase" style={{ fontSize: "clamp(28px, 5vw, 40px)", letterSpacing: "-0.02em", lineHeight: 0.92, marginBottom: "8px" }}>
+          Onboarding
+        </h2>
+        <div style={{ height: "3px", width: "32px", background: "#FF00C8", borderRadius: "2px", marginBottom: "24px" }} />
+        <p style={{ fontSize: "15px", lineHeight: 1.65, color: "#A8AAB2", marginBottom: "28px" }}>
+          {staffName ? `Hey ${staffName} 👋 — w` : "W"}ähle deine Rolle. Wir führen dich durch alles was du wissen musst.
+        </p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "12px" }}>
+          {ONBOARDING_ROLES.map(r => (
+            <button
+              key={r.id}
+              onClick={() => selectRole(r.id)}
+              style={{
+                background: "#15161A",
+                border: `1px solid #26282E`,
+                borderLeft: `3px solid ${r.color}`,
+                borderRadius: "10px",
+                padding: "18px",
+                textAlign: "left",
+                cursor: "pointer",
+                transition: "all 0.15s",
+              }}
+            >
+              <div style={{ fontSize: "24px", marginBottom: "8px" }}>{r.emoji}</div>
+              <p style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "16px", color: "#F5F1E8", marginBottom: "4px" }}>{r.label}</p>
+              <p style={{ fontSize: "12px", color: "#7E8088" }}>{r.desc}</p>
+              <p style={{ fontSize: "11px", color: r.color, fontFamily: "var(--font-display)", fontWeight: 700, marginTop: "10px" }}>{r.steps.length} Themen →</p>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // ── Role selected: show progress overview ─────────────────────────────────
+  const roleConfig = ONBOARDING_ROLES.find(r => r.id === role)!;
+  const steps = roleConfig.steps;
+  const allDone = steps.every(s => completed.includes(s));
+  const progress = Math.round((completed.length / steps.length) * 100);
+
+  return (
+    <div>
+      <p className="eyebrow" style={{ fontSize: "10px", marginBottom: "6px" }}>Onboarding</p>
+      <h2 className="font-display font-black text-cream uppercase" style={{ fontSize: "clamp(28px, 5vw, 40px)", letterSpacing: "-0.02em", lineHeight: 0.92, marginBottom: "8px" }}>
+        {roleConfig.label}
+      </h2>
+      <div style={{ height: "3px", width: "32px", background: roleConfig.color, borderRadius: "2px", marginBottom: "20px" }} />
+
+      {/* Progress bar */}
+      <div style={{ marginBottom: "24px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+          <span style={{ fontSize: "11px", color: "#7E8088", fontFamily: "var(--font-display)", fontWeight: 700 }}>Fortschritt</span>
+          <span style={{ fontSize: "11px", color: roleConfig.color, fontFamily: "var(--font-display)", fontWeight: 700 }}>{completed.length}/{steps.length}</span>
+        </div>
+        <div style={{ background: "#26282E", borderRadius: "4px", height: "6px", overflow: "hidden" }}>
+          <div style={{ height: "100%", background: roleConfig.color, borderRadius: "4px", width: `${progress}%`, transition: "width 0.3s ease" }} />
+        </div>
+      </div>
+
+      {/* Step list */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "28px" }}>
+        {steps.map((s, i) => {
+          const isDone = completed.includes(s);
+          const isCurrent = i === step;
+          return (
+            <button
+              key={s}
+              onClick={() => goToStep(i, steps)}
+              style={{
+                display: "flex", alignItems: "center", gap: "12px",
+                background: isCurrent ? `${roleConfig.color}12` : isDone ? "rgba(31,209,196,0.05)" : "#15161A",
+                border: `1px solid ${isCurrent ? roleConfig.color + "44" : isDone ? "rgba(31,209,196,0.25)" : "#26282E"}`,
+                borderRadius: "8px",
+                padding: "12px 14px",
+                cursor: "pointer",
+                textAlign: "left",
+                transition: "all 0.15s",
+              }}
+            >
+              {/* Step indicator */}
+              <div style={{
+                width: "24px", height: "24px", borderRadius: "50%",
+                background: isDone ? "#1FD1C4" : isCurrent ? roleConfig.color : "#26282E",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                flexShrink: 0,
+              }}>
+                {isDone ? (
+                  <svg viewBox="0 0 10 8" style={{ width: "10px", height: "10px" }}><path d="M1 4l2.5 2.5L9 1" stroke="#0A0A0C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
+                ) : (
+                  <span style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: isCurrent ? "#0A0A0C" : "#7E8088" }}>{i + 1}</span>
+                )}
+              </div>
+              <span style={{
+                fontFamily: "var(--font-display)", fontWeight: 700,
+                fontSize: "14px",
+                color: isCurrent ? roleConfig.color : isDone ? "#1FD1C4" : "#A8AAB2",
+                textTransform: "uppercase" as const, letterSpacing: "0.06em",
+              }}>
+                {STEP_LABELS[s] || s}
+              </span>
+              {isCurrent && !isDone && (
+                <span style={{ marginLeft: "auto", fontSize: "10px", color: roleConfig.color, fontFamily: "var(--font-display)", fontWeight: 700 }}>Aktuell</span>
+              )}
+              {isDone && (
+                <span style={{ marginLeft: "auto", fontSize: "10px", color: "#1FD1C4", fontFamily: "var(--font-display)", fontWeight: 700 }}>Fertig ✓</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* CTA */}
+      {allDone ? (
+        <div style={{ background: "rgba(31,209,196,0.06)", border: "1px solid rgba(31,209,196,0.25)", borderLeft: "3px solid #1FD1C4", borderRadius: "8px", padding: "18px", marginBottom: "20px" }}>
+          <p className="font-display font-bold text-cream" style={{ fontSize: "15px", marginBottom: "4px" }}>🎉 Onboarding abgeschlossen!</p>
+          <p style={{ fontSize: "13px", color: "#A8AAB2" }}>Du hast alle Themen für {roleConfig.label} durchgearbeitet. Nutze die Navigation links um jederzeit nachzuschlagen.</p>
+        </div>
+      ) : (
+        <button
+          onClick={() => goToStep(step, steps)}
+          style={{
+            background: roleConfig.color, border: "none", borderRadius: "10px",
+            padding: "14px 24px", cursor: "pointer",
+            fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "15px",
+            color: "#0A0A0C", textTransform: "uppercase" as const, letterSpacing: "0.06em",
+            marginBottom: "12px", display: "block", width: "100%",
+          }}
+        >
+          {completed.length === 0 ? `Starten — ${STEP_LABELS[steps[0]]}` : `Weiter — ${STEP_LABELS[steps[step]]}`}
+        </button>
+      )}
+
+      {/* Mark current as done button (shown when viewing a step) */}
+      {!allDone && (
+        <button
+          onClick={() => markDone(steps)}
+          style={{
+            background: "transparent", border: "1px solid #26282E", borderRadius: "10px",
+            padding: "12px 24px", cursor: "pointer",
+            fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "13px",
+            color: "#7E8088", textTransform: "uppercase" as const, letterSpacing: "0.06em",
+            display: "block", width: "100%", marginBottom: "20px",
+          }}
+        >
+          {STEP_LABELS[steps[step]]} als erledigt markieren →
+        </button>
+      )}
+
+      <button onClick={resetRole} style={{ background: "none", border: "none", cursor: "pointer", fontSize: "12px", color: "#34373F", fontFamily: "var(--font-display)", fontWeight: 600, textDecoration: "underline" }}>
+        Rolle wechseln
+      </button>
+    </div>
+  );
+}
+
 // ─── MAIN ───────────────────────────────────────────────────────────────────
 
 export default function StaffPage() {
@@ -511,7 +835,7 @@ export default function StaffPage() {
   const [pin, setPin]             = useState("");
   const [pinError, setPinError]   = useState(false);
   const [nameError, setNameError] = useState(false);
-  const [active, setActive]       = useState("locations");
+  const [active, setActive]       = useState("onboarding");
   const [mobileNav, setMobileNav] = useState(false);
   const [staffName, setStaffName] = useState("");
 
@@ -586,7 +910,7 @@ export default function StaffPage() {
     );
   }
 
-  const activeLabel = allItems.find(i => i.id === active)?.label ?? "";
+  const activeLabel = active === "onboarding" ? "Onboarding" : (allItems.find(i => i.id === active)?.label ?? "");
 
   // ── APP SHELL ─────────────────────────────────────────────────────────────
   return (
@@ -677,9 +1001,12 @@ export default function StaffPage() {
       {/* ── CONTENT AREA ── */}
       <main style={{ flex: 1, minWidth: 0 }}>
         <div style={{ maxWidth: "680px", margin: "0 auto", padding: "40px 24px 80px" }} className="md:pt-10 pt-[72px]">
-          {content[active] ?? (
-            <div style={{ color: "#7E8088", fontSize: "14px", paddingTop: "40px" }}>Inhalt folgt.</div>
-          )}
+          {active === "onboarding"
+            ? <OnboardingSection navigate={navigate} staffName={staffName} />
+            : (content[active] ?? (
+                <div style={{ color: "#7E8088", fontSize: "14px", paddingTop: "40px" }}>Inhalt folgt.</div>
+              ))
+          }
 
           {/* Prev / Next */}
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: "60px", paddingTop: "24px", borderTop: "1px solid #26282E", gap: "12px" }}>
