@@ -429,7 +429,7 @@ function SegControl<T extends string>({ options, value, onChange }: {
           key={o.val}
           onClick={() => onChange(o.val)}
           style={{
-            flex: 1, border: "none", borderRadius: "8px", padding: "9px 8px",
+            flex: 1, border: "none", borderRadius: "7px", padding: "7px 6px",
             cursor: "pointer", transition: "all 0.15s",
             background: value === o.val ? "#FF00C8" : "transparent",
             fontFamily: "var(--font-display)",
@@ -525,200 +525,247 @@ function SetupScreen({
   };
 
   return (
-    <div style={{ height: "100svh", background: "#080809", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+    <div style={{ height: "100svh", background: "#0A0A0C", display: "flex", flexDirection: "column", overflow: "hidden" }}>
 
-      {/* ── Hero top bar ── */}
+      {/* ══════════════════════════════════════════
+          HERO — same style as PPL website header
+      ══════════════════════════════════════════ */}
       <div style={{
-        padding: "20px 20px 0",
-        background: "linear-gradient(180deg, rgba(255,0,200,0.08) 0%, transparent 100%)",
-        borderBottom: "1px solid #141518",
-        flexShrink: 0,
+        position: "relative", flexShrink: 0,
+        height: "clamp(200px, 38svh, 280px)",
+        overflow: "hidden",
       }}>
-        {/* PPL wordmark row */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <div style={{
-              width: "32px", height: "32px", borderRadius: "8px",
-              background: "#FF00C8", display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <circle cx="8" cy="8" r="6" stroke="#0A0A0C" strokeWidth="1.8" fill="none"/>
-                <path d="M4 8h8" stroke="#0A0A0C" strokeWidth="1.5" strokeLinecap="round"/>
-                <circle cx="8" cy="8" r="2" fill="#0A0A0C"/>
-              </svg>
-            </div>
-            <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "13px", color: "#F5F1E8", letterSpacing: "0.05em", textTransform: "uppercase" }}>
-              Ping Pong Lounge
-            </span>
-          </div>
-          <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px", color: "#FF00C8", letterSpacing: "0.14em", textTransform: "uppercase" }}>
-            Turnier
-          </span>
-        </div>
-
-        {/* Tournament name — hero input */}
-        <input
-          value={tournamentName}
-          onChange={e => setTournamentName(e.target.value)}
-          placeholder="Turniername eingeben…"
+        {/* Background image */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/event-singles.jpg"
+          alt=""
           style={{
-            width: "100%", background: "transparent", border: "none", outline: "none",
-            fontFamily: "var(--font-display)", fontWeight: 900,
-            fontSize: "clamp(24px, 6vw, 36px)", color: tournamentName ? "#FFFFFF" : "#3A3D47",
-            letterSpacing: "-0.02em", lineHeight: 1.1,
-            paddingBottom: "18px",
-            caretColor: "#FF00C8",
+            position: "absolute", inset: 0,
+            width: "100%", height: "100%",
+            objectFit: "cover", objectPosition: "center 30%",
           }}
         />
+        {/* Dark cinematic overlay */}
+        <div style={{
+          position: "absolute", inset: 0,
+          background: "linear-gradient(180deg, rgba(10,10,12,0.3) 0%, rgba(10,10,12,0.55) 50%, rgba(10,10,12,0.95) 100%)",
+        }} />
+        {/* Pink tone overlay */}
+        <div style={{
+          position: "absolute", inset: 0,
+          background: "radial-gradient(ellipse at 50% 0%, rgba(255,0,200,0.12) 0%, transparent 70%)",
+        }} />
+
+        {/* Content over image */}
+        <div style={{
+          position: "absolute", inset: 0,
+          display: "flex", flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "16px 20px 20px",
+        }}>
+          {/* Top: PPL wordmark */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <div style={{
+                width: "28px", height: "28px", borderRadius: "6px",
+                background: "#FF00C8",
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}>
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <circle cx="7" cy="7" r="5.2" stroke="#0A0A0C" strokeWidth="1.6" fill="none"/>
+                  <path d="M3.5 7h7" stroke="#0A0A0C" strokeWidth="1.4" strokeLinecap="round"/>
+                  <circle cx="7" cy="7" r="1.8" fill="#0A0A0C"/>
+                </svg>
+              </div>
+              <span style={{
+                fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "12px",
+                color: "#FFFFFF", letterSpacing: "0.06em", textTransform: "uppercase",
+              }}>Ping Pong Lounge</span>
+            </div>
+            <span style={{
+              fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "9px",
+              color: "#FF00C8", letterSpacing: "0.18em", textTransform: "uppercase",
+              background: "rgba(255,0,200,0.12)", border: "1px solid rgba(255,0,200,0.3)",
+              borderRadius: "20px", padding: "3px 10px",
+            }}>Turnier</span>
+          </div>
+
+          {/* Bottom: Hero headline + name input */}
+          <div>
+            <p style={{
+              fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "11px",
+              color: "#FF00C8", letterSpacing: "0.18em", textTransform: "uppercase",
+              marginBottom: "6px",
+            }}>Wer ist der Beste?</p>
+            <input
+              value={tournamentName}
+              onChange={e => setTournamentName(e.target.value)}
+              placeholder="Turniername eingeben…"
+              style={{
+                width: "100%", background: "transparent", border: "none", outline: "none",
+                fontFamily: "var(--font-display)", fontWeight: 900,
+                fontSize: "clamp(26px, 7vw, 40px)",
+                color: tournamentName ? "#FFFFFF" : "rgba(255,255,255,0.25)",
+                letterSpacing: "-0.02em", lineHeight: 1.05,
+                caretColor: "#FF00C8",
+                textShadow: tournamentName ? "0 2px 12px rgba(0,0,0,0.5)" : "none",
+              }}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* ── Scrollable config body ── */}
-      <div style={{ flex: 1, overflowY: "auto", padding: "20px 20px 0" }}>
+      {/* ══════════════════════════════════════════
+          COMPACT FORM BODY
+      ══════════════════════════════════════════ */}
+      <div style={{ flex: 1, overflowY: "auto" }}>
+        {/* Form card */}
+        <div style={{ padding: "16px 16px 0" }}>
 
-        {/* Spielart + Format in one row-group */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "20px" }}>
-          {/* Spielart */}
-          <div>
-            <p style={labelStyle}>Spielart</p>
-            <SegControl<PlayerType>
-              value={playerType}
-              onChange={setPlayerType}
-              options={[
-                { val: "einzel", label: "Einzel" },
-                { val: "doppel", label: "Doppel" },
-              ]}
+          {/* Row 1: Spielart + Format */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "8px" }}>
+            <div>
+              <p style={labelStyle}>Spielart</p>
+              <SegControl<PlayerType>
+                value={playerType}
+                onChange={setPlayerType}
+                options={[
+                  { val: "einzel", label: "Einzel" },
+                  { val: "doppel", label: "Doppel" },
+                ]}
+              />
+            </div>
+            <div>
+              <p style={labelStyle}>Format</p>
+              <SegControl<Mode>
+                value={mode}
+                onChange={setMode}
+                options={[
+                  { val: "double", label: "Doppel KO" },
+                  { val: "single", label: "Einfach KO" },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Row 2: Slots */}
+          <div style={{ marginBottom: "12px" }}>
+            <p style={labelStyle}>Slots</p>
+            <div style={{
+              display: "flex", background: "#0D0E12", borderRadius: "8px",
+              padding: "2px", border: "1px solid #1E2028", gap: "2px",
+            }}>
+              {[4, 8, 16, 32].map(n => (
+                <button key={n} onClick={() => setPlayerCount(n)} style={{
+                  flex: 1, border: "none", borderRadius: "6px", padding: "7px 4px",
+                  cursor: "pointer", transition: "all 0.15s",
+                  background: playerCount === n ? "#FF00C8" : "transparent",
+                  fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "14px",
+                  color: playerCount === n ? "#0A0A0C" : "#FFFFFF",
+                }}>{n}</button>
+              ))}
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div style={{ height: "1px", background: "#1A1C22", marginBottom: "12px" }} />
+
+          {/* Player list header */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
+            <p style={{ ...labelStyle, marginBottom: 0 }}>
+              {playerType === "doppel" ? "Teams" : "Spieler"}{" "}
+              <span style={{ color: filledCount > 0 ? "#FF00C8" : "#5A5C68" }}>{filledCount}/{playerCount}</span>
+            </p>
+            <div style={{ display: "flex", gap: "5px" }}>
+              <button onClick={generateNames} style={{
+                background: "rgba(31,209,196,0.08)", border: "1px solid rgba(31,209,196,0.2)",
+                borderRadius: "5px", padding: "4px 9px", cursor: "pointer",
+                fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
+                color: "#1FD1C4", letterSpacing: "0.08em", textTransform: "uppercase",
+              }}>Generieren</button>
+              <button onClick={clearAll} style={{
+                background: "none", border: "1px solid #1E2028",
+                borderRadius: "5px", padding: "4px 9px", cursor: "pointer",
+                fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
+                color: "#7E8088", letterSpacing: "0.08em", textTransform: "uppercase",
+              }}>Leeren</button>
+            </div>
+          </div>
+
+          {/* Quick add */}
+          <div style={{ display: "flex", gap: "6px", marginBottom: "8px" }}>
+            <input
+              value={newPlayerName}
+              onChange={e => setNewPlayerName(e.target.value)}
+              onKeyDown={e => e.key === "Enter" && addQuick()}
+              placeholder={playerType === "doppel" ? "Teamname…" : "Spieler hinzufügen…"}
+              style={{
+                flex: 1, background: "#111215", border: "1px solid #1E2028", borderRadius: "7px",
+                padding: "8px 12px", color: "#FFFFFF", fontSize: "13px", outline: "none",
+                fontFamily: "var(--font-display)", fontWeight: 600, caretColor: "#FF00C8",
+              }}
             />
+            <button onClick={addQuick} style={{
+              background: "#FF00C8", border: "none", borderRadius: "7px",
+              width: "34px", flexShrink: 0, cursor: "pointer",
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M6 1v10M1 6h10" stroke="#0A0A0C" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+            </button>
           </div>
-          {/* Format */}
-          <div>
-            <p style={labelStyle}>K.O. Format</p>
-            <SegControl<Mode>
-              value={mode}
-              onChange={setMode}
-              options={[
-                { val: "double", label: "Doppel", sub: "Standard" },
-                { val: "single", label: "Einfach" },
-              ]}
-            />
+
+          {/* Player rows — compact 2-column grid */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px", paddingBottom: "90px" }}>
+            {Array.from({ length: playerCount }).map((_, i) => {
+              const filled = !!(setupPlayers[i]?.trim());
+              return (
+                <div key={i} style={{
+                  display: "flex", alignItems: "center", gap: "7px",
+                  background: filled ? "#111417" : "#0C0D0F",
+                  border: `1px solid ${filled ? "#23252C" : "#141618"}`,
+                  borderRadius: "6px", padding: "6px 8px",
+                  transition: "all 0.12s",
+                }}>
+                  <span style={{
+                    fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 800,
+                    color: filled ? "#FF00C8" : "#3A3D47", minWidth: "16px", textAlign: "right", flexShrink: 0,
+                  }}>{i + 1}</span>
+                  <input
+                    value={setupPlayers[i] || ""}
+                    onChange={e => updatePlayer(i, e.target.value)}
+                    placeholder={playerType === "doppel" ? `Team ${i + 1}` : `Spieler ${i + 1}`}
+                    style={{
+                      flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none",
+                      color: filled ? "#FFFFFF" : "#5A5C68", fontSize: "12px",
+                      fontFamily: "var(--font-display)", fontWeight: filled ? 700 : 400,
+                      caretColor: "#FF00C8",
+                    }}
+                  />
+                  {filled && (
+                    <button onClick={() => updatePlayer(i, "")} style={{
+                      background: "none", border: "none", cursor: "pointer", padding: 0, flexShrink: 0,
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                    }}>
+                      <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+                        <path d="M1 1l6 6M7 1L1 7" stroke="#3A3D47" strokeWidth="1.5" strokeLinecap="round"/>
+                      </svg>
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        </div>
-
-        {/* Slots count */}
-        <div style={{ marginBottom: "20px" }}>
-          <p style={labelStyle}>Slots</p>
-          <div style={{
-            display: "flex", background: "#0D0E12", borderRadius: "10px",
-            padding: "3px", border: "1px solid #1E2028", gap: "2px",
-          }}>
-            {[4, 8, 16, 32].map(n => (
-              <button key={n} onClick={() => setPlayerCount(n)} style={{
-                flex: 1, border: "none", borderRadius: "8px", padding: "9px 4px",
-                cursor: "pointer", transition: "all 0.15s",
-                background: playerCount === n ? "#FF00C8" : "transparent",
-                fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "16px",
-                color: playerCount === n ? "#0A0A0C" : "#FFFFFF",
-              }}>{n}</button>
-            ))}
-          </div>
-        </div>
-
-        {/* Player list section */}
-        <div style={{ marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <p style={{ ...labelStyle, marginBottom: 0 }}>
-            {playerType === "doppel" ? "Teams" : "Spieler"} &nbsp;
-            <span style={{ color: filledCount > 0 ? "#FF00C8" : "#7E8088" }}>{filledCount}/{playerCount}</span>
-          </p>
-          <div style={{ display: "flex", gap: "6px" }}>
-            <button onClick={generateNames} style={{
-              background: "none", border: "1px solid #1E2028", borderRadius: "6px",
-              padding: "5px 10px", cursor: "pointer",
-              fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
-              color: "#1FD1C4", letterSpacing: "0.1em", textTransform: "uppercase",
-            }}>Generieren</button>
-            <button onClick={clearAll} style={{
-              background: "none", border: "1px solid #1E2028", borderRadius: "6px",
-              padding: "5px 10px", cursor: "pointer",
-              fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
-              color: "#A8AAB2", letterSpacing: "0.1em", textTransform: "uppercase",
-            }}>Leeren</button>
-          </div>
-        </div>
-
-        {/* Quick add */}
-        <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
-          <input
-            value={newPlayerName}
-            onChange={e => setNewPlayerName(e.target.value)}
-            onKeyDown={e => e.key === "Enter" && addQuick()}
-            placeholder={playerType === "doppel" ? "Teamname hinzufügen…" : "Spieler hinzufügen…"}
-            style={{
-              flex: 1, background: "#0D0E12", border: "1px solid #1E2028", borderRadius: "8px",
-              padding: "11px 14px", color: "#FFFFFF", fontSize: "15px", outline: "none",
-              fontFamily: "var(--font-display)", fontWeight: 600, caretColor: "#FF00C8",
-            }}
-          />
-          <button onClick={addQuick} style={{
-            background: "#FF00C8", border: "none", borderRadius: "8px",
-            width: "38px", flexShrink: 0, cursor: "pointer",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M7 2v10M2 7h10" stroke="#0A0A0C" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </button>
-        </div>
-
-        {/* Player slots list — full width rows */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "4px", paddingBottom: "100px" }}>
-          {Array.from({ length: playerCount }).map((_, i) => {
-            const filled = !!(setupPlayers[i]?.trim());
-            return (
-              <div key={i} style={{
-                display: "flex", alignItems: "center", gap: "10px",
-                background: filled ? "#0F1014" : "transparent",
-                border: `1px solid ${filled ? "#1E2028" : "#111215"}`,
-                borderRadius: "8px", padding: "9px 12px",
-                transition: "all 0.12s",
-              }}>
-                <span style={{
-                  fontSize: "11px", fontFamily: "var(--font-display)", fontWeight: 800,
-                  color: filled ? "#FF00C8" : "#7E8088", minWidth: "22px", textAlign: "right",
-                }}>{i + 1}</span>
-                <div style={{ width: "1px", height: "14px", background: filled ? "#1E2028" : "#151618", flexShrink: 0 }} />
-                <input
-                  value={setupPlayers[i] || ""}
-                  onChange={e => updatePlayer(i, e.target.value)}
-                  placeholder={playerType === "doppel" ? `Team ${i + 1}` : `Spieler ${i + 1}`}
-                  style={{
-                    flex: 1, background: "transparent", border: "none", outline: "none",
-                    color: filled ? "#FFFFFF" : "#7E8088", fontSize: "15px",
-                    fontFamily: "var(--font-display)", fontWeight: filled ? 800 : 500,
-                    caretColor: "#FF00C8",
-                  }}
-                />
-                {filled && (
-                  <button onClick={() => updatePlayer(i, "")} style={{
-                    background: "none", border: "none", cursor: "pointer",
-                    width: "18px", height: "18px", borderRadius: "50%",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    flexShrink: 0,
-                  }}>
-                    <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                      <path d="M1 1l6 6M7 1L1 7" stroke="#3A3D47" strokeWidth="1.5" strokeLinecap="round"/>
-                    </svg>
-                  </button>
-                )}
-              </div>
-            );
-          })}
         </div>
       </div>
 
       {/* ── Sticky bottom CTA ── */}
       <div style={{
         position: "absolute", bottom: 0, left: 0, right: 0,
-        padding: "12px 20px 28px",
-        background: "linear-gradient(0deg, #080809 60%, transparent 100%)",
+        padding: "10px 16px 24px",
+        background: "linear-gradient(0deg, #0A0A0C 55%, transparent 100%)",
         pointerEvents: "none",
       }}>
         <button
@@ -728,13 +775,13 @@ function SetupScreen({
             width: "100%", pointerEvents: "all",
             background: canStart ? "#FF00C8" : "#111215",
             border: `1px solid ${canStart ? "#FF00C8" : "#1A1C22"}`,
-            borderRadius: "12px", padding: "16px",
-            fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "15px",
+            borderRadius: "10px", padding: "14px",
+            fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "14px",
             color: canStart ? "#0A0A0C" : "#2A2C35",
             cursor: canStart ? "pointer" : "not-allowed",
             textTransform: "uppercase", letterSpacing: "0.08em",
             transition: "all 0.15s",
-            boxShadow: canStart ? "0 0 24px rgba(255,0,200,0.3)" : "none",
+            boxShadow: canStart ? "0 0 28px rgba(255,0,200,0.35)" : "none",
           }}
         >
           {canStart
