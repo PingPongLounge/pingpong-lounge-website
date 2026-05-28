@@ -657,6 +657,9 @@ function BracketScreen({
   onUndoWinner: (id: string) => void;
   onReset: () => void;
 }) {
+  const [showQR, setShowQR] = useState(false);
+  const [showExport, setShowExport] = useState(false);
+  const tournamentUrl = typeof window !== "undefined" ? window.location.href : "https://pingponglounge.ch/turnier";
   const isDouble = state.mode === "double";
 
   const wMatches = state.matches.filter(m => m.bracket === "winners");
@@ -680,27 +683,41 @@ function BracketScreen({
 
   return (
     <div style={{ minHeight: "100svh", background: "#0A0A0C", display: "flex", flexDirection: "column" }}>
+      {showQR && <QRModal url={tournamentUrl} onClose={() => setShowQR(false)} />}
+      {showExport && <ExportModal state={state} onClose={() => setShowExport(false)} />}
+
       {/* Header */}
       <div style={{ borderBottom: "1px solid #26282E", padding: "12px 16px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-          <div style={{ flex: 1, minWidth: 0, marginRight: "12px" }}>
+          <div style={{ flex: 1, minWidth: 0, marginRight: "10px" }}>
             <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#FF00C8", letterSpacing: "0.14em", textTransform: "uppercase" }}>
               {state.mode === "double" ? "Doppel K.O." : "Einfaches K.O."} · {state.playerType === "doppel" ? "Teams" : "Spieler"}: {state.players.length}
             </p>
-            <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "clamp(16px, 4vw, 22px)", color: "#F5F1E8", lineHeight: 1.1, marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "clamp(16px, 4vw, 20px)", color: "#F5F1E8", lineHeight: 1.1, marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {state.tournamentName}
             </p>
             {state.champion && (
-              <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "clamp(14px, 3vw, 18px)", color: "#FF00C8", marginTop: "4px" }}>
+              <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "clamp(13px, 3vw, 16px)", color: "#FF00C8", marginTop: "3px" }}>
                 🏆 {state.champion}
               </p>
             )}
           </div>
-          <button onClick={onReset} style={{
-            background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
-            padding: "8px 14px", cursor: "pointer", fontFamily: "var(--font-display)",
-            fontWeight: 700, fontSize: "11px", color: "#A8AAB2", textTransform: "uppercase", letterSpacing: "0.08em", flexShrink: 0,
-          }}>Neu</button>
+          {/* Action buttons */}
+          <div style={{ display: "flex", gap: "6px", flexShrink: 0 }}>
+            <button onClick={() => setShowQR(true)} title="QR Code" style={{
+              background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
+              padding: "8px 10px", cursor: "pointer", fontSize: "16px", lineHeight: 1,
+            }}>📱</button>
+            <button onClick={() => setShowExport(true)} title="Resultate exportieren" style={{
+              background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
+              padding: "8px 10px", cursor: "pointer", fontSize: "16px", lineHeight: 1,
+            }}>📤</button>
+            <button onClick={onReset} style={{
+              background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
+              padding: "8px 12px", cursor: "pointer", fontFamily: "var(--font-display)",
+              fontWeight: 700, fontSize: "11px", color: "#A8AAB2", textTransform: "uppercase", letterSpacing: "0.08em",
+            }}>Neu</button>
+          </div>
         </div>
 
         {/* Progress bar */}
@@ -734,7 +751,7 @@ function BracketScreen({
       )}
 
       {/* Bracket content */}
-      <div style={{ flex: 1, overflowX: "auto", overflowY: "auto", padding: "16px" }}>
+      <div style={{ flex: 1, overflowX: "hidden", overflowY: "auto", padding: "28px 16px 24px" }}>
         {(activeBracket === "winners" || !isDouble) && (
           <BracketRounds
             rounds={wRounds}
@@ -771,14 +788,37 @@ function BracketScreen({
   );
 }
 
-// Round label helper
+// ─── BRACKET TREE CONSTANTS ──────────────────────────────────────────────────
+const CARD_W = 148;
+const CARD_H = 76; // 2 rows × 38px
+const VERT_GAP = 10;
+const COL_GAP = 44; // space between columns for connector SVG lines
+const COL_W = CARD_W + COL_GAP;
+
 function getRoundLabel(round: number, maxRound: number): string {
   const remaining = maxRound - round;
   if (remaining === 0) return "Final";
   if (remaining === 1) return "Halbfinale";
   if (remaining === 2) return "Viertelfinale";
-  return `Runde ${round}`;
+  return `R${round}`;
 }
+
+// Calculate total height based on round-1 match count
+function bracketHeight(numR1: number): number {
+  return numR1 * (CARD_H + VERT_GAP);
+}
+
+// Vertical center of a match given the total height and how many matches are in that round
+function matchCenterY(totalH: number, numInRound: number, position: number): number {
+  const slotH = totalH / numInRound;
+  return position * slotH + slotH / 2;
+}
+
+function matchTopY(totalH: number, numInRound: number, position: number): number {
+  return matchCenterY(totalH, numInRound, position) - CARD_H / 2;
+}
+
+// ─── BRACKET TREE VISUAL ─────────────────────────────────────────────────────
 
 function BracketRounds({
   rounds, matches, title, onWinner, onUndoWinner, accentColor = "#FF00C8",
@@ -790,112 +830,134 @@ function BracketRounds({
   onUndoWinner: (id: string) => void;
   accentColor?: string;
 }) {
-  const [activeRound, setActiveRound] = useState(rounds[0] ?? 1);
-  const maxRound = rounds.length > 0 ? Math.max(...rounds) : 1;
-
-  // Keep activeRound in sync if rounds change
-  useEffect(() => {
-    if (!rounds.includes(activeRound)) setActiveRound(rounds[0] ?? 1);
-  }, [rounds, activeRound]);
-
-  const roundMatches = matches
-    .filter(m => m.round === activeRound)
-    .sort((a, b) => a.position - b.position);
-
-  // Check if there are pending matches in this round
-  const pendingInRound = (r: number) =>
-    matches.filter(m => m.round === r && !m.winner && m.p1 && m.p2 && m.p1 !== "BYE" && m.p2 !== "BYE").length;
+  if (rounds.length === 0) return null;
+  const maxRound = Math.max(...rounds);
+  const numR1 = matches.filter(m => m.round === rounds[0]).length;
+  const totalH = bracketHeight(numR1);
+  const totalW = rounds.length * COL_W - COL_GAP; // last col has no right gap
 
   return (
     <div>
       {title && (
-        <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: accentColor, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "10px" }}>
+        <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: accentColor, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "12px" }}>
           {title}
         </p>
       )}
 
-      {/* Round selector tabs — horizontal scroll */}
-      <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "2px", marginBottom: "14px", WebkitOverflowScrolling: "touch" as unknown as undefined }}>
-        {rounds.map(r => {
-          const isActive = r === activeRound;
-          const pending = pendingInRound(r);
-          const allDone = matches.filter(m => m.round === r && m.p1 && m.p2 && m.p1 !== "BYE" && m.p2 !== "BYE").every(m => !!m.winner);
-          return (
-            <button key={r} onClick={() => setActiveRound(r)} style={{
-              flexShrink: 0,
-              background: isActive ? accentColor : "#15161A",
-              border: `1px solid ${isActive ? accentColor : allDone ? "rgba(31,209,196,0.3)" : "#26282E"}`,
-              borderRadius: "20px",
-              padding: "5px 12px",
-              cursor: "pointer",
-              fontFamily: "var(--font-display)", fontWeight: 700,
-              fontSize: "11px",
-              color: isActive ? "#0A0A0C" : allDone ? "#1FD1C4" : "#A8AAB2",
-              whiteSpace: "nowrap",
+      {/* Scrollable bracket container */}
+      <div style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "16px", WebkitOverflowScrolling: "touch" as unknown as undefined }}>
+        <div style={{ position: "relative", height: totalH, width: totalW, minWidth: totalW }}>
+
+          {/* ── SVG connector lines ── */}
+          <svg
+            style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "visible" }}
+            width={totalW} height={totalH}
+          >
+            {rounds.slice(0, -1).map((round, rIdx) => {
+              const nextRound = rounds[rIdx + 1];
+              const roundMs = matches.filter(m => m.round === round).sort((a, b) => a.position - b.position);
+              const numCur = roundMs.length;
+              const numNext = matches.filter(m => m.round === nextRound).length;
+              const colX = rIdx * COL_W;
+
+              return roundMs.map(m => {
+                const cy = matchCenterY(totalH, numCur, m.position);
+                const x1 = colX + CARD_W;
+                const nextPos = Math.floor(m.position / 2);
+                const nextCy = matchCenterY(totalH, numNext, nextPos);
+                const x2 = colX + COL_W;
+                const midX = x1 + COL_GAP / 2;
+
+                // Highlight if winner
+                const isWinnerPath = !!m.winner && m.winner !== "BYE";
+                const lineColor = isWinnerPath ? accentColor + "99" : "#2A2C32";
+                const lineW = isWinnerPath ? 2 : 1.5;
+
+                return (
+                  <path
+                    key={m.id}
+                    d={`M ${x1} ${cy} H ${midX} V ${nextCy} H ${x2}`}
+                    stroke={lineColor}
+                    strokeWidth={lineW}
+                    fill="none"
+                    strokeLinecap="round"
+                  />
+                );
+              });
+            })}
+          </svg>
+
+          {/* ── Round headers ── */}
+          {rounds.map((round, rIdx) => (
+            <div key={`header-${round}`} style={{
+              position: "absolute",
+              left: rIdx * COL_W,
+              top: -22,
+              width: CARD_W,
+              textAlign: "center",
             }}>
-              {getRoundLabel(r, maxRound)}
-              {!allDone && pending > 0 && !isActive && (
-                <span style={{ marginLeft: "5px", background: "#FF00C8", borderRadius: "8px", padding: "1px 5px", fontSize: "9px", color: "#0A0A0C" }}>{pending}</span>
-              )}
-              {allDone && !isActive && <span style={{ marginLeft: "4px" }}>✓</span>}
-            </button>
-          );
-        })}
-      </div>
+              <span style={{
+                fontSize: "9px", fontFamily: "var(--font-display)", fontWeight: 700,
+                color: accentColor + "88", letterSpacing: "0.12em", textTransform: "uppercase",
+              }}>
+                {getRoundLabel(round, maxRound)}
+              </span>
+            </div>
+          ))}
 
-      {/* Match cards for selected round */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-        {roundMatches.map(m => (
-          <MatchCard key={m.id} match={m} onWinner={onWinner} onUndoWinner={onUndoWinner} accentColor={accentColor} />
-        ))}
-        {roundMatches.length === 0 && (
-          <p style={{ color: "#7E8088", fontSize: "13px", fontFamily: "var(--font-display)", textAlign: "center", padding: "20px 0" }}>Noch keine Partien in dieser Runde.</p>
-        )}
-      </div>
-
-      {/* Navigation arrows */}
-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: "16px", gap: "8px" }}>
-        <button
-          disabled={activeRound === rounds[0]}
-          onClick={() => { const idx = rounds.indexOf(activeRound); if (idx > 0) setActiveRound(rounds[idx - 1]); }}
-          style={{
-            flex: 1, background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
-            padding: "10px", cursor: activeRound === rounds[0] ? "not-allowed" : "pointer",
-            fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "12px",
-            color: activeRound === rounds[0] ? "#3A3C42" : "#A8AAB2",
-          }}
-        >← Vorherige</button>
-        <button
-          disabled={activeRound === rounds[rounds.length - 1]}
-          onClick={() => { const idx = rounds.indexOf(activeRound); if (idx < rounds.length - 1) setActiveRound(rounds[idx + 1]); }}
-          style={{
-            flex: 1, background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
-            padding: "10px", cursor: activeRound === rounds[rounds.length - 1] ? "not-allowed" : "pointer",
-            fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "12px",
-            color: activeRound === rounds[rounds.length - 1] ? "#3A3C42" : "#F5F1E8",
-          }}
-        >Nächste →</button>
+          {/* ── Match cards ── */}
+          {rounds.map((round, rIdx) => {
+            const numInRound = matches.filter(m => m.round === round).length;
+            return matches
+              .filter(m => m.round === round)
+              .sort((a, b) => a.position - b.position)
+              .map(m => (
+                <div
+                  key={m.id}
+                  style={{
+                    position: "absolute",
+                    left: rIdx * COL_W,
+                    top: matchTopY(totalH, numInRound, m.position),
+                    width: CARD_W,
+                  }}
+                >
+                  <MatchCard
+                    match={m}
+                    onWinner={onWinner}
+                    onUndoWinner={onUndoWinner}
+                    accentColor={accentColor}
+                    compact
+                  />
+                </div>
+              ));
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
 function MatchCard({
-  match, onWinner, onUndoWinner, accentColor = "#FF00C8", isGrand = false,
+  match, onWinner, onUndoWinner, accentColor = "#FF00C8", isGrand = false, compact = false,
 }: {
   match: Match;
   onWinner: (id: string, w: string) => void;
   onUndoWinner: (id: string) => void;
   accentColor?: string;
   isGrand?: boolean;
+  compact?: boolean;
 }) {
   const isEmpty = !match.p1 && !match.p2;
+  const rowH = compact ? 38 : isGrand ? 48 : 42;
+  const fontSize = compact ? "12px" : isGrand ? "16px" : "14px";
+  const padH = compact ? "8px" : "12px";
+  const padV = compact ? "6px" : isGrand ? "14px" : "10px";
 
   return (
     <div style={{
       background: isGrand ? "rgba(255,0,200,0.05)" : "#15161A",
       border: `1px solid ${match.winner ? accentColor + "55" : "#26282E"}`,
-      borderRadius: "12px",
+      borderRadius: compact ? "8px" : "12px",
       overflow: "hidden",
       opacity: isEmpty ? 0.35 : 1,
     }}>
@@ -910,50 +972,176 @@ function MatchCard({
             key={idx}
             onClick={() => canClick && onWinner(match.id, player!)}
             style={{
-              padding: isGrand ? "16px 16px" : "12px 14px",
+              padding: `${padV} ${padH}`,
+              height: `${rowH}px`,
               borderBottom: idx === 0 ? "1px solid #26282E" : "none",
               display: "flex", alignItems: "center", justifyContent: "space-between",
               background: isWinner ? `${accentColor}18` : "transparent",
               cursor: canClick ? "pointer" : "default",
-              minHeight: isGrand ? "54px" : "44px",
+              boxSizing: "border-box",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: 0 }}>
-              {/* Score dot */}
+            <div style={{ display: "flex", alignItems: "center", gap: "7px", flex: 1, minWidth: 0 }}>
               <div style={{
-                width: "8px", height: "8px", borderRadius: "50%", flexShrink: 0,
+                width: compact ? "6px" : "8px", height: compact ? "6px" : "8px",
+                borderRadius: "50%", flexShrink: 0,
                 background: isWinner ? accentColor : isLoser ? "#26282E" : canClick ? "#34373F" : "#26282E",
               }} />
               <span style={{
                 fontFamily: "var(--font-display)", fontWeight: isWinner ? 700 : 500,
-                fontSize: isGrand ? "16px" : "14px",
+                fontSize,
                 color: isWinner ? accentColor : isLoser ? "#3A3C42" : player ? "#F5F1E8" : "#3A3C42",
                 textDecoration: isLoser ? "line-through" : "none",
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
               }}>
-                {player === "BYE" ? <span style={{ color: "#3A3C42", fontSize: "12px" }}>Freilos</span> : (player || "—")}
+                {player === "BYE" ? <span style={{ color: "#3A3C42", fontSize: "11px" }}>Freilos</span> : (player || "—")}
               </span>
             </div>
-            {isWinner && <span style={{ fontSize: isGrand ? "18px" : "14px", flexShrink: 0 }}>🏆</span>}
-            {canClick && (
+            {isWinner && !compact && <span style={{ fontSize: isGrand ? "18px" : "13px", flexShrink: 0 }}>🏆</span>}
+            {isWinner && compact && <span style={{ fontSize: "10px", color: accentColor, flexShrink: 0 }}>✓</span>}
+            {canClick && !compact && (
               <span style={{
                 fontSize: "11px", color: accentColor, fontFamily: "var(--font-display)", fontWeight: 700,
-                flexShrink: 0, marginLeft: "8px", background: `${accentColor}18`,
-                padding: "3px 8px", borderRadius: "6px",
-              }}>Gewonnen</span>
+                flexShrink: 0, marginLeft: "6px", background: `${accentColor}18`,
+                padding: "2px 7px", borderRadius: "5px",
+              }}>Win</span>
             )}
           </div>
         );
       })}
 
-      {match.winner && match.winner !== "BYE" && (
-        <div style={{ padding: "6px 14px", borderTop: "1px solid #26282E", display: "flex", justifyContent: "flex-end" }}>
+      {match.winner && match.winner !== "BYE" && !compact && (
+        <div style={{ padding: "4px 12px", borderTop: "1px solid #26282E", display: "flex", justifyContent: "flex-end" }}>
           <button onClick={() => onUndoWinner(match.id)} style={{
             background: "none", border: "none", cursor: "pointer",
             fontSize: "11px", color: "#7E8088", fontFamily: "var(--font-display)", fontWeight: 600,
           }}>↩ Rückgängig</button>
         </div>
       )}
+      {match.winner && match.winner !== "BYE" && compact && (
+        <div style={{ padding: "2px 8px", borderTop: "1px solid #1A1C20", display: "flex", justifyContent: "flex-end" }}>
+          <button onClick={() => onUndoWinner(match.id)} style={{
+            background: "none", border: "none", cursor: "pointer",
+            fontSize: "9px", color: "#3A3C42", fontFamily: "var(--font-display)", fontWeight: 600,
+          }}>↩</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── QR CODE MODAL ───────────────────────────────────────────────────────────
+
+function QRModal({ url, onClose }: { url: string; onClose: () => void }) {
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}&color=FF00C8&bgcolor=0A0A0C&margin=12`;
+  return (
+    <div
+      onClick={onClose}
+      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px" }}
+    >
+      <div onClick={e => e.stopPropagation()} style={{ background: "#0D0D10", border: "1px solid #26282E", borderRadius: "16px", padding: "28px 24px", maxWidth: "300px", width: "100%", textAlign: "center" }}>
+        <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#FF00C8", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "6px" }}>Turnier Link</p>
+        <p style={{ fontSize: "13px", color: "#A8AAB2", marginBottom: "20px", wordBreak: "break-all" }}>{url}</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={qrUrl} alt="QR Code" style={{ width: "220px", height: "220px", borderRadius: "12px", display: "block", margin: "0 auto 20px" }} />
+        <button onClick={onClose} style={{ background: "#FF00C8", border: "none", borderRadius: "8px", padding: "10px 24px", cursor: "pointer", fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "13px", color: "#0A0A0C", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+          Schliessen
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── EXPORT MODAL ─────────────────────────────────────────────────────────────
+
+function ExportModal({ state, onClose }: { state: TournamentState; onClose: () => void }) {
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+
+  function formatResults(): string {
+    const lines: string[] = [];
+    lines.push(`🏓 ${state.tournamentName}`);
+    lines.push(`Format: ${state.mode === "double" ? "Doppel K.O." : "Einfaches K.O."} | ${state.playerType === "doppel" ? "Teams" : "Einzel"}`);
+    lines.push(`Teilnehmer: ${state.players.join(", ")}`);
+    lines.push("");
+
+    if (state.champion) {
+      lines.push(`🏆 CHAMPION: ${state.champion}`);
+      lines.push("");
+    }
+
+    const completedMatches = state.matches.filter(m => m.winner && m.winner !== "BYE" && m.p1 !== "BYE" && m.p2 !== "BYE");
+    const byBracket: Record<string, typeof completedMatches> = {};
+    for (const m of completedMatches) {
+      if (!byBracket[m.bracket]) byBracket[m.bracket] = [];
+      byBracket[m.bracket].push(m);
+    }
+
+    for (const [bracket, ms] of Object.entries(byBracket)) {
+      const label = bracket === "winners" ? "Winners Bracket" : bracket === "losers" ? "Losers Bracket" : "Grand Final";
+      lines.push(`--- ${label} ---`);
+      for (const m of ms.sort((a, b) => a.round - b.round || a.position - b.position)) {
+        lines.push(`${m.p1} vs ${m.p2}  →  ${m.winner} ✓`);
+      }
+      lines.push("");
+    }
+
+    return lines.join("\n");
+  }
+
+  function sendMail() {
+    if (!email.trim()) return;
+    const body = formatResults();
+    const subject = encodeURIComponent(`Turnierresultate: ${state.tournamentName}`);
+    const bodyEncoded = encodeURIComponent(body);
+    const mailto = `mailto:${email.trim()}?subject=${subject}&body=${bodyEncoded}`;
+    window.location.href = mailto;
+    setSent(true);
+  }
+
+  const results = formatResults();
+
+  return (
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", zIndex: 200, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: "#0D0D10", border: "1px solid #26282E", borderTopLeftRadius: "20px", borderTopRightRadius: "20px", padding: "24px", width: "100%", maxWidth: "480px", maxHeight: "85vh", overflowY: "auto" }}>
+        <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#FF00C8", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "4px" }}>Resultate exportieren</p>
+        <p style={{ fontSize: "18px", fontFamily: "var(--font-display)", fontWeight: 900, color: "#F5F1E8", marginBottom: "20px" }}>{state.tournamentName}</p>
+
+        {/* Results preview */}
+        <div style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", padding: "14px", marginBottom: "20px", overflowX: "auto" }}>
+          <pre style={{ fontSize: "12px", color: "#A8AAB2", fontFamily: "monospace", whiteSpace: "pre-wrap", margin: 0 }}>{results}</pre>
+        </div>
+
+        {/* Email input */}
+        {!sent ? (
+          <>
+            <p style={{ fontSize: "11px", color: "#7E8088", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "8px" }}>Per E-Mail senden</p>
+            <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
+              <input
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && sendMail()}
+                placeholder="E-Mail Adresse"
+                type="email"
+                style={{ flex: 1, background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", padding: "11px 14px", color: "#F5F1E8", fontSize: "14px", outline: "none", fontFamily: "var(--font-display)" }}
+              />
+              <button onClick={sendMail} style={{ background: "#FF00C8", border: "none", borderRadius: "8px", padding: "11px 18px", cursor: "pointer", fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "13px", color: "#0A0A0C", whiteSpace: "nowrap" }}>
+                Senden
+              </button>
+            </div>
+            <p style={{ fontSize: "11px", color: "#3A3C42", fontFamily: "var(--font-display)" }}>Öffnet deine Mail-App mit den Resultaten vorausgefüllt.</p>
+          </>
+        ) : (
+          <div style={{ background: "rgba(31,209,196,0.06)", border: "1px solid rgba(31,209,196,0.25)", borderRadius: "8px", padding: "14px", marginBottom: "12px" }}>
+            <p style={{ fontFamily: "var(--font-display)", fontWeight: 700, color: "#1FD1C4", fontSize: "14px" }}>✓ Mail-App geöffnet</p>
+            <p style={{ fontSize: "12px", color: "#7E8088", marginTop: "4px" }}>Bitte E-Mail in deiner Mail-App abschicken.</p>
+          </div>
+        )}
+
+        <button onClick={onClose} style={{ width: "100%", background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", padding: "12px", cursor: "pointer", fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "13px", color: "#7E8088", textTransform: "uppercase", letterSpacing: "0.06em", marginTop: "8px" }}>
+          Schliessen
+        </button>
+      </div>
     </div>
   );
 }
