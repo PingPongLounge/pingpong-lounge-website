@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { League_Spartan, Inter } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 
 const leagueSpartan = League_Spartan({
   subsets: ["latin"],
@@ -44,9 +42,7 @@ export default function RootLayout({
       className={`${leagueSpartan.variable} ${inter.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-ink text-cream antialiased">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );
