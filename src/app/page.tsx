@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { locations } from "@/data/locations";
 import PlatformPanels from "@/components/PlatformPanels";
+import NewsletterSection from "@/components/NewsletterSection";
 
 const stats = [
   { n: "6", label: "Standorte" },
@@ -223,60 +224,109 @@ export default function Home() {
       </section>
 
       {/* ═══════════════════ LOCATIONS ═══════════════════ */}
-      <section className="py-12 px-4 sm:px-6 max-w-7xl mx-auto" style={{ borderBottom: "1px solid #26282E" }}>
-        <div className="flex items-end justify-between mb-5">
+      <section className="py-12" style={{ borderBottom: "1px solid #26282E" }}>
+        {/* Header */}
+        <div className="px-4 sm:px-6 max-w-7xl mx-auto flex items-end justify-between mb-6">
           <div>
             <p className="eyebrow mb-2">6 Standorte</p>
             <h2 className="font-display font-black text-cream uppercase" style={{ fontSize: "clamp(22px, 3vw, 32px)", letterSpacing: "-0.01em" }}>
               Unsere Locations
             </h2>
           </div>
-          <Link href="/locations" className="font-display font-bold text-grey hover:text-cream transition-colors" style={{ fontSize: "13px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          <Link
+            href="/locations"
+            className="font-display font-bold text-grey hover:text-cream transition-colors"
+            style={{ fontSize: "13px", textTransform: "uppercase", letterSpacing: "0.04em" }}
+          >
             Alle →
           </Link>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-3 lg:overflow-visible" style={{ scrollSnapType: "x mandatory" }}>
+        {/* Cards — horizontal scroll on all screens, 3-col grid on lg+ */}
+        <div
+          className="px-4 sm:px-6 flex gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-3 lg:overflow-visible lg:max-w-7xl lg:mx-auto"
+          style={{ scrollSnapType: "x mandatory", scrollPaddingLeft: "16px" }}
+        >
           {locations.map((loc) => (
             <Link
               key={loc.slug}
               href={`/locations/${loc.slug}`}
-              className="flex-shrink-0 group"
-              style={{ width: "220px", scrollSnapAlign: "start" }}
+              className="group flex-shrink-0"
+              style={{ width: "280px", scrollSnapAlign: "start" }}
             >
               <div
-                style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", overflow: "hidden" }}
+                style={{
+                  background: "#15161A",
+                  border: "1px solid #26282E",
+                  borderRadius: "8px",
+                  overflow: "hidden",
+                  transition: "border-color 0.2s, transform 0.2s",
+                  height: "100%",
+                }}
+                className="group-hover:border-white/15 group-hover:-translate-y-0.5"
               >
-                {/* Photo — uses loc.photo from data file */}
-                <div
-                  style={{
-                    height: "120px",
-                    background: "#16121a",
-                    backgroundImage: `url('${loc.photo}')`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    position: "relative",
-                  }}
-                >
-                  <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 70% 30%, rgba(122,60,255,0.16), transparent 62%)" }} />
-                </div>
-                <div className="p-3 text-center">
-                  <div className="font-display font-black text-cream uppercase" style={{ fontSize: "16px" }}>{loc.name}</div>
-                  <div className="text-cream-muted mt-1 mb-3" style={{ fontSize: "12px" }}>{loc.city} · {loc.tables} Tische</div>
-                  <div className="flex justify-center items-center gap-2 flex-wrap">
-                    {loc.tag && (
+                {/* Photo 3:2 */}
+                <div style={{ position: "relative", paddingBottom: "66.66%", background: "#101114" }}>
+                  <div
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      backgroundImage: `url('${loc.photo}')`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }}
+                  />
+                  {/* Gradient overlay */}
+                  <div
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background: "linear-gradient(180deg, transparent 40%, rgba(10,10,12,0.7) 100%)",
+                    }}
+                  />
+                  {/* Tag badge on photo */}
+                  {loc.tag && (
+                    <div style={{ position: "absolute", top: "10px", left: "10px" }}>
                       <span
                         className="font-display font-bold"
-                        style={{ fontSize: "9px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#39FF14", border: "1px solid rgba(57,255,20,0.5)", borderRadius: "999px", padding: "2px 8px" }}
+                        style={{
+                          fontSize: "9px",
+                          textTransform: "uppercase",
+                          letterSpacing: "0.12em",
+                          color: "#39FF14",
+                          background: "rgba(10,10,12,0.75)",
+                          border: "1px solid rgba(57,255,20,0.5)",
+                          borderRadius: "4px",
+                          padding: "3px 8px",
+                          backdropFilter: "blur(4px)",
+                        }}
                       >
                         {loc.tag}
                       </span>
-                    )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Body */}
+                <div style={{ padding: "14px 16px 16px" }}>
+                  <div
+                    className="font-display font-black text-cream uppercase"
+                    style={{ fontSize: "18px", letterSpacing: "-0.01em", marginBottom: "4px" }}
+                  >
+                    {loc.name}
+                  </div>
+                  <div className="text-grey" style={{ fontSize: "12px", marginBottom: "12px" }}>
+                    {loc.address}
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-cream-muted font-display font-bold" style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                      {loc.tables} Tische
+                    </span>
                     <span
-                      className="font-display font-bold text-cream-muted"
-                      style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.05em", border: "1px solid #34373F", borderRadius: "999px", padding: "2px 9px" }}
+                      className="font-display font-bold text-grey group-hover:text-cream transition-colors"
+                      style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.06em" }}
                     >
-                      {loc.city}
+                      Mehr →
                     </span>
                   </div>
                 </div>
@@ -302,6 +352,9 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {/* ═══════════════════ NEWSLETTER ═══════════════════ */}
+      <NewsletterSection />
 
       {/* ═══════════════════ FINAL CTA ═══════════════════ */}
       <section
