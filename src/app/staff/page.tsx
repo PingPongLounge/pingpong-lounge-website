@@ -6,9 +6,9 @@ const STAFF_PIN = "PPL2025";
 
 // ─── EMAILJS CONFIG ──────────────────────────────────────────────────────────
 // Fülle diese Werte aus nachdem du EmailJS eingerichtet hast (emailjs.com)
-const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";
-const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
-const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";
+const EMAILJS_SERVICE_ID  = "service_1j096zp";
+const EMAILJS_TEMPLATE_ID = "template_luvxw6h";
+const EMAILJS_PUBLIC_KEY  = "0hyA3ptSbpVbR96AU";
 
 async function sendLoginNotification(name: string) {
   try {
