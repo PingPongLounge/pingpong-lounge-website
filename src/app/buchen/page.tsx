@@ -23,40 +23,52 @@ const steps = [
 export default function BuchenPage() {
   return (
     <>
-      {/* Hero */}
-      <section
-        className="pt-16 pb-12 px-4 sm:px-6 max-w-7xl mx-auto"
-        style={{ borderBottom: "1px solid #26282E" }}
-      >
-        <p className="eyebrow mb-3">Jetzt reservieren</p>
-        <h1
-          className="font-display font-black text-cream uppercase"
-          style={{ fontSize: "clamp(36px, 5vw, 64px)", letterSpacing: "-0.02em", lineHeight: 1 }}
-        >
-          Tisch buchen.
-        </h1>
-        <p className="text-cream-muted mt-4 max-w-lg" style={{ fontSize: "16px", lineHeight: 1.6 }}>
-          Multi-Tisch-Buchung, 6 Standorte, Online-Payment. Buchungsbestätigung direkt per E-Mail.
-        </p>
-        <div className="flex flex-wrap gap-3 mt-8">
-          <a
-            href="https://book.pingponglounge.ch"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-pink"
-            style={{ fontSize: "15px", padding: "14px 32px" }}
+      {/* ══════════ HERO ══════════ */}
+      <section style={{ position: "relative", minHeight: "78vh", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
+        <div style={{
+          position: "absolute", inset: 0, zIndex: 0,
+          background: "#0a0812",
+          backgroundImage: "url('/assets/buchen-hero.jpg')",
+          backgroundSize: "cover", backgroundPosition: "center",
+        }} />
+        <div style={{
+          position: "absolute", inset: 0, zIndex: 1,
+          background: `
+            radial-gradient(ellipse 110% 52% at 50% 0%, rgba(122,60,255,0.65) 0%, rgba(255,0,200,0.25) 38%, transparent 68%),
+            linear-gradient(180deg, rgba(10,10,12,0.1) 0%, rgba(10,10,12,0.6) 50%, rgba(10,10,12,0.97) 100%)
+          `,
+        }} />
+        <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 pb-16 pt-24" style={{ zIndex: 2 }}>
+          <p className="eyebrow mb-3">Online · Sofort verfügbar</p>
+          <h1
+            className="font-display font-black text-cream uppercase"
+            style={{ fontSize: "clamp(40px, 7vw, 76px)", letterSpacing: "-0.02em", lineHeight: 0.92, marginBottom: "20px" }}
           >
-            Jetzt buchen →
-          </a>
-          <Link href="/events" className="btn btn-cream" style={{ fontSize: "15px", padding: "14px 32px" }}>
-            Teamevent buchen
-          </Link>
+            Tisch<br />buchen.
+          </h1>
+          <p className="text-cream-muted max-w-lg" style={{ fontSize: "16px", lineHeight: 1.65, marginBottom: "28px" }}>
+            6 Standorte, Online-Buchung, sofortige Bestätigung per E-Mail — in unter einer Minute.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="https://book.pingponglounge.ch"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-pink"
+              style={{ fontSize: "14px", padding: "12px 24px" }}
+            >
+              Jetzt buchen
+            </a>
+            <Link href="/events" className="btn btn-cream" style={{ fontSize: "14px", padding: "12px 24px" }}>
+              Teamevent anfragen
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="py-16 px-4 sm:px-6 max-w-7xl mx-auto">
-        <p className="eyebrow mb-3">So funktioniert's</p>
+      {/* ══════════ HOW IT WORKS ══════════ */}
+      <section className="py-16 px-4 sm:px-6 max-w-7xl mx-auto" style={{ borderBottom: "1px solid #26282E" }}>
+        <p className="eyebrow mb-3">So funktioniert&apos;s</p>
         <h2
           className="font-display font-black text-cream uppercase mb-10"
           style={{ fontSize: "clamp(24px, 3vw, 36px)", letterSpacing: "-0.02em" }}
@@ -85,10 +97,10 @@ export default function BuchenPage() {
         </div>
       </section>
 
-      {/* Pricing */}
+      {/* ══════════ PRICING ══════════ */}
       <section
         className="py-16 px-4 sm:px-6"
-        style={{ background: "rgba(21,22,26,0.5)", borderTop: "1px solid #26282E" }}
+        style={{ background: "rgba(21,22,26,0.5)", borderBottom: "1px solid #26282E" }}
       >
         <div className="max-w-7xl mx-auto">
           <p className="eyebrow mb-3">Transparent</p>
@@ -124,7 +136,7 @@ export default function BuchenPage() {
         </div>
       </section>
 
-      {/* Locations */}
+      {/* ══════════ LOCATIONS ══════════ */}
       <section className="py-16 px-4 sm:px-6 max-w-7xl mx-auto">
         <p className="eyebrow mb-3">Wähle deinen Standort</p>
         <h2
@@ -140,31 +152,22 @@ export default function BuchenPage() {
               href={`https://book.pingponglounge.ch?location=${loc.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="card group p-4 flex flex-col gap-2"
-              style={{ borderRadius: "6px" }}
+              className="group p-4 flex flex-col gap-2"
+              style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "6px", textDecoration: "none", transition: "border-color 0.2s" }}
             >
               {loc.tag && (
                 <span
                   style={{
-                    fontSize: "8px",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                    color: "#39FF14",
-                    border: "1px solid rgba(57,255,20,0.4)",
-                    borderRadius: "3px",
-                    padding: "1px 6px",
-                    alignSelf: "flex-start",
+                    fontSize: "8px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em",
+                    color: "#39FF14", border: "1px solid rgba(57,255,20,0.4)", borderRadius: "3px",
+                    padding: "1px 6px", alignSelf: "flex-start",
                   }}
                 >
                   {loc.tag}
                 </span>
               )}
               <div>
-                <p
-                  className="font-display font-bold text-cream uppercase group-hover:text-cream transition-colors"
-                  style={{ fontSize: "13px" }}
-                >
+                <p className="font-display font-bold text-cream uppercase group-hover:text-cream transition-colors" style={{ fontSize: "13px" }}>
                   {loc.name}
                 </p>
                 <p className="text-grey" style={{ fontSize: "11px" }}>{loc.city}</p>

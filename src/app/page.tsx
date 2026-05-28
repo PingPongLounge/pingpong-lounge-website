@@ -66,7 +66,7 @@ export default function Home() {
             <span className="text-cream">Community</span>
           </h1>
           <p className="text-cream-muted max-w-md" style={{ fontSize: "16px", lineHeight: 1.6 }}>
-            Play. Drink. Eat. Liga &amp; Community.
+            Drink · Eat · Play · Liga · Community
           </p>
         </div>
 
@@ -224,9 +224,9 @@ export default function Home() {
       </section>
 
       {/* ═══════════════════ LOCATIONS ═══════════════════ */}
-      <section className="py-12" style={{ borderBottom: "1px solid #26282E" }}>
+      <section className="py-14 px-4 sm:px-6" style={{ borderBottom: "1px solid #26282E" }}>
         {/* Header */}
-        <div className="px-4 sm:px-6 max-w-7xl mx-auto flex items-end justify-between mb-6">
+        <div className="max-w-7xl mx-auto flex items-end justify-between mb-8">
           <div>
             <p className="eyebrow mb-2">6 Standorte</p>
             <h2 className="font-display font-black text-cream uppercase" style={{ fontSize: "clamp(22px, 3vw, 32px)", letterSpacing: "-0.01em" }}>
@@ -242,17 +242,14 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Cards — horizontal scroll on all screens, 3-col grid on lg+ */}
-        <div
-          className="px-4 sm:px-6 flex gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-3 lg:overflow-visible lg:max-w-7xl lg:mx-auto"
-          style={{ scrollSnapType: "x mandatory", scrollPaddingLeft: "16px" }}
-        >
+        {/* Cards — responsive grid, fills full section width */}
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {locations.map((loc) => (
             <Link
               key={loc.slug}
               href={`/locations/${loc.slug}`}
-              className="group flex-shrink-0"
-              style={{ width: "280px", scrollSnapAlign: "start" }}
+              className="group"
+              style={{ textDecoration: "none" }}
             >
               <div
                 style={{
@@ -262,6 +259,8 @@ export default function Home() {
                   overflow: "hidden",
                   transition: "border-color 0.2s, transform 0.2s",
                   height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
                 }}
                 className="group-hover:border-white/15 group-hover:-translate-y-0.5"
               >

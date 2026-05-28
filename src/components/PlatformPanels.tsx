@@ -71,87 +71,6 @@ const panels = [
 const shade =
   "linear-gradient(0deg, rgba(10,10,12,0.97) 0%, rgba(10,10,12,0.6) 52%, rgba(10,10,12,0.1) 100%)";
 
-function Panel({ p, last }: { p: (typeof panels)[number]; last: boolean }) {
-  return (
-    <div
-      style={{
-        position: "relative",
-        flex: "1 1 0",
-        display: "flex",
-        alignItems: "flex-end",
-        overflow: "hidden",
-        background: p.bg,
-      }}
-    >
-      {/* Shade */}
-      <div style={{ position: "absolute", inset: 0, zIndex: 1, background: shade }} />
-
-      {/* Content */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 2,
-          padding: "0 28px 44px",
-          width: "100%",
-        }}
-      >
-        {/* Number */}
-        <div
-          className="font-display"
-          style={{
-            fontSize: "11px",
-            letterSpacing: "0.3em",
-            color: "#FF00C8",
-            opacity: 0.75,
-            marginBottom: "18px",
-          }}
-        >
-          {p.num}
-        </div>
-
-        {/* Icon */}
-        <div className="text-cream-muted" style={{ marginBottom: "14px" }}>
-          {p.svg}
-        </div>
-
-        {/* Headline */}
-        <h2
-          className="font-display font-black text-cream uppercase"
-          style={{
-            fontSize: "clamp(34px, 3vw, 48px)",
-            lineHeight: 0.92,
-            letterSpacing: "-0.02em",
-            marginBottom: "16px",
-          }}
-        >
-          {p.headline.map((line, idx) => (
-            <span key={idx} style={{ display: "block" }}>
-              {line}
-            </span>
-          ))}
-        </h2>
-
-        {/* Description */}
-        <p
-          className="text-cream-muted"
-          style={{ fontSize: "13px", lineHeight: 1.65, marginBottom: "22px" }}
-        >
-          {p.desc}
-        </p>
-
-        {/* CTA */}
-        <Link
-          href={p.href}
-          className="btn btn-pink"
-          style={{ fontSize: "13px", padding: "11px 22px" }}
-        >
-          {p.cta}
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export default function PlatformPanels() {
   return (
     <section style={{ borderBottom: "1px solid #26282E" }}>
@@ -162,34 +81,117 @@ export default function PlatformPanels() {
           <div
             key={p.num}
             style={{
+              position: "relative",
               minHeight: "80vh",
+              overflow: "hidden",
+              background: p.bg,
+              display: "flex",
+              flexDirection: "column",
+              padding: "32px 24px 40px",
               borderBottom: i < panels.length - 1 ? "1px solid #26282E" : "none",
             }}
           >
-            <Panel p={p} last={i === panels.length - 1} />
+            <div style={{ position: "absolute", inset: 0, background: shade }} />
+            <PanelContent p={p} />
           </div>
         ))}
       </div>
 
       {/* ── DESKTOP: 4 equal columns, 88vh ── */}
-      <div
-        className="hidden md:flex"
-        style={{ minHeight: "88vh" }}
-      >
+      <div className="hidden md:flex" style={{ height: "88vh" }}>
         {panels.map((p, i) => (
           <div
             key={p.num}
             style={{
+              position: "relative",
               flex: "1 1 0",
+              overflow: "hidden",
+              background: p.bg,
               display: "flex",
               flexDirection: "column",
+              padding: "32px 28px 44px",
               borderRight: i < panels.length - 1 ? "1px solid #26282E" : "none",
             }}
           >
-            <Panel p={p} last={i === panels.length - 1} />
+            <div style={{ position: "absolute", inset: 0, background: shade }} />
+            <PanelContent p={p} />
           </div>
         ))}
       </div>
     </section>
+  );
+}
+
+function PanelContent({ p }: { p: (typeof panels)[number] }) {
+  return (
+    <>
+      {/* Number — top */}
+      <div
+        className="font-display"
+        style={{
+          position: "relative", zIndex: 1,
+          fontSize: "11px",
+          letterSpacing: "0.3em",
+          color: "#FF00C8",
+          opacity: 0.75,
+        }}
+      >
+        {p.num}
+      </div>
+
+      {/* Spacer — pushes icon/headline/desc/btn to bottom */}
+      <div style={{ flex: 1 }} />
+
+      {/* Icon */}
+      <div className="text-cream-muted" style={{ position: "relative", zIndex: 1, marginBottom: "14px" }}>
+        {p.svg}
+      </div>
+
+      {/* Headline */}
+      <h2
+        className="font-display font-black text-cream uppercase"
+        style={{
+          position: "relative", zIndex: 1,
+          fontSize: "clamp(34px, 3vw, 48px)",
+          lineHeight: 0.92,
+          letterSpacing: "-0.02em",
+          marginBottom: "16px",
+        }}
+      >
+        {p.headline.map((line, idx) => (
+          <span key={idx} style={{ display: "block" }}>{line}</span>
+        ))}
+      </h2>
+
+      {/* Description — fixed height so headline stays at same Y in all panels */}
+      <p
+        className="text-cream-muted"
+        style={{
+          position: "relative", zIndex: 1,
+          fontSize: "13px",
+          lineHeight: 1.65,
+          marginBottom: "22px",
+          height: "86px",
+          overflow: "hidden",
+        }}
+      >
+        {p.desc}
+      </p>
+
+      {/* CTA — block so all buttons are equal width */}
+      <Link
+        href={p.href}
+        className="btn btn-pink"
+        style={{
+          position: "relative", zIndex: 1,
+          fontSize: "13px",
+          padding: "11px 22px",
+          display: "block",
+          textAlign: "center",
+        }}
+      >
+        {p.cta}
+      </Link>
+    </>
   );
 }

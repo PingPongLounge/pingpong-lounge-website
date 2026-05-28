@@ -43,45 +43,45 @@ const faqs = [
 export default function LigaPage() {
   return (
     <>
-      {/* Hero */}
-      <section
-        className="pt-16 pb-12 px-4 sm:px-6 max-w-7xl mx-auto"
-        style={{ borderBottom: "1px solid #26282E" }}
-      >
-        <p className="eyebrow mb-3">Wöchentlich</p>
-        <h1
-          className="font-display font-black text-cream uppercase"
-          style={{ fontSize: "clamp(36px, 5vw, 64px)", letterSpacing: "-0.02em", lineHeight: 1 }}
-        >
-          Liga spielen.
-        </h1>
-        <p className="text-cream-muted mt-4 max-w-lg" style={{ fontSize: "16px", lineHeight: 1.6 }}>
-          4 Levels — von Locker bis Competitive. Wöchentliche Spieltage, Live-Rankings, echte Community.
-        </p>
-        <div className="flex gap-2 flex-wrap mt-6">
-          {levels.map((l) => (
-            <span
-              key={l.name}
-              className="font-display font-bold"
-              style={{
-                fontSize: "10px",
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                color: l.color,
-                border: `1px solid ${l.color}55`,
-                borderRadius: "4px",
-                padding: "3px 10px",
-                background: `${l.color}12`,
-              }}
-            >
-              {l.name}
-            </span>
-          ))}
+      {/* ══════════ HERO ══════════ */}
+      <section style={{ position: "relative", minHeight: "78vh", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
+        <div style={{
+          position: "absolute", inset: 0, zIndex: 0,
+          background: "#100818",
+          backgroundImage: "url('/assets/liga-hero.jpg')",
+          backgroundSize: "cover", backgroundPosition: "center",
+        }} />
+        <div style={{
+          position: "absolute", inset: 0, zIndex: 1,
+          background: `
+            radial-gradient(ellipse 110% 52% at 50% 0%, rgba(255,0,200,0.65) 0%, rgba(122,60,255,0.25) 38%, transparent 68%),
+            linear-gradient(180deg, rgba(10,10,12,0.1) 0%, rgba(10,10,12,0.6) 50%, rgba(10,10,12,0.97) 100%)
+          `,
+        }} />
+        <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 pb-16 pt-24" style={{ zIndex: 2 }}>
+          <p className="eyebrow mb-3">Wöchentlich · 4 Levels</p>
+          <h1
+            className="font-display font-black text-cream uppercase"
+            style={{ fontSize: "clamp(40px, 7vw, 76px)", letterSpacing: "-0.02em", lineHeight: 0.92, marginBottom: "20px" }}
+          >
+            Liga<br />&amp; Ranking.
+          </h1>
+          <p className="text-cream-muted max-w-lg" style={{ fontSize: "16px", lineHeight: 1.65, marginBottom: "28px" }}>
+            Von Locker bis Competitive — wöchentliche Spieltage, Live-Rankings, echte Community.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="#anmeldung" className="btn btn-pink" style={{ fontSize: "14px", padding: "12px 24px" }}>
+              Warteliste eintragen
+            </Link>
+            <Link href="#levels" className="btn btn-cream" style={{ fontSize: "14px", padding: "12px 24px" }}>
+              Levels ansehen
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Levels */}
-      <section className="py-16 px-4 sm:px-6 max-w-7xl mx-auto">
+      {/* ══════════ LEVELS ══════════ */}
+      <section id="levels" className="py-16 px-4 sm:px-6 max-w-7xl mx-auto" style={{ borderBottom: "1px solid #26282E" }}>
         <p className="eyebrow mb-3">Dein Level</p>
         <h2
           className="font-display font-black text-cream uppercase mb-10"
@@ -128,10 +128,10 @@ export default function LigaPage() {
         </div>
       </section>
 
-      {/* How it works */}
+      {/* ══════════ HOW IT WORKS ══════════ */}
       <section
         className="py-16 px-4 sm:px-6"
-        style={{ background: "rgba(21,22,26,0.5)", borderTop: "1px solid #26282E" }}
+        style={{ background: "rgba(21,22,26,0.5)", borderBottom: "1px solid #26282E" }}
       >
         <div className="max-w-7xl mx-auto">
           <p className="eyebrow mb-3">Ablauf</p>
@@ -169,8 +169,8 @@ export default function LigaPage() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="py-16 px-4 sm:px-6 max-w-7xl mx-auto">
+      {/* ══════════ FAQ ══════════ */}
+      <section className="py-16 px-4 sm:px-6 max-w-7xl mx-auto" style={{ borderBottom: "1px solid #26282E" }}>
         <p className="eyebrow mb-3">FAQ</p>
         <h2
           className="font-display font-black text-cream uppercase mb-8"
@@ -194,26 +194,28 @@ export default function LigaPage() {
         </div>
       </section>
 
-      {/* CTA */}
+      {/* ══════════ CTA ══════════ */}
       <section
-        className="py-20 px-4 sm:px-6 text-center"
-        style={{ borderTop: "1px solid #26282E" }}
+        id="anmeldung"
+        className="py-20 px-4 sm:px-6 text-center relative overflow-hidden"
+        style={{ background: "linear-gradient(0deg, #0a0a1a, #0A0A0C)" }}
       >
-        <div className="max-w-lg mx-auto">
-          <p className="eyebrow mb-4 flex justify-center">Interesse?</p>
+        <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 60%, rgba(255,0,200,0.2), transparent 60%)" }} />
+        <div className="relative z-10 max-w-lg mx-auto">
+          <p className="eyebrow mb-4">Interesse?</p>
           <h2
-            className="font-display font-black text-cream uppercase mb-6"
-            style={{ fontSize: "clamp(28px, 4vw, 44px)", letterSpacing: "-0.02em", lineHeight: 1.05 }}
+            className="font-display font-black text-cream uppercase mb-4"
+            style={{ fontSize: "clamp(28px, 5vw, 44px)", letterSpacing: "-0.02em", lineHeight: 1 }}
           >
-            Auf die Warteliste.
+            Auf die<br />Warteliste.
           </h2>
-          <p className="text-grey mb-8" style={{ fontSize: "15px" }}>
+          <p className="text-cream-muted mb-8" style={{ fontSize: "15px", lineHeight: 1.65 }}>
             Trag dich ein und wir informieren dich sobald die Anmeldung für die nächste Saison öffnet.
           </p>
           <Link
             href="/kontakt"
             className="btn btn-pink"
-            style={{ fontSize: "15px", padding: "16px 36px" }}
+            style={{ fontSize: "15px", padding: "14px 36px" }}
           >
             Warteliste eintragen
           </Link>

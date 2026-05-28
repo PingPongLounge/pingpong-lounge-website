@@ -6,20 +6,64 @@ import Link from "next/link";
 /* ── Data ── */
 const eventTypes = [
   {
+    id: "teambuilding",
     label: "Team Building",
-    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/><path d="M16 14.6c2.2.4 4 2.3 4 4.9"/></svg>,
+    sub: "Stärkt euer Team",
+    bg: "radial-gradient(ellipse 140% 70% at 50% -10%, rgba(31,209,196,0.7) 0%, rgba(122,60,255,0.3) 45%, transparent 72%), #080e12",
+    photo: "/assets/event-teambuilding.jpg",
+    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: "40px", height: "40px" }}><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/><path d="M16 14.6c2.2.4 4 2.3 4 4.9"/></svg>,
+    popup: {
+      eyebrow: "Für Teams & Firmen",
+      title: "Team Building",
+      desc: "Dynamisch, energetisch, verbindend. Ping Pong ist der perfekte Rahmen um Teamgeist zu stärken, neue Kollegen kennenzulernen und echte Verbindungen zu schaffen.",
+      forWho: "Ideal für Abteilungen, neue Teams, Onboarding-Events oder Firmenjubiläen.",
+      includes: ["Structured Fun Games & Warm-Up", "Mini-Turnier mit Brackets", "Team-Coaching durch unser Staff", "Moderation & Energizer", "Drinks & Food nach Wahl", "Flexibel 10–150 Personen"],
+    },
   },
   {
+    id: "firmenfeier",
     label: "Firmenfeier",
-    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/></svg>,
+    sub: "Exklusive Events",
+    bg: "radial-gradient(ellipse 140% 70% at 50% -10%, rgba(122,60,255,0.75) 0%, rgba(255,0,200,0.28) 45%, transparent 72%), #0a0812",
+    photo: "/assets/event-firmenfeier.jpg",
+    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: "40px", height: "40px" }}><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/></svg>,
+    popup: {
+      eyebrow: "Corporate Events",
+      title: "Firmenfeier",
+      desc: "Vom Jahresabschluss bis zum Milestone-Event — wir stellen die perfekte Kulisse für unvergessliche Firmenfeiern. Exklusiver Raum, individuelles Setup, Full-Service.",
+      forWho: "Für Firmen jeder Grösse: Jahresevents, Jubiläen, Launches, Kick-offs.",
+      includes: ["Exklusive Raummiete", "Individuelle Musik & Licht", "Full-Service Catering", "Show-Match mit Profi", "Grosses Turnier", "Bis 200 Personen möglich"],
+    },
   },
   {
+    id: "weihnachten",
     label: "Weihnachten",
-    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l2 5h5l-4 3 1.5 5-4.5-3-4.5 3L9 11 5 8h5z"/></svg>,
+    sub: "Festliche Stimmung",
+    bg: "radial-gradient(ellipse 140% 70% at 50% -10%, rgba(255,159,46,0.65) 0%, rgba(255,0,200,0.25) 45%, transparent 72%), #100808",
+    photo: "/assets/event-weihnachten.jpg",
+    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: "40px", height: "40px" }}><path d="M12 3l2 5h5l-4 3 1.5 5-4.5-3-4.5 3L9 11 5 8h5z"/></svg>,
+    popup: {
+      eyebrow: "November & Dezember",
+      title: "Weihnachtsfeier",
+      desc: "Ping Pong trifft Festtagsstimmung. Wir verwandeln den Raum in einen einzigartigen Weihnachts-Event mit der perfekten Balance aus Sport, Spass und Feier.",
+      forWho: "Perfekt für Weihnachtspartys, Team-Jahresabschlüsse und Firmenfeiern im Advent.",
+      includes: ["Festliche Raumdekoration", "Weihnachts-Playlist", "Spezial-Apéro & Menü", "Secret Santa Games", "Weihnachtsturnier", "Früh buchen empfohlen!"],
+    },
   },
   {
+    id: "geburtstag",
     label: "Geburtstag",
-    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><path d="M12 14v3"/><path d="M9 14h6"/></svg>,
+    sub: "Deine Party",
+    bg: "radial-gradient(ellipse 140% 70% at 50% -10%, rgba(255,0,200,0.65) 0%, rgba(57,255,20,0.15) 45%, transparent 72%), #0a0810",
+    photo: "/assets/event-geburtstag.jpg",
+    svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: "40px", height: "40px" }}><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><path d="M12 14v3"/><path d="M9 14h6"/></svg>,
+    popup: {
+      eyebrow: "Private Feiern",
+      title: "Geburtstag",
+      desc: "Feiere deinen Geburtstag mit Ping Pong, Drinks und deiner Crew. VIP-Bereich, persönlicher Empfang, und ein Abend den alle in Erinnerung behalten.",
+      forWho: "Für private Geburtstagsfeiern von 10 bis 40 Personen.",
+      includes: ["Persönlicher Empfang & Begrüssung", "VIP-Tisch reserviert", "Geburtstags-Turnier", "Drinks-Package", "Geburtstagstorte optional", "Individuelles Programm"],
+    },
   },
 ];
 
@@ -65,6 +109,99 @@ const timeline = [
   { time: "22:30", action: "Ausklang & Siegerehrung" },
 ];
 
+/* ── EventTypePanel sub-component ── */
+const shade = "linear-gradient(0deg, rgba(10,10,12,0.96) 0%, rgba(10,10,12,0.55) 55%, rgba(10,10,12,0.08) 100%)";
+
+function EventTypePanel({ et, border, onMore, mobile }: {
+  et: typeof eventTypes[number];
+  border: string;
+  onMore: () => void;
+  mobile: boolean;
+}) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        flex: "1 1 0",
+        overflow: "hidden",
+        background: et.bg,
+        display: "flex",
+        flexDirection: "column",
+        padding: "32px 28px 40px",
+        minHeight: mobile ? "64vh" : undefined,
+        borderBottom: mobile ? border : "none",
+        borderRight: mobile ? "none" : border,
+      }}
+    >
+      {/* Placeholder photo (fades in when image loads) */}
+      <div
+        style={{
+          position: "absolute", inset: 0, zIndex: 0,
+          backgroundImage: `url('${et.photo}')`,
+          backgroundSize: "cover", backgroundPosition: "center",
+        }}
+      />
+      {/* Shade overlay */}
+      <div style={{ position: "absolute", inset: 0, zIndex: 1, background: shade }} />
+
+      {/* Content */}
+      {/* Sub label top */}
+      <p
+        className="font-display font-bold"
+        style={{ position: "relative", zIndex: 2, fontSize: "11px", letterSpacing: "0.22em", color: "#FF00C8", opacity: 0.85, textTransform: "uppercase" }}
+      >
+        {et.sub}
+      </p>
+
+      {/* Spacer */}
+      <div style={{ flex: 1 }} />
+
+      {/* Icon */}
+      <div className="text-cream-muted" style={{ position: "relative", zIndex: 2, marginBottom: "14px" }}>
+        {et.svg}
+      </div>
+
+      {/* Title */}
+      <h3
+        className="font-display font-black text-cream uppercase"
+        style={{
+          position: "relative", zIndex: 2,
+          fontSize: "clamp(30px, 3vw, 44px)",
+          lineHeight: 0.92,
+          letterSpacing: "-0.02em",
+          marginBottom: "16px",
+        }}
+      >
+        {et.label}
+      </h3>
+
+      {/* Mehr button */}
+      <button
+        onClick={onMore}
+        className="font-display font-bold"
+        style={{
+          position: "relative", zIndex: 2,
+          display: "inline-flex", alignItems: "center", gap: "8px",
+          background: "rgba(245,241,232,0.08)",
+          border: "1px solid rgba(245,241,232,0.22)",
+          borderRadius: "6px",
+          padding: "10px 18px",
+          color: "#F5F1E8",
+          fontSize: "12px",
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
+          cursor: "pointer",
+          width: "fit-content",
+          transition: "background 0.2s, border-color 0.2s",
+        }}
+      >
+        Mehr
+        <span style={{ fontSize: "10px" }}>→</span>
+      </button>
+    </div>
+  );
+}
+
 /* ── Component ── */
 export default function EventsPage() {
   const [persons, setPersons]       = useState(20);
@@ -75,6 +212,7 @@ export default function EventsPage() {
   const [selectedExtras, setSelectedExtras] = useState<string[]>(["apero"]);
   const [sent, setSent]             = useState(false);
   const [expandedPkg, setExpandedPkg] = useState<string | null>(null);
+  const [activeEventType, setActiveEventType] = useState<string | null>(null);
 
   const pkg = packages.find(p => p.id === selectedPkg)!;
 
@@ -132,29 +270,98 @@ export default function EventsPage() {
         </div>
       </section>
 
-      {/* ══════════ 02 · EVENT-TYPEN ══════════ */}
-      <section className="py-14 px-4 sm:px-6 max-w-7xl mx-auto" style={{ borderBottom: "1px solid #26282E" }}>
-        <p className="eyebrow mb-2">Was darf es sein?</p>
-        <h2 className="font-display font-black text-cream uppercase mb-8" style={{ fontSize: "clamp(22px, 3vw, 32px)", letterSpacing: "-0.01em" }}>
-          Event-Typen
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {eventTypes.map((et) => (
-            <div
-              key={et.label}
-              className="flex flex-col items-center text-center p-5"
-              style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "8px" }}
-            >
-              <span className="text-cream-muted mb-3" style={{ width: "28px", height: "28px", display: "block" }}>
-                {et.svg}
-              </span>
-              <span className="font-display font-bold text-cream uppercase" style={{ fontSize: "12px", letterSpacing: "0.05em" }}>
-                {et.label}
-              </span>
-            </div>
+      {/* ══════════ 02 · EVENT-TYPEN PANELS ══════════ */}
+      <section style={{ borderBottom: "1px solid #26282E" }}>
+        {/* Section header */}
+        <div className="px-4 sm:px-6 max-w-7xl mx-auto pt-14 pb-8">
+          <p className="eyebrow mb-2">Was darf es sein?</p>
+          <h2 className="font-display font-black text-cream uppercase" style={{ fontSize: "clamp(22px, 3vw, 32px)", letterSpacing: "-0.01em" }}>
+            Event-Typen
+          </h2>
+        </div>
+
+        {/* ── MOBILE: stacked ── */}
+        <div className="md:hidden flex flex-col">
+          {eventTypes.map((et, i) => (
+            <EventTypePanel key={et.id} et={et} border={i < eventTypes.length - 1 ? "1px solid #26282E" : "none"} onMore={() => setActiveEventType(et.id)} mobile />
+          ))}
+        </div>
+
+        {/* ── DESKTOP: 4 equal columns ── */}
+        <div className="hidden md:flex" style={{ height: "82vh" }}>
+          {eventTypes.map((et, i) => (
+            <EventTypePanel key={et.id} et={et} border={i < eventTypes.length - 1 ? "1px solid #26282E" : "none"} onMore={() => setActiveEventType(et.id)} mobile={false} />
           ))}
         </div>
       </section>
+
+      {/* ══════════ POPUP MODAL ══════════ */}
+      {activeEventType && (() => {
+        const et = eventTypes.find(e => e.id === activeEventType)!;
+        return (
+          <div
+            style={{ position: "fixed", inset: 0, zIndex: 200, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "0" }}
+            onClick={() => setActiveEventType(null)}
+          >
+            {/* Backdrop */}
+            <div style={{ position: "absolute", inset: 0, background: "rgba(10,10,12,0.85)", backdropFilter: "blur(8px)" }} />
+            {/* Sheet */}
+            <div
+              style={{
+                position: "relative", zIndex: 1, width: "100%", maxWidth: "600px",
+                background: "#15161A", borderTop: "1px solid #26282E",
+                borderRadius: "16px 16px 0 0",
+                padding: "32px 28px 48px",
+                maxHeight: "88vh", overflowY: "auto",
+              }}
+              onClick={e => e.stopPropagation()}
+            >
+              {/* Handle */}
+              <div style={{ width: "36px", height: "3px", background: "#34373F", borderRadius: "2px", margin: "0 auto 28px" }} />
+              {/* Header */}
+              <p className="eyebrow mb-2" style={{ fontSize: "10px" }}>{et.popup.eyebrow}</p>
+              <h3 className="font-display font-black text-cream uppercase" style={{ fontSize: "clamp(28px, 6vw, 40px)", letterSpacing: "-0.02em", lineHeight: 0.92, marginBottom: "16px" }}>
+                {et.popup.title}
+              </h3>
+              <p className="text-cream-muted" style={{ fontSize: "15px", lineHeight: 1.65, marginBottom: "8px" }}>
+                {et.popup.desc}
+              </p>
+              <p className="text-grey" style={{ fontSize: "13px", lineHeight: 1.6, marginBottom: "24px" }}>
+                {et.popup.forWho}
+              </p>
+              {/* Includes */}
+              <p className="font-display font-bold text-cream uppercase" style={{ fontSize: "11px", letterSpacing: "0.1em", marginBottom: "12px" }}>
+                Inklusive
+              </p>
+              <div className="flex flex-col gap-2 mb-28">
+                {et.popup.includes.map(item => (
+                  <div key={item} className="flex items-center gap-3">
+                    <span style={{ color: "#1FD1C4", fontSize: "14px", flexShrink: 0 }}>✓</span>
+                    <span className="text-cream-muted" style={{ fontSize: "14px" }}>{item}</span>
+                  </div>
+                ))}
+              </div>
+              {/* CTA sticky */}
+              <div style={{ position: "sticky", bottom: 0, background: "linear-gradient(0deg, #15161A 60%, transparent)", paddingTop: "24px", marginTop: "-80px" }}>
+                <a
+                  href="#anfrage"
+                  className="btn btn-pink"
+                  style={{ display: "block", width: "100%", textAlign: "center", fontSize: "14px", padding: "14px" }}
+                  onClick={() => setActiveEventType(null)}
+                >
+                  {et.popup.title} anfragen →
+                </a>
+                <button
+                  onClick={() => setActiveEventType(null)}
+                  style={{ display: "block", width: "100%", textAlign: "center", marginTop: "10px", background: "none", border: "none", color: "#7E8088", fontSize: "13px", cursor: "pointer", fontFamily: "var(--font-inter), system-ui, sans-serif" }}
+                >
+                  Schliessen
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ══════════ 03 · DRINK · EAT · PLAY ══════════ */}
       <section

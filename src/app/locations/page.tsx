@@ -9,93 +9,106 @@ export const metadata = {
 export default function LocationsPage() {
   return (
     <>
-      {/* Header */}
-      <section className="pt-16 pb-10 px-4 sm:px-6 max-w-7xl mx-auto">
-        <p className="eyebrow mb-3">Schweizweit</p>
-        <h1
-          className="font-display font-black text-cream uppercase"
-          style={{ fontSize: "clamp(36px, 5vw, 56px)", letterSpacing: "-0.02em", lineHeight: 1 }}
-        >
-          6 Standorte.
-        </h1>
-        <p className="text-cream-muted mt-4 max-w-md" style={{ fontSize: "16px", lineHeight: 1.6 }}>
-          Von Zürich bis St. Gallen — überall das gleiche Premium-Erlebnis.
-        </p>
+      {/* ══════════ HERO ══════════ */}
+      <section style={{ position: "relative", minHeight: "78vh", display: "flex", alignItems: "flex-end", overflow: "hidden" }}>
+        <div style={{
+          position: "absolute", inset: 0, zIndex: 0,
+          background: "#080f12",
+          backgroundImage: "url('/assets/locations-hero.jpg')",
+          backgroundSize: "cover", backgroundPosition: "center",
+        }} />
+        <div style={{
+          position: "absolute", inset: 0, zIndex: 1,
+          background: `
+            radial-gradient(ellipse 110% 52% at 50% 0%, rgba(31,209,196,0.5) 0%, rgba(122,60,255,0.2) 38%, transparent 68%),
+            linear-gradient(180deg, rgba(10,10,12,0.1) 0%, rgba(10,10,12,0.6) 50%, rgba(10,10,12,0.97) 100%)
+          `,
+        }} />
+        <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 pb-16 pt-24" style={{ zIndex: 2 }}>
+          <p className="eyebrow mb-3">Schweizweit · 6 Standorte</p>
+          <h1
+            className="font-display font-black text-cream uppercase"
+            style={{ fontSize: "clamp(40px, 7vw, 76px)", letterSpacing: "-0.02em", lineHeight: 0.92, marginBottom: "20px" }}
+          >
+            Unsere<br />Locations.
+          </h1>
+          <p className="text-cream-muted max-w-lg" style={{ fontSize: "16px", lineHeight: 1.65, marginBottom: "28px" }}>
+            Von Zürich bis St. Gallen — überall das gleiche Premium-Erlebnis mit Ping Pong, Drinks &amp; Vibes.
+          </p>
+          <Link href="#locations" className="btn btn-pink" style={{ fontSize: "14px", padding: "12px 24px" }}>
+            Standort wählen
+          </Link>
+        </div>
       </section>
 
-      {/* Grid */}
-      <section className="px-4 sm:px-6 pb-24 max-w-7xl mx-auto">
+      {/* ══════════ LOCATIONS GRID ══════════ */}
+      <section id="locations" className="py-14 px-4 sm:px-6 max-w-7xl mx-auto">
+        <p className="eyebrow mb-2">Alle Standorte</p>
+        <h2 className="font-display font-black text-cream uppercase mb-8" style={{ fontSize: "clamp(22px, 3vw, 32px)", letterSpacing: "-0.01em" }}>
+          Wähle deine Location
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {locations.map((loc) => (
             <Link
               key={loc.slug}
               href={`/locations/${loc.slug}`}
-              className="card group relative overflow-hidden flex flex-col"
-              style={{ borderRadius: "8px" }}
+              className="group"
+              style={{ textDecoration: "none" }}
             >
-              {/* Photo */}
               <div
-                className="relative h-48 bg-surface flex-shrink-0"
                 style={{
-                  backgroundImage: `url(${loc.photo})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
+                  background: "#15161A",
+                  border: "1px solid #26282E",
+                  borderRadius: "8px",
+                  overflow: "hidden",
+                  transition: "border-color 0.2s, transform 0.2s",
                 }}
+                className="group-hover:border-white/15 group-hover:-translate-y-0.5"
               >
-                <div
-                  className="absolute inset-0"
-                  style={{ background: "linear-gradient(to bottom, transparent 40%, rgba(10,10,12,0.85))" }}
-                />
-                {loc.tag && (
-                  <span
-                    className="absolute top-3 left-3 font-display font-bold"
+                {/* Photo 3:2 */}
+                <div style={{ position: "relative", paddingBottom: "66.66%", background: "#101114" }}>
+                  <div
                     style={{
-                      fontSize: "9px",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.1em",
-                      color: "#39FF14",
-                      border: "1px solid rgba(57,255,20,0.4)",
-                      borderRadius: "4px",
-                      padding: "2px 8px",
-                      background: "rgba(57,255,20,0.1)",
+                      position: "absolute", inset: 0,
+                      backgroundImage: `url('${loc.photo}')`,
+                      backgroundSize: "cover", backgroundPosition: "center",
                     }}
-                  >
-                    {loc.tag}
-                  </span>
-                )}
-                <div className="absolute bottom-3 left-4">
-                  <p className="text-grey" style={{ fontSize: "11px" }}>{loc.city}</p>
-                  <h2
-                    className="font-display font-black text-cream uppercase group-hover:text-cream transition-colors"
-                    style={{ fontSize: "20px", letterSpacing: "-0.01em" }}
-                  >
-                    {loc.name}
-                  </h2>
-                </div>
-              </div>
-
-              {/* Info */}
-              <div className="p-5 flex flex-col gap-4 flex-1">
-                <p className="text-grey text-sm leading-relaxed">{loc.description}</p>
-
-                <div className="flex items-center justify-between mt-auto pt-3" style={{ borderTop: "1px solid #26282E" }}>
-                  <div className="flex items-center gap-3">
-                    <span className="text-cream-muted font-display font-bold" style={{ fontSize: "13px" }}>
-                      {loc.tables} Tische
-                    </span>
-                    {loc.beerPongTables && (
-                      <span className="text-grey" style={{ fontSize: "12px" }}>
-                        + {loc.beerPongTables} Beer Pong
+                  />
+                  <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, transparent 40%, rgba(10,10,12,0.7) 100%)" }} />
+                  {loc.tag && (
+                    <div style={{ position: "absolute", top: "10px", left: "10px" }}>
+                      <span
+                        className="font-display font-bold"
+                        style={{
+                          fontSize: "9px", textTransform: "uppercase", letterSpacing: "0.12em",
+                          color: "#39FF14", background: "rgba(10,10,12,0.75)",
+                          border: "1px solid rgba(57,255,20,0.5)", borderRadius: "4px", padding: "3px 8px",
+                        }}
+                      >
+                        {loc.tag}
                       </span>
-                    )}
+                    </div>
+                  )}
+                </div>
+                {/* Body */}
+                <div style={{ padding: "14px 16px 16px" }}>
+                  <div className="font-display font-black text-cream uppercase" style={{ fontSize: "18px", letterSpacing: "-0.01em", marginBottom: "4px" }}>
+                    {loc.name}
                   </div>
-                  <span
-                    className="font-display font-bold text-cream-muted group-hover:text-cream flex items-center gap-1 transition-colors"
-                    style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.06em" }}
-                  >
-                    Details
-                    <span className="group-hover:translate-x-1 transition-transform inline-block">→</span>
-                  </span>
+                  <div className="text-grey" style={{ fontSize: "12px", marginBottom: "12px" }}>{loc.address}</div>
+                  <p className="text-grey" style={{ fontSize: "13px", lineHeight: 1.55, marginBottom: "14px" }}>{loc.description}</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-cream-muted font-display font-bold" style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                      {loc.tables} Tische
+                      {loc.beerPongTables ? ` · ${loc.beerPongTables} Beer Pong` : ""}
+                    </span>
+                    <span
+                      className="font-display font-bold text-grey group-hover:text-cream transition-colors"
+                      style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.06em" }}
+                    >
+                      Details →
+                    </span>
+                  </div>
                 </div>
               </div>
             </Link>
