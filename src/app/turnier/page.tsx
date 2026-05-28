@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from "react";
 // ─── TYPES ──────────────────────────────────────────────────────────────────
 
 type Mode = "single" | "double";
+type PlayerType = "einzel" | "doppel";
 type Phase = "setup" | "bracket";
 
 interface Match {
@@ -19,10 +20,12 @@ interface Match {
 
 interface TournamentState {
   mode: Mode;
+  playerType: PlayerType;
   players: string[];
   matches: Match[];
   phase: Phase;
   champion: string | null;
+  tournamentName: string;
 }
 
 // ─── HELPERS ────────────────────────────────────────────────────────────────
@@ -253,6 +256,38 @@ function propagateWinners(matches: Match[], mode: Mode): Match[] {
   return autoAdvanceByes(updated);
 }
 
+// ─── NAME BANKS ──────────────────────────────────────────────────────────────
+
+const SINGLE_NAMES = [
+  "Spinmaster", "The Destroyer", "Backhand King", "Topspin Tyrant", "Slice Wizard",
+  "The Returner", "Smash Machine", "Net Ninja", "Rubber Baron", "Serve Assassin",
+  "Loop Lord", "Block Monster", "Speed Demon", "The Chopper", "Flick King",
+  "Forehand Fury", "Ghost Spin", "Iron Wrist", "Laser Beam", "Missile Man",
+  "No Mercy", "Penholder Pro", "Quick Draw", "Rally King", "Silent Killer",
+  "Table Terror", "Underspin Ace", "Viper Strike", "Wall Defender", "X-Factor",
+  "Zero Error", "Ace Hunter", "Ball Whisperer", "Chaos Cannon",
+];
+
+const DOUBLE_NAMES = [
+  "Smash Brothers", "The Returners", "Ping Pong Mafia", "Double Trouble",
+  "Fire & Ice", "The Terminators", "Table Sharks", "Spin Doctors",
+  "Net Force", "Ball Busters", "Slam Dunk Duo", "The Avengers",
+  "Thunder Pair", "Rubber Bandits", "Topspin Twins", "Chaos Control",
+  "Rally Wolves", "The Choppers", "Speed Demons", "Iron Fist Duo",
+  "Smash & Grab", "Loop Brothers", "Ghost Riders", "Viper Squad",
+  "Backhand Boys", "Wall Street", "Serve & Destroy", "The Classics",
+  "Zero Mercy", "Ace Duo", "Ninja Pair", "Laser Bros",
+];
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 // ─── STORAGE KEY ─────────────────────────────────────────────────────────────
 const STORAGE_KEY = "ppl-turnier-state";
 
@@ -263,6 +298,8 @@ export default function TurnierPage() {
   const [setupPlayers, setSetupPlayers] = useState<string[]>(Array(8).fill(""));
   const [playerCount, setPlayerCount] = useState(8);
   const [mode, setMode] = useState<Mode>("double");
+  const [playerType, setPlayerType] = useState<PlayerType>("einzel");
+  const [tournamentName, setTournamentName] = useState("");
   const [newPlayerName, setNewPlayerName] = useState("");
   const [activeBracket, setActiveBracket] = useState<"winners" | "losers" | "grand">("winners");
 
@@ -294,7 +331,11 @@ export default function TurnierPage() {
     if (filled.length < 2) return;
     const matches = mode === "single" ? buildSingleKO(filled) : buildDoubleKO(filled);
     const advanced = autoAdvanceByes(matches);
-    const next: TournamentState = { mode, players: filled, matches: advanced, phase: "bracket", champion: null };
+    const next: TournamentState = {
+      mode, playerType, players: filled, matches: advanced,
+      phase: "bracket", champion: null,
+      tournamentName: tournamentName.trim() || "PPL Turnier",
+    };
     save(next);
   }
 
@@ -304,6 +345,8 @@ export default function TurnierPage() {
     setSetupPlayers(Array(8).fill(""));
     setPlayerCount(8);
     setMode("double");
+    setPlayerType("einzel");
+    setTournamentName("");
   }
 
   function handleWinner(matchId: string, winner: string) {
@@ -348,6 +391,10 @@ export default function TurnierPage() {
       setNewPlayerName={setNewPlayerName}
       mode={mode}
       setMode={setMode}
+      playerType={playerType}
+      setPlayerType={setPlayerType}
+      tournamentName={tournamentName}
+      setTournamentName={setTournamentName}
       onStart={handleStart}
     />;
   }
@@ -370,7 +417,10 @@ function SetupScreen({
   playerCount, setPlayerCount,
   setupPlayers, setSetupPlayers,
   newPlayerName, setNewPlayerName,
-  mode, setMode, onStart,
+  mode, setMode,
+  playerType, setPlayerType,
+  tournamentName, setTournamentName,
+  onStart,
 }: {
   playerCount: number;
   setPlayerCount: (n: number) => void;
@@ -380,6 +430,10 @@ function SetupScreen({
   setNewPlayerName: (s: string) => void;
   mode: Mode;
   setMode: (m: Mode) => void;
+  playerType: PlayerType;
+  setPlayerType: (t: PlayerType) => void;
+  tournamentName: string;
+  setTournamentName: (n: string) => void;
   onStart: () => void;
 }) {
   const filledCount = setupPlayers.slice(0, playerCount).filter(p => p.trim()).length;
@@ -393,10 +447,8 @@ function SetupScreen({
 
   function addQuick() {
     if (!newPlayerName.trim()) return;
-    // Find first empty slot
     const idx = setupPlayers.slice(0, playerCount).findIndex(p => !p.trim());
     if (idx === -1) {
-      // Add slot if under 32
       if (playerCount < 32) {
         const next = [...setupPlayers];
         next[playerCount] = newPlayerName.trim();
@@ -407,6 +459,22 @@ function SetupScreen({
       updatePlayer(idx, newPlayerName.trim());
     }
     setNewPlayerName("");
+  }
+
+  function generateNames() {
+    const bank = shuffle(playerType === "doppel" ? DOUBLE_NAMES : SINGLE_NAMES);
+    const next = [...setupPlayers];
+    let bankIdx = 0;
+    for (let i = 0; i < playerCount; i++) {
+      if (!next[i]?.trim() && bankIdx < bank.length) {
+        next[i] = bank[bankIdx++];
+      }
+    }
+    setSetupPlayers(next);
+  }
+
+  function clearAll() {
+    setSetupPlayers(Array(32).fill(""));
   }
 
   return (
@@ -425,8 +493,45 @@ function SetupScreen({
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "20px" }}>
-        {/* Mode */}
-        <div style={{ marginBottom: "24px" }}>
+
+        {/* ── Turniername ── */}
+        <div style={{ marginBottom: "20px" }}>
+          <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#7E8088", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>Turniername</p>
+          <input
+            value={tournamentName}
+            onChange={e => setTournamentName(e.target.value)}
+            placeholder="z.B. PPL Oerlikon Cup 2025"
+            style={{
+              width: "100%", background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
+              padding: "11px 14px", color: "#F5F1E8", fontSize: "14px", outline: "none",
+              fontFamily: "var(--font-display)", fontWeight: 600,
+            }}
+          />
+        </div>
+
+        {/* ── Einzel / Doppel ── */}
+        <div style={{ marginBottom: "20px" }}>
+          <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#7E8088", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>Spielart</p>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+            {([
+              ["einzel", "Einzel", "Spieler vs. Spieler", "🧍"],
+              ["doppel", "Doppel", "Team vs. Team", "👥"],
+            ] as const).map(([val, label, desc, icon]) => (
+              <button key={val} onClick={() => setPlayerType(val)} style={{
+                background: playerType === val ? "rgba(255,0,200,0.1)" : "#15161A",
+                border: `1px solid ${playerType === val ? "#FF00C8" : "#26282E"}`,
+                borderRadius: "10px", padding: "14px", textAlign: "left", cursor: "pointer", transition: "all 0.15s",
+              }}>
+                <p style={{ fontSize: "20px", marginBottom: "6px" }}>{icon}</p>
+                <p style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "14px", color: playerType === val ? "#FF00C8" : "#F5F1E8", marginBottom: "3px" }}>{label}</p>
+                <p style={{ fontSize: "11px", color: "#7E8088" }}>{desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* ── K.O. Format ── */}
+        <div style={{ marginBottom: "20px" }}>
           <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#7E8088", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>Format</p>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
             {([["double", "Doppel K.O.", "Jeder darf einmal verlieren — PPL Standard"], ["single", "Einfaches K.O.", "Klassisches Eliminationsformat"]] as const).map(([val, label, desc]) => (
@@ -442,7 +547,7 @@ function SetupScreen({
           </div>
         </div>
 
-        {/* Player count */}
+        {/* ── Anzahl Slots ── */}
         <div style={{ marginBottom: "16px" }}>
           <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#7E8088", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>
             Anzahl Slots · <span style={{ color: "#FF00C8" }}>{filledCount} ausgefüllt</span>
@@ -460,13 +565,13 @@ function SetupScreen({
           </div>
         </div>
 
-        {/* Quick add */}
-        <div style={{ marginBottom: "16px", display: "flex", gap: "8px" }}>
+        {/* ── Quick add + Generate ── */}
+        <div style={{ marginBottom: "12px", display: "flex", gap: "8px" }}>
           <input
             value={newPlayerName}
             onChange={e => setNewPlayerName(e.target.value)}
             onKeyDown={e => e.key === "Enter" && addQuick()}
-            placeholder="Spielername eingeben..."
+            placeholder={playerType === "doppel" ? "Teamname eingeben..." : "Spielername eingeben..."}
             style={{
               flex: 1, background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
               padding: "10px 14px", color: "#F5F1E8", fontSize: "14px", outline: "none",
@@ -476,11 +581,31 @@ function SetupScreen({
           <button onClick={addQuick} style={{
             background: "#FF00C8", border: "none", borderRadius: "8px",
             padding: "10px 16px", cursor: "pointer", fontFamily: "var(--font-display)",
-            fontWeight: 700, fontSize: "13px", color: "#0A0A0C",
+            fontWeight: 700, fontSize: "13px", color: "#0A0A0C", whiteSpace: "nowrap",
           }}>+ Add</button>
         </div>
 
-        {/* Player slots */}
+        {/* Generate / Clear row */}
+        <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
+          <button onClick={generateNames} style={{
+            flex: 1, background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
+            padding: "9px 14px", cursor: "pointer", fontFamily: "var(--font-display)",
+            fontWeight: 700, fontSize: "12px", color: "#1FD1C4",
+            textTransform: "uppercase" as const, letterSpacing: "0.08em",
+          }}>
+            🎲 Namen generieren
+          </button>
+          <button onClick={clearAll} style={{
+            background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
+            padding: "9px 14px", cursor: "pointer", fontFamily: "var(--font-display)",
+            fontWeight: 700, fontSize: "12px", color: "#7E8088",
+            textTransform: "uppercase" as const, letterSpacing: "0.08em",
+          }}>
+            Leeren
+          </button>
+        </div>
+
+        {/* ── Player slots ── */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", marginBottom: "24px" }}>
           {Array.from({ length: playerCount }).map((_, i) => (
             <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px", background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", padding: "8px 10px" }}>
@@ -488,7 +613,7 @@ function SetupScreen({
               <input
                 value={setupPlayers[i] || ""}
                 onChange={e => updatePlayer(i, e.target.value)}
-                placeholder={`Spieler ${i + 1}`}
+                placeholder={playerType === "doppel" ? `Team ${i + 1}` : `Spieler ${i + 1}`}
                 style={{
                   flex: 1, background: "transparent", border: "none", outline: "none",
                   color: "#F5F1E8", fontSize: "13px", fontFamily: "var(--font-display)", fontWeight: 600,
@@ -558,20 +683,23 @@ function BracketScreen({
       {/* Header */}
       <div style={{ borderBottom: "1px solid #26282E", padding: "12px 16px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-          <div>
+          <div style={{ flex: 1, minWidth: 0, marginRight: "12px" }}>
             <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#FF00C8", letterSpacing: "0.14em", textTransform: "uppercase" }}>
-              {state.mode === "double" ? "Doppel K.O." : "Einfaches K.O."} · {state.players.length} Spieler
+              {state.mode === "double" ? "Doppel K.O." : "Einfaches K.O."} · {state.playerType === "doppel" ? "Teams" : "Spieler"}: {state.players.length}
+            </p>
+            <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "clamp(16px, 4vw, 22px)", color: "#F5F1E8", lineHeight: 1.1, marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {state.tournamentName}
             </p>
             {state.champion && (
-              <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "clamp(16px, 4vw, 22px)", color: "#FF00C8", marginTop: "2px" }}>
-                🏆 Champion: {state.champion}
+              <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "clamp(14px, 3vw, 18px)", color: "#FF00C8", marginTop: "4px" }}>
+                🏆 {state.champion}
               </p>
             )}
           </div>
           <button onClick={onReset} style={{
             background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
             padding: "8px 14px", cursor: "pointer", fontFamily: "var(--font-display)",
-            fontWeight: 700, fontSize: "11px", color: "#A8AAB2", textTransform: "uppercase", letterSpacing: "0.08em",
+            fontWeight: 700, fontSize: "11px", color: "#A8AAB2", textTransform: "uppercase", letterSpacing: "0.08em", flexShrink: 0,
           }}>Neu</button>
         </div>
 
@@ -643,6 +771,15 @@ function BracketScreen({
   );
 }
 
+// Round label helper
+function getRoundLabel(round: number, maxRound: number): string {
+  const remaining = maxRound - round;
+  if (remaining === 0) return "Final";
+  if (remaining === 1) return "Halbfinale";
+  if (remaining === 2) return "Viertelfinale";
+  return `Runde ${round}`;
+}
+
 function BracketRounds({
   rounds, matches, title, onWinner, onUndoWinner, accentColor = "#FF00C8",
 }: {
@@ -653,41 +790,91 @@ function BracketRounds({
   onUndoWinner: (id: string) => void;
   accentColor?: string;
 }) {
-  const roundLabels: Record<number, string> = {};
-  const maxRound = Math.max(...rounds);
-  rounds.forEach(r => {
-    const remaining = maxRound - r;
-    if (remaining === 0) roundLabels[r] = "Final";
-    else if (remaining === 1) roundLabels[r] = "Halbfinale";
-    else if (remaining === 2) roundLabels[r] = "Viertelfinale";
-    else roundLabels[r] = `Runde ${r}`;
-  });
+  const [activeRound, setActiveRound] = useState(rounds[0] ?? 1);
+  const maxRound = rounds.length > 0 ? Math.max(...rounds) : 1;
+
+  // Keep activeRound in sync if rounds change
+  useEffect(() => {
+    if (!rounds.includes(activeRound)) setActiveRound(rounds[0] ?? 1);
+  }, [rounds, activeRound]);
+
+  const roundMatches = matches
+    .filter(m => m.round === activeRound)
+    .sort((a, b) => a.position - b.position);
+
+  // Check if there are pending matches in this round
+  const pendingInRound = (r: number) =>
+    matches.filter(m => m.round === r && !m.winner && m.p1 && m.p2 && m.p1 !== "BYE" && m.p2 !== "BYE").length;
 
   return (
     <div>
       {title && (
-        <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: accentColor, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "12px" }}>
+        <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: accentColor, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "10px" }}>
           {title}
         </p>
       )}
-      <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-        {rounds.map(round => {
-          const roundMatches = matches.filter(m => m.round === round).sort((a, b) => a.position - b.position);
+
+      {/* Round selector tabs — horizontal scroll */}
+      <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "2px", marginBottom: "14px", WebkitOverflowScrolling: "touch" as unknown as undefined }}>
+        {rounds.map(r => {
+          const isActive = r === activeRound;
+          const pending = pendingInRound(r);
+          const allDone = matches.filter(m => m.round === r && m.p1 && m.p2 && m.p1 !== "BYE" && m.p2 !== "BYE").every(m => !!m.winner);
           return (
-            <div key={round} style={{ flex: "0 0 auto", minWidth: "200px", maxWidth: "240px" }}>
-              <p style={{
-                fontSize: "9px", fontFamily: "var(--font-display)", fontWeight: 700,
-                color: "#7E8088", letterSpacing: "0.12em", textTransform: "uppercase",
-                marginBottom: "8px", textAlign: "center",
-              }}>{roundLabels[round] || `Runde ${round}`}</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                {roundMatches.map(m => (
-                  <MatchCard key={m.id} match={m} onWinner={onWinner} onUndoWinner={onUndoWinner} accentColor={accentColor} />
-                ))}
-              </div>
-            </div>
+            <button key={r} onClick={() => setActiveRound(r)} style={{
+              flexShrink: 0,
+              background: isActive ? accentColor : "#15161A",
+              border: `1px solid ${isActive ? accentColor : allDone ? "rgba(31,209,196,0.3)" : "#26282E"}`,
+              borderRadius: "20px",
+              padding: "5px 12px",
+              cursor: "pointer",
+              fontFamily: "var(--font-display)", fontWeight: 700,
+              fontSize: "11px",
+              color: isActive ? "#0A0A0C" : allDone ? "#1FD1C4" : "#A8AAB2",
+              whiteSpace: "nowrap",
+            }}>
+              {getRoundLabel(r, maxRound)}
+              {!allDone && pending > 0 && !isActive && (
+                <span style={{ marginLeft: "5px", background: "#FF00C8", borderRadius: "8px", padding: "1px 5px", fontSize: "9px", color: "#0A0A0C" }}>{pending}</span>
+              )}
+              {allDone && !isActive && <span style={{ marginLeft: "4px" }}>✓</span>}
+            </button>
           );
         })}
+      </div>
+
+      {/* Match cards for selected round */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        {roundMatches.map(m => (
+          <MatchCard key={m.id} match={m} onWinner={onWinner} onUndoWinner={onUndoWinner} accentColor={accentColor} />
+        ))}
+        {roundMatches.length === 0 && (
+          <p style={{ color: "#7E8088", fontSize: "13px", fontFamily: "var(--font-display)", textAlign: "center", padding: "20px 0" }}>Noch keine Partien in dieser Runde.</p>
+        )}
+      </div>
+
+      {/* Navigation arrows */}
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: "16px", gap: "8px" }}>
+        <button
+          disabled={activeRound === rounds[0]}
+          onClick={() => { const idx = rounds.indexOf(activeRound); if (idx > 0) setActiveRound(rounds[idx - 1]); }}
+          style={{
+            flex: 1, background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
+            padding: "10px", cursor: activeRound === rounds[0] ? "not-allowed" : "pointer",
+            fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "12px",
+            color: activeRound === rounds[0] ? "#3A3C42" : "#A8AAB2",
+          }}
+        >← Vorherige</button>
+        <button
+          disabled={activeRound === rounds[rounds.length - 1]}
+          onClick={() => { const idx = rounds.indexOf(activeRound); if (idx < rounds.length - 1) setActiveRound(rounds[idx + 1]); }}
+          style={{
+            flex: 1, background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
+            padding: "10px", cursor: activeRound === rounds[rounds.length - 1] ? "not-allowed" : "pointer",
+            fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "12px",
+            color: activeRound === rounds[rounds.length - 1] ? "#3A3C42" : "#F5F1E8",
+          }}
+        >Nächste →</button>
       </div>
     </div>
   );
@@ -702,59 +889,68 @@ function MatchCard({
   accentColor?: string;
   isGrand?: boolean;
 }) {
-  const isBye = match.p1 === "BYE" || match.p2 === "BYE";
   const isEmpty = !match.p1 && !match.p2;
 
   return (
     <div style={{
       background: isGrand ? "rgba(255,0,200,0.05)" : "#15161A",
-      border: `1px solid ${match.winner ? accentColor + "44" : "#26282E"}`,
-      borderRadius: "10px",
+      border: `1px solid ${match.winner ? accentColor + "55" : "#26282E"}`,
+      borderRadius: "12px",
       overflow: "hidden",
-      opacity: isEmpty ? 0.4 : 1,
+      opacity: isEmpty ? 0.35 : 1,
     }}>
       {[match.p1, match.p2].map((player, idx) => {
         const isWinner = match.winner === player;
-        const isLoser = match.winner && match.winner !== player;
-        const canClick = !match.winner && player && player !== "BYE" &&
-          ((idx === 0 && match.p2 !== null) || (idx === 1 && match.p1 !== null));
+        const isLoser = !!(match.winner && match.winner !== player);
+        const otherPlayer = idx === 0 ? match.p2 : match.p1;
+        const canClick = !match.winner && player && player !== "BYE" && otherPlayer && otherPlayer !== "BYE";
 
         return (
           <div
             key={idx}
             onClick={() => canClick && onWinner(match.id, player!)}
             style={{
-              padding: "10px 12px",
+              padding: isGrand ? "16px 16px" : "12px 14px",
               borderBottom: idx === 0 ? "1px solid #26282E" : "none",
               display: "flex", alignItems: "center", justifyContent: "space-between",
-              background: isWinner ? `${accentColor}15` : "transparent",
+              background: isWinner ? `${accentColor}18` : "transparent",
               cursor: canClick ? "pointer" : "default",
-              transition: "background 0.15s",
+              minHeight: isGrand ? "54px" : "44px",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              {isWinner && <span style={{ fontSize: "12px" }}>🏆</span>}
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: 0 }}>
+              {/* Score dot */}
+              <div style={{
+                width: "8px", height: "8px", borderRadius: "50%", flexShrink: 0,
+                background: isWinner ? accentColor : isLoser ? "#26282E" : canClick ? "#34373F" : "#26282E",
+              }} />
               <span style={{
                 fontFamily: "var(--font-display)", fontWeight: isWinner ? 700 : 500,
-                fontSize: isGrand ? "15px" : "13px",
-                color: isWinner ? accentColor : isLoser ? "#7E8088" : player ? "#F5F1E8" : "#3A3C42",
+                fontSize: isGrand ? "16px" : "14px",
+                color: isWinner ? accentColor : isLoser ? "#3A3C42" : player ? "#F5F1E8" : "#3A3C42",
                 textDecoration: isLoser ? "line-through" : "none",
+                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
               }}>
-                {player || "—"}
+                {player === "BYE" ? <span style={{ color: "#3A3C42", fontSize: "12px" }}>Freilos</span> : (player || "—")}
               </span>
             </div>
+            {isWinner && <span style={{ fontSize: isGrand ? "18px" : "14px", flexShrink: 0 }}>🏆</span>}
             {canClick && (
-              <span style={{ fontSize: "10px", color: accentColor, fontFamily: "var(--font-display)", fontWeight: 700 }}>Tap ✓</span>
+              <span style={{
+                fontSize: "11px", color: accentColor, fontFamily: "var(--font-display)", fontWeight: 700,
+                flexShrink: 0, marginLeft: "8px", background: `${accentColor}18`,
+                padding: "3px 8px", borderRadius: "6px",
+              }}>Gewonnen</span>
             )}
           </div>
         );
       })}
 
       {match.winner && match.winner !== "BYE" && (
-        <div style={{ padding: "4px 12px", borderTop: "1px solid #26282E", display: "flex", justifyContent: "flex-end" }}>
+        <div style={{ padding: "6px 14px", borderTop: "1px solid #26282E", display: "flex", justifyContent: "flex-end" }}>
           <button onClick={() => onUndoWinner(match.id)} style={{
             background: "none", border: "none", cursor: "pointer",
-            fontSize: "10px", color: "#7E8088", fontFamily: "var(--font-display)", fontWeight: 600,
+            fontSize: "11px", color: "#7E8088", fontFamily: "var(--font-display)", fontWeight: 600,
           }}>↩ Rückgängig</button>
         </div>
       )}
