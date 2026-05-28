@@ -413,6 +413,46 @@ export default function TurnierPage() {
 
 // ─── SETUP SCREEN ────────────────────────────────────────────────────────────
 
+// Segmented control pill
+function SegControl<T extends string>({ options, value, onChange }: {
+  options: { val: T; label: string; sub?: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div style={{
+      display: "flex", background: "#0D0E12", borderRadius: "10px",
+      padding: "3px", border: "1px solid #1E2028", gap: "2px",
+    }}>
+      {options.map(o => (
+        <button
+          key={o.val}
+          onClick={() => onChange(o.val)}
+          style={{
+            flex: 1, border: "none", borderRadius: "8px", padding: "9px 8px",
+            cursor: "pointer", transition: "all 0.15s",
+            background: value === o.val ? "#FF00C8" : "transparent",
+            fontFamily: "var(--font-display)",
+          }}
+        >
+          <div style={{
+            fontWeight: 800, fontSize: "13px", lineHeight: 1.1,
+            color: value === o.val ? "#0A0A0C" : "#5A5C68",
+            letterSpacing: "0.02em",
+          }}>{o.label}</div>
+          {o.sub && (
+            <div style={{
+              fontSize: "10px", marginTop: "2px",
+              color: value === o.val ? "rgba(10,10,12,0.6)" : "#3A3D47",
+              fontWeight: 600,
+            }}>{o.sub}</div>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function SetupScreen({
   playerCount, setPlayerCount,
   setupPlayers, setSetupPlayers,
@@ -477,178 +517,229 @@ function SetupScreen({
     setSetupPlayers(Array(32).fill(""));
   }
 
+  // Label style for section headers
+  const labelStyle: React.CSSProperties = {
+    fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700,
+    color: "#3A3D47", letterSpacing: "0.14em", textTransform: "uppercase",
+    marginBottom: "8px",
+  };
+
   return (
-    <div style={{ minHeight: "100svh", background: "#0A0A0C", display: "flex", flexDirection: "column" }}>
-      {/* Header */}
-      <div style={{ borderBottom: "1px solid #26282E", padding: "16px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div>
-          <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#FF00C8", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "2px" }}>
-            Ping Pong Lounge
-          </p>
-          <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "clamp(22px, 5vw, 32px)", color: "#F5F1E8", textTransform: "uppercase", letterSpacing: "-0.02em", lineHeight: 1 }}>
-            Turnier Setup
-          </h1>
+    <div style={{ height: "100svh", background: "#080809", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+
+      {/* ── Hero top bar ── */}
+      <div style={{
+        padding: "20px 20px 0",
+        background: "linear-gradient(180deg, rgba(255,0,200,0.08) 0%, transparent 100%)",
+        borderBottom: "1px solid #141518",
+        flexShrink: 0,
+      }}>
+        {/* PPL wordmark row */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <div style={{
+              width: "32px", height: "32px", borderRadius: "8px",
+              background: "#FF00C8", display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="8" r="6" stroke="#0A0A0C" strokeWidth="1.8" fill="none"/>
+                <path d="M4 8h8" stroke="#0A0A0C" strokeWidth="1.5" strokeLinecap="round"/>
+                <circle cx="8" cy="8" r="2" fill="#0A0A0C"/>
+              </svg>
+            </div>
+            <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "13px", color: "#F5F1E8", letterSpacing: "0.05em", textTransform: "uppercase" }}>
+              Ping Pong Lounge
+            </span>
+          </div>
+          <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px", color: "#FF00C8", letterSpacing: "0.14em", textTransform: "uppercase" }}>
+            Turnier
+          </span>
         </div>
-        <div style={{
-          width: "40px", height: "40px", borderRadius: "10px",
-          background: "rgba(255,0,200,0.12)", border: "1px solid rgba(255,0,200,0.25)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <circle cx="10" cy="10" r="8.5" stroke="#FF00C8" strokeWidth="1.5"/>
-            <path d="M3.5 10h13M10 3.5v13" stroke="#FF00C8" strokeWidth="1.2" strokeLinecap="round" opacity="0.5"/>
-            <circle cx="10" cy="10" r="2.5" fill="#FF00C8" opacity="0.8"/>
-          </svg>
-        </div>
+
+        {/* Tournament name — hero input */}
+        <input
+          value={tournamentName}
+          onChange={e => setTournamentName(e.target.value)}
+          placeholder="Turniername eingeben…"
+          style={{
+            width: "100%", background: "transparent", border: "none", outline: "none",
+            fontFamily: "var(--font-display)", fontWeight: 900,
+            fontSize: "clamp(24px, 6vw, 36px)", color: tournamentName ? "#F5F1E8" : "#2A2C35",
+            letterSpacing: "-0.02em", lineHeight: 1.1,
+            paddingBottom: "18px",
+            caretColor: "#FF00C8",
+          }}
+        />
       </div>
 
-      <div style={{ flex: 1, overflowY: "auto", padding: "20px" }}>
+      {/* ── Scrollable config body ── */}
+      <div style={{ flex: 1, overflowY: "auto", padding: "20px 20px 0" }}>
 
-        {/* ── Turniername ── */}
-        <div style={{ marginBottom: "20px" }}>
-          <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#7E8088", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>Turniername</p>
-          <input
-            value={tournamentName}
-            onChange={e => setTournamentName(e.target.value)}
-            placeholder="z.B. PPL Oerlikon Cup 2025"
-            style={{
-              width: "100%", background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
-              padding: "11px 14px", color: "#F5F1E8", fontSize: "14px", outline: "none",
-              fontFamily: "var(--font-display)", fontWeight: 600,
-            }}
-          />
-        </div>
-
-        {/* ── Einzel / Doppel ── */}
-        <div style={{ marginBottom: "20px" }}>
-          <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#7E8088", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>Spielart</p>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-            {([
-              ["einzel", "Einzel", "Spieler vs. Spieler", "🧍"],
-              ["doppel", "Doppel", "Team vs. Team", "👥"],
-            ] as const).map(([val, label, desc, icon]) => (
-              <button key={val} onClick={() => setPlayerType(val)} style={{
-                background: playerType === val ? "rgba(255,0,200,0.1)" : "#15161A",
-                border: `1px solid ${playerType === val ? "#FF00C8" : "#26282E"}`,
-                borderRadius: "10px", padding: "14px", textAlign: "left", cursor: "pointer", transition: "all 0.15s",
-              }}>
-                <p style={{ fontSize: "20px", marginBottom: "6px" }}>{icon}</p>
-                <p style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "14px", color: playerType === val ? "#FF00C8" : "#F5F1E8", marginBottom: "3px" }}>{label}</p>
-                <p style={{ fontSize: "11px", color: "#7E8088" }}>{desc}</p>
-              </button>
-            ))}
+        {/* Spielart + Format in one row-group */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "20px" }}>
+          {/* Spielart */}
+          <div>
+            <p style={labelStyle}>Spielart</p>
+            <SegControl<PlayerType>
+              value={playerType}
+              onChange={setPlayerType}
+              options={[
+                { val: "einzel", label: "Einzel" },
+                { val: "doppel", label: "Doppel" },
+              ]}
+            />
+          </div>
+          {/* Format */}
+          <div>
+            <p style={labelStyle}>K.O. Format</p>
+            <SegControl<Mode>
+              value={mode}
+              onChange={setMode}
+              options={[
+                { val: "double", label: "Doppel", sub: "Standard" },
+                { val: "single", label: "Einfach" },
+              ]}
+            />
           </div>
         </div>
 
-        {/* ── K.O. Format ── */}
+        {/* Slots count */}
         <div style={{ marginBottom: "20px" }}>
-          <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#7E8088", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>Format</p>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-            {([["double", "Doppel K.O.", "Jeder darf einmal verlieren — PPL Standard"], ["single", "Einfaches K.O.", "Klassisches Eliminationsformat"]] as const).map(([val, label, desc]) => (
-              <button key={val} onClick={() => setMode(val)} style={{
-                background: mode === val ? "rgba(255,0,200,0.1)" : "#15161A",
-                border: `1px solid ${mode === val ? "#FF00C8" : "#26282E"}`,
-                borderRadius: "10px", padding: "14px", textAlign: "left", cursor: "pointer", transition: "all 0.15s",
-              }}>
-                <p style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "14px", color: mode === val ? "#FF00C8" : "#F5F1E8", marginBottom: "4px" }}>{label}</p>
-                <p style={{ fontSize: "12px", color: "#7E8088", lineHeight: 1.4 }}>{desc}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Anzahl Slots ── */}
-        <div style={{ marginBottom: "16px" }}>
-          <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#7E8088", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "10px" }}>
-            Anzahl Slots · <span style={{ color: "#FF00C8" }}>{filledCount} ausgefüllt</span>
-          </p>
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+          <p style={labelStyle}>Slots</p>
+          <div style={{
+            display: "flex", background: "#0D0E12", borderRadius: "10px",
+            padding: "3px", border: "1px solid #1E2028", gap: "2px",
+          }}>
             {[4, 8, 16, 32].map(n => (
               <button key={n} onClick={() => setPlayerCount(n)} style={{
-                background: playerCount === n ? "#FF00C8" : "#15161A",
-                border: `1px solid ${playerCount === n ? "#FF00C8" : "#26282E"}`,
-                borderRadius: "6px", padding: "6px 14px", cursor: "pointer",
-                fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "13px",
-                color: playerCount === n ? "#0A0A0C" : "#A8AAB2", transition: "all 0.15s",
+                flex: 1, border: "none", borderRadius: "8px", padding: "9px 4px",
+                cursor: "pointer", transition: "all 0.15s",
+                background: playerCount === n ? "#FF00C8" : "transparent",
+                fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "14px",
+                color: playerCount === n ? "#0A0A0C" : "#3A3D47",
               }}>{n}</button>
             ))}
           </div>
         </div>
 
-        {/* ── Quick add + Generate ── */}
-        <div style={{ marginBottom: "12px", display: "flex", gap: "8px" }}>
+        {/* Player list section */}
+        <div style={{ marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <p style={{ ...labelStyle, marginBottom: 0 }}>
+            {playerType === "doppel" ? "Teams" : "Spieler"} &nbsp;
+            <span style={{ color: filledCount > 0 ? "#FF00C8" : "#3A3D47" }}>{filledCount}/{playerCount}</span>
+          </p>
+          <div style={{ display: "flex", gap: "6px" }}>
+            <button onClick={generateNames} style={{
+              background: "none", border: "1px solid #1E2028", borderRadius: "6px",
+              padding: "5px 10px", cursor: "pointer",
+              fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
+              color: "#1FD1C4", letterSpacing: "0.1em", textTransform: "uppercase",
+            }}>Generieren</button>
+            <button onClick={clearAll} style={{
+              background: "none", border: "1px solid #1E2028", borderRadius: "6px",
+              padding: "5px 10px", cursor: "pointer",
+              fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
+              color: "#3A3D47", letterSpacing: "0.1em", textTransform: "uppercase",
+            }}>Leeren</button>
+          </div>
+        </div>
+
+        {/* Quick add */}
+        <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
           <input
             value={newPlayerName}
             onChange={e => setNewPlayerName(e.target.value)}
             onKeyDown={e => e.key === "Enter" && addQuick()}
-            placeholder={playerType === "doppel" ? "Teamname eingeben..." : "Spielername eingeben..."}
+            placeholder={playerType === "doppel" ? "Teamname hinzufügen…" : "Spieler hinzufügen…"}
             style={{
-              flex: 1, background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
-              padding: "10px 14px", color: "#F5F1E8", fontSize: "14px", outline: "none",
-              fontFamily: "var(--font-display)",
+              flex: 1, background: "#0D0E12", border: "1px solid #1E2028", borderRadius: "8px",
+              padding: "9px 12px", color: "#F5F1E8", fontSize: "13px", outline: "none",
+              fontFamily: "var(--font-display)", fontWeight: 600, caretColor: "#FF00C8",
             }}
           />
           <button onClick={addQuick} style={{
             background: "#FF00C8", border: "none", borderRadius: "8px",
-            padding: "10px 16px", cursor: "pointer", fontFamily: "var(--font-display)",
-            fontWeight: 700, fontSize: "13px", color: "#0A0A0C", whiteSpace: "nowrap",
-          }}>+ Add</button>
-        </div>
-
-        {/* Generate / Clear row */}
-        <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
-          <button onClick={generateNames} style={{
-            flex: 1, background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
-            padding: "9px 14px", cursor: "pointer", fontFamily: "var(--font-display)",
-            fontWeight: 700, fontSize: "12px", color: "#1FD1C4",
-            textTransform: "uppercase" as const, letterSpacing: "0.08em",
+            width: "38px", flexShrink: 0, cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center",
           }}>
-            Namen generieren
-          </button>
-          <button onClick={clearAll} style={{
-            background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
-            padding: "9px 14px", cursor: "pointer", fontFamily: "var(--font-display)",
-            fontWeight: 700, fontSize: "12px", color: "#7E8088",
-            textTransform: "uppercase" as const, letterSpacing: "0.08em",
-          }}>
-            Leeren
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 2v10M2 7h10" stroke="#0A0A0C" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
           </button>
         </div>
 
-        {/* ── Player slots ── */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", marginBottom: "24px" }}>
-          {Array.from({ length: playerCount }).map((_, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px", background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", padding: "8px 10px" }}>
-              <span style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#FF00C8", minWidth: "18px" }}>#{i + 1}</span>
-              <input
-                value={setupPlayers[i] || ""}
-                onChange={e => updatePlayer(i, e.target.value)}
-                placeholder={playerType === "doppel" ? `Team ${i + 1}` : `Spieler ${i + 1}`}
-                style={{
-                  flex: 1, background: "transparent", border: "none", outline: "none",
-                  color: "#F5F1E8", fontSize: "13px", fontFamily: "var(--font-display)", fontWeight: 600,
-                }}
-              />
-              {setupPlayers[i]?.trim() && (
-                <button onClick={() => updatePlayer(i, "")} style={{ background: "none", border: "none", cursor: "pointer", color: "#7E8088", fontSize: "12px", padding: "0" }}>✕</button>
-              )}
-            </div>
-          ))}
+        {/* Player slots list — full width rows */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "4px", paddingBottom: "100px" }}>
+          {Array.from({ length: playerCount }).map((_, i) => {
+            const filled = !!(setupPlayers[i]?.trim());
+            return (
+              <div key={i} style={{
+                display: "flex", alignItems: "center", gap: "10px",
+                background: filled ? "#0F1014" : "transparent",
+                border: `1px solid ${filled ? "#1E2028" : "#111215"}`,
+                borderRadius: "8px", padding: "9px 12px",
+                transition: "all 0.12s",
+              }}>
+                <span style={{
+                  fontSize: "11px", fontFamily: "var(--font-display)", fontWeight: 800,
+                  color: filled ? "#FF00C8" : "#252730", minWidth: "22px", textAlign: "right",
+                }}>{i + 1}</span>
+                <div style={{ width: "1px", height: "14px", background: filled ? "#1E2028" : "#151618", flexShrink: 0 }} />
+                <input
+                  value={setupPlayers[i] || ""}
+                  onChange={e => updatePlayer(i, e.target.value)}
+                  placeholder={playerType === "doppel" ? `Team ${i + 1}` : `Spieler ${i + 1}`}
+                  style={{
+                    flex: 1, background: "transparent", border: "none", outline: "none",
+                    color: "#F5F1E8", fontSize: "13px",
+                    fontFamily: "var(--font-display)", fontWeight: filled ? 700 : 400,
+                    caretColor: "#FF00C8",
+                  }}
+                />
+                {filled && (
+                  <button onClick={() => updatePlayer(i, "")} style={{
+                    background: "none", border: "none", cursor: "pointer",
+                    width: "18px", height: "18px", borderRadius: "50%",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    flexShrink: 0,
+                  }}>
+                    <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+                      <path d="M1 1l6 6M7 1L1 7" stroke="#3A3D47" strokeWidth="1.5" strokeLinecap="round"/>
+                    </svg>
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
+      </div>
 
-        {/* Start button */}
+      {/* ── Sticky bottom CTA ── */}
+      <div style={{
+        position: "absolute", bottom: 0, left: 0, right: 0,
+        padding: "12px 20px 28px",
+        background: "linear-gradient(0deg, #080809 60%, transparent 100%)",
+        pointerEvents: "none",
+      }}>
         <button
           onClick={onStart}
           disabled={!canStart}
           style={{
-            width: "100%", background: canStart ? "#FF00C8" : "#26282E",
-            border: "none", borderRadius: "10px", padding: "16px",
-            fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "16px",
-            color: canStart ? "#0A0A0C" : "#7E8088", cursor: canStart ? "pointer" : "not-allowed",
-            textTransform: "uppercase", letterSpacing: "0.06em", transition: "all 0.15s",
+            width: "100%", pointerEvents: "all",
+            background: canStart ? "#FF00C8" : "#111215",
+            border: `1px solid ${canStart ? "#FF00C8" : "#1A1C22"}`,
+            borderRadius: "12px", padding: "16px",
+            fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "15px",
+            color: canStart ? "#0A0A0C" : "#2A2C35",
+            cursor: canStart ? "pointer" : "not-allowed",
+            textTransform: "uppercase", letterSpacing: "0.08em",
+            transition: "all 0.15s",
+            boxShadow: canStart ? "0 0 24px rgba(255,0,200,0.3)" : "none",
           }}
         >
-          {canStart ? `Turnier starten — ${filledCount} Spieler` : "Mind. 2 Spieler eingeben"}
+          {canStart
+            ? `Turnier starten — ${filledCount} ${playerType === "doppel" ? "Teams" : "Spieler"}`
+            : "Mind. 2 Teilnehmer eingeben"}
         </button>
       </div>
     </div>
