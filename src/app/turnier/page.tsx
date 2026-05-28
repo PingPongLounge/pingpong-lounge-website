@@ -489,7 +489,17 @@ function SetupScreen({
             Turnier Setup
           </h1>
         </div>
-        <div style={{ fontSize: "28px" }}>🏓</div>
+        <div style={{
+          width: "40px", height: "40px", borderRadius: "10px",
+          background: "rgba(255,0,200,0.12)", border: "1px solid rgba(255,0,200,0.25)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+        }}>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="8.5" stroke="#FF00C8" strokeWidth="1.5"/>
+            <path d="M3.5 10h13M10 3.5v13" stroke="#FF00C8" strokeWidth="1.2" strokeLinecap="round" opacity="0.5"/>
+            <circle cx="10" cy="10" r="2.5" fill="#FF00C8" opacity="0.8"/>
+          </svg>
+        </div>
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "20px" }}>
@@ -593,7 +603,7 @@ function SetupScreen({
             fontWeight: 700, fontSize: "12px", color: "#1FD1C4",
             textTransform: "uppercase" as const, letterSpacing: "0.08em",
           }}>
-            🎲 Namen generieren
+            Namen generieren
           </button>
           <button onClick={clearAll} style={{
             background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
@@ -704,14 +714,40 @@ function BracketScreen({
           </div>
           {/* Action buttons */}
           <div style={{ display: "flex", gap: "6px", flexShrink: 0 }}>
-            <button onClick={() => setShowQR(true)} title="QR Code" style={{
+            {/* QR code button */}
+            <button onClick={() => setShowQR(true)} title="QR Code anzeigen" style={{
               background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
-              padding: "8px 10px", cursor: "pointer", fontSize: "16px", lineHeight: 1,
-            }}>📱</button>
+              padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="1" width="5" height="5" rx="1" stroke="#A8AAB2" strokeWidth="1.5" fill="none"/>
+                <rect x="2.5" y="2.5" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="10" y="1" width="5" height="5" rx="1" stroke="#A8AAB2" strokeWidth="1.5" fill="none"/>
+                <rect x="11.5" y="2.5" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="1" y="10" width="5" height="5" rx="1" stroke="#A8AAB2" strokeWidth="1.5" fill="none"/>
+                <rect x="2.5" y="11.5" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="10" y="10" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="14" y="10" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="10" y="14" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="14" y="14" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="10" y="7" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="7" y="1" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="7" y="4" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="7" y="7" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="7" y="10" width="2" height="2" fill="#A8AAB2"/>
+                <rect x="7" y="13" width="2" height="2" fill="#A8AAB2"/>
+              </svg>
+            </button>
+            {/* Export button */}
             <button onClick={() => setShowExport(true)} title="Resultate exportieren" style={{
               background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
-              padding: "8px 10px", cursor: "pointer", fontSize: "16px", lineHeight: 1,
-            }}>📤</button>
+              padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 2v8M5 7l3 3 3-3" stroke="#A8AAB2" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="#A8AAB2" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+            </button>
             <button onClick={onReset} style={{
               background: "#15161A", border: "1px solid #26282E", borderRadius: "8px",
               padding: "8px 12px", cursor: "pointer", fontFamily: "var(--font-display)",
@@ -759,6 +795,7 @@ function BracketScreen({
             title={isDouble ? "Winners Bracket" : undefined}
             onWinner={onWinner}
             onUndoWinner={onUndoWinner}
+            players={state.players}
           />
         )}
         {activeBracket === "losers" && isDouble && lMatches.length > 0 && (
@@ -768,7 +805,8 @@ function BracketScreen({
             title="Losers Bracket"
             onWinner={onWinner}
             onUndoWinner={onUndoWinner}
-            accentColor="#FF9F2E"
+            accentColor="#1FD1C4"
+            players={state.players}
           />
         )}
         {activeBracket === "grand" && isDouble && (
@@ -788,40 +826,168 @@ function BracketScreen({
   );
 }
 
-// ─── BRACKET TREE CONSTANTS ──────────────────────────────────────────────────
-const CARD_W = 148;
-const CARD_H = 76; // 2 rows × 38px
-const VERT_GAP = 10;
-const COL_GAP = 44; // space between columns for connector SVG lines
-const COL_W = CARD_W + COL_GAP;
+// ─── WTT-STYLE BRACKET CONSTANTS ────────────────────────────────────────────
+const CW = 192;   // card width
+const CH = 86;    // card height (2 rows × 43px)
+const VG = 20;    // vertical gap between cards in same round
+const HG = 60;    // horizontal gap (connector space)
+const COL_STEP = CW + HG;
+const HEADER_H = 32; // space above cards for round header
 
-function getRoundLabel(round: number, maxRound: number): string {
-  const remaining = maxRound - round;
-  if (remaining === 0) return "Final";
-  if (remaining === 1) return "Halbfinale";
-  if (remaining === 2) return "Viertelfinale";
-  return `R${round}`;
+const ROUND_NAMES: Record<number, string> = {
+  0: "Final", 1: "Halbfinale", 2: "Viertelfinale", 3: "Achtelfinale",
+};
+function roundLabel(round: number, maxRound: number): string {
+  const dist = maxRound - round;
+  return ROUND_NAMES[dist] ?? `Runde ${round}`;
 }
 
-// Calculate total height based on round-1 match count
-function bracketHeight(numR1: number): number {
-  return numR1 * (CARD_H + VERT_GAP);
+// Slot math — all based on round-1 slot height for perfect alignment
+function slotH(numR1: number): number { return CH + VG; }
+function totalBracketH(numR1: number): number { return numR1 * slotH(numR1); }
+function cY(numR1: number, numInRound: number, pos: number): number {
+  const sh = slotH(numR1);
+  const groupH = (numR1 / numInRound) * sh;
+  return pos * groupH + groupH / 2;
+}
+function cTop(numR1: number, numInRound: number, pos: number): number {
+  return cY(numR1, numInRound, pos) - CH / 2;
 }
 
-// Vertical center of a match given the total height and how many matches are in that round
-function matchCenterY(totalH: number, numInRound: number, position: number): number {
-  const slotH = totalH / numInRound;
-  return position * slotH + slotH / 2;
+// ─── WTT MATCH CARD ──────────────────────────────────────────────────────────
+
+function MatchCard({
+  match, onWinner, onUndoWinner, accentColor = "#FF00C8",
+  isGrand = false, seedMap = {},
+}: {
+  match: Match;
+  onWinner: (id: string, w: string) => void;
+  onUndoWinner: (id: string) => void;
+  accentColor?: string;
+  isGrand?: boolean;
+  seedMap?: Record<string, number>;
+}) {
+  const isEmpty = !match.p1 && !match.p2;
+  const ROW_H = isGrand ? 52 : 43;
+  const cardH = ROW_H * 2;
+
+  return (
+    <div style={{
+      width: isGrand ? "100%" : `${CW}px`,
+      background: "#111217",
+      border: `1px solid ${match.winner ? accentColor + "44" : "#23252C"}`,
+      borderRadius: "7px",
+      overflow: "hidden",
+      opacity: isEmpty ? 0.3 : 1,
+      boxShadow: match.winner ? `0 0 0 1px ${accentColor}22` : "none",
+    }}>
+      {([match.p1, match.p2] as (string | null)[]).map((player, idx) => {
+        const isWinner = !!(match.winner && match.winner === player);
+        const isLoser  = !!(match.winner && match.winner !== player && player !== null);
+        const other    = idx === 0 ? match.p2 : match.p1;
+        const canClick = !match.winner && !!player && player !== "BYE" && !!other && other !== "BYE";
+        const seed     = player && seedMap[player] ? seedMap[player] : null;
+        const isBye    = player === "BYE";
+
+        return (
+          <div
+            key={idx}
+            onClick={() => canClick && onWinner(match.id, player!)}
+            style={{
+              height: `${ROW_H}px`,
+              display: "flex", alignItems: "center",
+              borderBottom: idx === 0 ? `1px solid #1E2028` : "none",
+              background: isWinner ? `${accentColor}14` : "transparent",
+              cursor: canClick ? "pointer" : "default",
+              position: "relative",
+              overflow: "hidden",
+              transition: "background 0.12s",
+            }}
+          >
+            {/* Winner accent bar */}
+            {isWinner && (
+              <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "3px", background: accentColor }} />
+            )}
+
+            {/* Seed pill */}
+            <div style={{
+              width: "34px", flexShrink: 0,
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              {seed ? (
+                <span style={{
+                  fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700,
+                  color: isWinner ? accentColor : "#3A3D47",
+                  background: isWinner ? `${accentColor}18` : "#1A1C22",
+                  borderRadius: "4px", padding: "1px 5px",
+                  lineHeight: 1.6,
+                }}>{seed}</span>
+              ) : (
+                <span style={{ width: "4px", height: "4px", borderRadius: "50%", background: "#2A2C35", display: "block" }} />
+              )}
+            </div>
+
+            {/* Player name */}
+            <span style={{
+              flex: 1, minWidth: 0,
+              fontFamily: "var(--font-display)",
+              fontWeight: isWinner ? 700 : 400,
+              fontSize: isGrand ? "16px" : "13px",
+              color: isBye ? "#2A2C35" : isWinner ? "#FFFFFF" : isLoser ? "#2E3039" : player ? "#C2C4CE" : "#2A2C35",
+              overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+              textDecoration: isLoser ? "line-through" : "none",
+              letterSpacing: isWinner ? "0.01em" : "0",
+              paddingRight: "6px",
+            }}>
+              {isBye ? "—" : player ?? "TBD"}
+            </span>
+
+            {/* Right action area */}
+            <div style={{ width: "36px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {isWinner && (
+                <svg viewBox="0 0 14 14" width="14" height="14">
+                  <circle cx="7" cy="7" r="7" fill={accentColor} />
+                  <path d="M4 7l2 2 4-4" stroke="#000" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                </svg>
+              )}
+              {canClick && (
+                <div style={{
+                  width: "28px", height: "20px", borderRadius: "4px",
+                  background: `${accentColor}22`, border: `1px solid ${accentColor}44`,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                }}>
+                  <span style={{ fontSize: "9px", color: accentColor, fontFamily: "var(--font-display)", fontWeight: 700 }}>WIN</span>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Undo bar */}
+      {match.winner && match.winner !== "BYE" && (
+        <div style={{
+          height: "20px", borderTop: `1px solid #1A1C22`,
+          display: "flex", alignItems: "center", justifyContent: "flex-end",
+          paddingRight: "10px", background: "#0D0E12",
+        }}>
+          <button onClick={() => onUndoWinner(match.id)} style={{
+            background: "none", border: "none", cursor: "pointer",
+            fontSize: "10px", color: "#3A3D47", fontFamily: "var(--font-display)", fontWeight: 600,
+            display: "flex", alignItems: "center", gap: "3px",
+          }}>
+            <span style={{ fontSize: "11px" }}>↩</span> Rückgängig
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
-function matchTopY(totalH: number, numInRound: number, position: number): number {
-  return matchCenterY(totalH, numInRound, position) - CARD_H / 2;
-}
-
-// ─── BRACKET TREE VISUAL ─────────────────────────────────────────────────────
+// ─── WTT BRACKET TREE ────────────────────────────────────────────────────────
 
 function BracketRounds({
-  rounds, matches, title, onWinner, onUndoWinner, accentColor = "#FF00C8",
+  rounds, matches, title, onWinner, onUndoWinner, accentColor = "#FF00C8", players = [],
 }: {
   rounds: number[];
   matches: Match[];
@@ -829,81 +995,129 @@ function BracketRounds({
   onWinner: (id: string, w: string) => void;
   onUndoWinner: (id: string) => void;
   accentColor?: string;
+  players?: string[];
 }) {
   if (rounds.length === 0) return null;
   const maxRound = Math.max(...rounds);
   const numR1 = matches.filter(m => m.round === rounds[0]).length;
-  const totalH = bracketHeight(numR1);
-  const totalW = rounds.length * COL_W - COL_GAP; // last col has no right gap
+  const tH = totalBracketH(numR1);
+  const tW = rounds.length * COL_STEP - HG;
+
+  // Seed map: player → seed number (1-based position in original players list)
+  const seedMap: Record<string, number> = {};
+  players.forEach((p, i) => { seedMap[p] = i + 1; });
 
   return (
     <div>
       {title && (
-        <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: accentColor, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "12px" }}>
-          {title}
-        </p>
+        <p style={{
+          fontSize: "11px", fontFamily: "var(--font-display)", fontWeight: 700,
+          color: accentColor, letterSpacing: "0.14em", textTransform: "uppercase",
+          marginBottom: "16px",
+        }}>{title}</p>
       )}
 
-      {/* Scrollable bracket container */}
-      <div style={{ overflowX: "auto", overflowY: "visible", paddingBottom: "16px", WebkitOverflowScrolling: "touch" as unknown as undefined }}>
-        <div style={{ position: "relative", height: totalH, width: totalW, minWidth: totalW }}>
+      <div style={{ overflowX: "auto", paddingBottom: "20px", paddingTop: `${HEADER_H}px`, cursor: "grab" }}>
+        <div style={{ position: "relative", height: tH, width: tW, minWidth: tW }}>
 
-          {/* ── SVG connector lines ── */}
+          {/* ── SVG: connector lines (WTT bracket style) ── */}
           <svg
             style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "visible" }}
-            width={totalW} height={totalH}
+            width={tW} height={tH}
           >
+            <defs>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="2" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+
             {rounds.slice(0, -1).map((round, rIdx) => {
               const nextRound = rounds[rIdx + 1];
-              const roundMs = matches.filter(m => m.round === round).sort((a, b) => a.position - b.position);
-              const numCur = roundMs.length;
+              const numCur  = matches.filter(m => m.round === round).length;
               const numNext = matches.filter(m => m.round === nextRound).length;
-              const colX = rIdx * COL_W;
+              const colX    = rIdx * COL_STEP;
+              const xOut    = colX + CW;         // right edge of card
+              const xMid   = xOut + HG * 0.42;  // vertical bracket line x
+              const xIn    = colX + COL_STEP;    // left edge of next card
 
-              return roundMs.map(m => {
-                const cy = matchCenterY(totalH, numCur, m.position);
-                const x1 = colX + CARD_W;
-                const nextPos = Math.floor(m.position / 2);
-                const nextCy = matchCenterY(totalH, numNext, nextPos);
-                const x2 = colX + COL_W;
-                const midX = x1 + COL_GAP / 2;
+              // Draw per-output-match (pair bracket shape)
+              return Array.from({ length: numNext }).map((_, outIdx) => {
+                const inTop = outIdx * 2;
+                const inBot = outIdx * 2 + 1;
 
-                // Highlight if winner
-                const isWinnerPath = !!m.winner && m.winner !== "BYE";
-                const lineColor = isWinnerPath ? accentColor + "99" : "#2A2C32";
-                const lineW = isWinnerPath ? 2 : 1.5;
+                const cyTop = cY(numR1, numCur, inTop);
+                const cyBot = cY(numR1, numCur, inBot);
+                const cyOut = cY(numR1, numNext, outIdx);
+
+                // Check if winners exist on each feed
+                const mTop = matches.find(m => m.round === round && m.position === inTop);
+                const mBot = matches.find(m => m.round === round && m.position === inBot);
+                const topWon = !!(mTop?.winner && mTop.winner !== "BYE");
+                const botWon = !!(mBot?.winner && mBot.winner !== "BYE");
+
+                const baseColor = "#222430";
+                const activeColor = accentColor + "88";
 
                 return (
-                  <path
-                    key={m.id}
-                    d={`M ${x1} ${cy} H ${midX} V ${nextCy} H ${x2}`}
-                    stroke={lineColor}
-                    strokeWidth={lineW}
-                    fill="none"
-                    strokeLinecap="round"
-                  />
+                  <g key={`conn-${round}-${outIdx}`}>
+                    {/* Top feed horizontal */}
+                    <line x1={xOut} y1={cyTop} x2={xMid} y2={cyTop}
+                      stroke={topWon ? activeColor : baseColor} strokeWidth={topWon ? 2 : 1.5} />
+                    {/* Bottom feed horizontal */}
+                    <line x1={xOut} y1={cyBot} x2={xMid} y2={cyBot}
+                      stroke={botWon ? activeColor : baseColor} strokeWidth={botWon ? 2 : 1.5} />
+                    {/* Vertical bracket bar */}
+                    <line x1={xMid} y1={cyTop} x2={xMid} y2={cyBot}
+                      stroke={baseColor} strokeWidth={1.5} />
+                    {/* Output horizontal to next card */}
+                    <line x1={xMid} y1={cyOut} x2={xIn} y2={cyOut}
+                      stroke={(topWon || botWon) ? activeColor : baseColor}
+                      strokeWidth={(topWon || botWon) ? 2 : 1.5} />
+
+                    {/* Bracket join dot */}
+                    <circle cx={xMid} cy={cyOut} r="3"
+                      fill={(topWon || botWon) ? accentColor : "#222430"}
+                      stroke={(topWon || botWon) ? accentColor : "#2A2C35"}
+                      strokeWidth="1" />
+                  </g>
                 );
               });
             })}
           </svg>
 
-          {/* ── Round headers ── */}
-          {rounds.map((round, rIdx) => (
-            <div key={`header-${round}`} style={{
-              position: "absolute",
-              left: rIdx * COL_W,
-              top: -22,
-              width: CARD_W,
-              textAlign: "center",
-            }}>
-              <span style={{
-                fontSize: "9px", fontFamily: "var(--font-display)", fontWeight: 700,
-                color: accentColor + "88", letterSpacing: "0.12em", textTransform: "uppercase",
+          {/* ── Round headers (above bracket) ── */}
+          {rounds.map((round, rIdx) => {
+            const numInRound = matches.filter(m => m.round === round).length;
+            const doneInRound = matches.filter(m => m.round === round && m.winner && m.winner !== "BYE").length;
+            const allDone = doneInRound === numInRound;
+            return (
+              <div key={`hdr-${round}`} style={{
+                position: "absolute",
+                left: rIdx * COL_STEP,
+                top: -HEADER_H,
+                width: CW,
+                textAlign: "center",
               }}>
-                {getRoundLabel(round, maxRound)}
-              </span>
-            </div>
-          ))}
+                <div style={{
+                  display: "inline-flex", alignItems: "center", gap: "6px",
+                  background: allDone ? `${accentColor}18` : "#15161A",
+                  border: `1px solid ${allDone ? accentColor + "44" : "#1E2028"}`,
+                  borderRadius: "20px",
+                  padding: "3px 12px",
+                }}>
+                  <span style={{
+                    fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700,
+                    color: allDone ? accentColor : "#5A5C68",
+                    letterSpacing: "0.12em", textTransform: "uppercase",
+                  }}>
+                    {roundLabel(round, maxRound)}
+                  </span>
+                  {allDone && <span style={{ fontSize: "10px", color: accentColor }}>✓</span>}
+                </div>
+              </div>
+            );
+          })}
 
           {/* ── Match cards ── */}
           {rounds.map((round, rIdx) => {
@@ -912,120 +1126,24 @@ function BracketRounds({
               .filter(m => m.round === round)
               .sort((a, b) => a.position - b.position)
               .map(m => (
-                <div
-                  key={m.id}
-                  style={{
-                    position: "absolute",
-                    left: rIdx * COL_W,
-                    top: matchTopY(totalH, numInRound, m.position),
-                    width: CARD_W,
-                  }}
-                >
+                <div key={m.id} style={{
+                  position: "absolute",
+                  left: rIdx * COL_STEP,
+                  top: cTop(numR1, numInRound, m.position),
+                  width: CW,
+                }}>
                   <MatchCard
                     match={m}
                     onWinner={onWinner}
                     onUndoWinner={onUndoWinner}
                     accentColor={accentColor}
-                    compact
+                    seedMap={seedMap}
                   />
                 </div>
               ));
           })}
         </div>
       </div>
-    </div>
-  );
-}
-
-function MatchCard({
-  match, onWinner, onUndoWinner, accentColor = "#FF00C8", isGrand = false, compact = false,
-}: {
-  match: Match;
-  onWinner: (id: string, w: string) => void;
-  onUndoWinner: (id: string) => void;
-  accentColor?: string;
-  isGrand?: boolean;
-  compact?: boolean;
-}) {
-  const isEmpty = !match.p1 && !match.p2;
-  const rowH = compact ? 38 : isGrand ? 48 : 42;
-  const fontSize = compact ? "12px" : isGrand ? "16px" : "14px";
-  const padH = compact ? "8px" : "12px";
-  const padV = compact ? "6px" : isGrand ? "14px" : "10px";
-
-  return (
-    <div style={{
-      background: isGrand ? "rgba(255,0,200,0.05)" : "#15161A",
-      border: `1px solid ${match.winner ? accentColor + "55" : "#26282E"}`,
-      borderRadius: compact ? "8px" : "12px",
-      overflow: "hidden",
-      opacity: isEmpty ? 0.35 : 1,
-    }}>
-      {[match.p1, match.p2].map((player, idx) => {
-        const isWinner = match.winner === player;
-        const isLoser = !!(match.winner && match.winner !== player);
-        const otherPlayer = idx === 0 ? match.p2 : match.p1;
-        const canClick = !match.winner && player && player !== "BYE" && otherPlayer && otherPlayer !== "BYE";
-
-        return (
-          <div
-            key={idx}
-            onClick={() => canClick && onWinner(match.id, player!)}
-            style={{
-              padding: `${padV} ${padH}`,
-              height: `${rowH}px`,
-              borderBottom: idx === 0 ? "1px solid #26282E" : "none",
-              display: "flex", alignItems: "center", justifyContent: "space-between",
-              background: isWinner ? `${accentColor}18` : "transparent",
-              cursor: canClick ? "pointer" : "default",
-              boxSizing: "border-box",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "7px", flex: 1, minWidth: 0 }}>
-              <div style={{
-                width: compact ? "6px" : "8px", height: compact ? "6px" : "8px",
-                borderRadius: "50%", flexShrink: 0,
-                background: isWinner ? accentColor : isLoser ? "#26282E" : canClick ? "#34373F" : "#26282E",
-              }} />
-              <span style={{
-                fontFamily: "var(--font-display)", fontWeight: isWinner ? 700 : 500,
-                fontSize,
-                color: isWinner ? accentColor : isLoser ? "#3A3C42" : player ? "#F5F1E8" : "#3A3C42",
-                textDecoration: isLoser ? "line-through" : "none",
-                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-              }}>
-                {player === "BYE" ? <span style={{ color: "#3A3C42", fontSize: "11px" }}>Freilos</span> : (player || "—")}
-              </span>
-            </div>
-            {isWinner && !compact && <span style={{ fontSize: isGrand ? "18px" : "13px", flexShrink: 0 }}>🏆</span>}
-            {isWinner && compact && <span style={{ fontSize: "10px", color: accentColor, flexShrink: 0 }}>✓</span>}
-            {canClick && !compact && (
-              <span style={{
-                fontSize: "11px", color: accentColor, fontFamily: "var(--font-display)", fontWeight: 700,
-                flexShrink: 0, marginLeft: "6px", background: `${accentColor}18`,
-                padding: "2px 7px", borderRadius: "5px",
-              }}>Win</span>
-            )}
-          </div>
-        );
-      })}
-
-      {match.winner && match.winner !== "BYE" && !compact && (
-        <div style={{ padding: "4px 12px", borderTop: "1px solid #26282E", display: "flex", justifyContent: "flex-end" }}>
-          <button onClick={() => onUndoWinner(match.id)} style={{
-            background: "none", border: "none", cursor: "pointer",
-            fontSize: "11px", color: "#7E8088", fontFamily: "var(--font-display)", fontWeight: 600,
-          }}>↩ Rückgängig</button>
-        </div>
-      )}
-      {match.winner && match.winner !== "BYE" && compact && (
-        <div style={{ padding: "2px 8px", borderTop: "1px solid #1A1C20", display: "flex", justifyContent: "flex-end" }}>
-          <button onClick={() => onUndoWinner(match.id)} style={{
-            background: "none", border: "none", cursor: "pointer",
-            fontSize: "9px", color: "#3A3C42", fontFamily: "var(--font-display)", fontWeight: 600,
-          }}>↩</button>
-        </div>
-      )}
     </div>
   );
 }
