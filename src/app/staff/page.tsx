@@ -21,6 +21,8 @@ async function sendLoginNotification(name: string) {
         user_id:         EMAILJS_PUBLIC_KEY,
         template_params: {
           staff_name: name,
+          name:       name,
+          email:      "noreply@pingponglounge.ch",
           login_date: new Date().toLocaleDateString("de-CH", { day: "2-digit", month: "2-digit", year: "numeric" }),
           login_time: new Date().toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" }),
         },
