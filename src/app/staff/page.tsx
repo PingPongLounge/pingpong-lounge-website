@@ -35,6 +35,10 @@ const nav = [
 
 const allItems = nav.flatMap(g => g.items);
 
+const styles = {
+  body: { fontSize: "15px", lineHeight: 1.65, color: "#A8AAB2", marginBottom: "4px" } as React.CSSProperties,
+};
+
 // ─── CONTENT ────────────────────────────────────────────────────────────────
 
 const content: Record<string, React.ReactNode> = {
@@ -313,10 +317,6 @@ function ChecklistBlock({ id, items }: { id: string; items: string[] }) {
     </div>
   );
 }
-
-const styles = {
-  body: { fontSize: "15px", lineHeight: 1.65, color: "#A8AAB2", marginBottom: "4px" } as React.CSSProperties,
-};
 
 // ─── MAIN ───────────────────────────────────────────────────────────────────
 
