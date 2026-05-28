@@ -415,7 +415,7 @@ export default function TurnierPage() {
 
 // Segmented control pill
 function SegControl<T extends string>({ options, value, onChange }: {
-  options: { val: T; label: string; sub?: string }[];
+  options: { val: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
 }) {
@@ -429,25 +429,15 @@ function SegControl<T extends string>({ options, value, onChange }: {
           key={o.val}
           onClick={() => onChange(o.val)}
           style={{
-            flex: 1, border: "none", borderRadius: "7px", padding: "7px 6px",
+            flex: 1, border: "none", borderRadius: "7px", padding: "9px 8px",
             cursor: "pointer", transition: "all 0.15s",
             background: value === o.val ? "#FF00C8" : "transparent",
             fontFamily: "var(--font-display)",
-          }}
-        >
-          <div style={{
-            fontWeight: 800, fontSize: "15px", lineHeight: 1.1,
+            fontWeight: 800, fontSize: "14px",
             color: value === o.val ? "#0A0A0C" : "#FFFFFF",
             letterSpacing: "0.01em",
-          }}>{o.label}</div>
-          {o.sub && (
-            <div style={{
-              fontSize: "11px", marginTop: "3px",
-              color: value === o.val ? "rgba(10,10,12,0.65)" : "#7E8088",
-              fontWeight: 600,
-            }}>{o.sub}</div>
-          )}
-        </button>
+          }}
+        >{o.label}</button>
       ))}
     </div>
   );
@@ -517,12 +507,31 @@ function SetupScreen({
     setSetupPlayers(Array(32).fill(""));
   }
 
-  // Label style for section headers
+  // Section heading style — League Spartan extra bold
   const labelStyle: React.CSSProperties = {
-    fontSize: "11px", fontFamily: "var(--font-display)", fontWeight: 700,
-    color: "#A8AAB2", letterSpacing: "0.12em", textTransform: "uppercase",
-    marginBottom: "8px",
+    fontSize: "18px", fontFamily: "var(--font-display)", fontWeight: 900,
+    color: "#FFFFFF", letterSpacing: "-0.01em",
+    marginBottom: "3px", lineHeight: 1.1,
   };
+  // Section sub-description style
+  const descStyle: React.CSSProperties = {
+    fontSize: "12px", fontFamily: "var(--font-display)", fontWeight: 500,
+    color: "#7E8088", marginBottom: "10px", lineHeight: 1.4,
+  };
+
+  const spielartDesc = playerType === "einzel"
+    ? "Jeder Spieler tritt alleine an — 1 vs. 1"
+    : "Zwei Spieler bilden ein Team — 2 vs. 2";
+  const formatDesc = mode === "double"
+    ? "Jeder darf einmal verlieren. PPL Standard."
+    : "Eine Niederlage und du bist raus.";
+  const slotsDesc = playerCount === 4
+    ? "Mini-Turnier, ideal für kleine Gruppen"
+    : playerCount === 8
+    ? "Klassisches Format, 3–4 Runden"
+    : playerCount === 16
+    ? "Grosses Turnier, bis zu 4 Runden"
+    : "Mega-Turnier — max. 32 Teilnehmer";
 
   return (
     <div style={{ height: "100svh", background: "#0A0A0C", display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -623,45 +632,48 @@ function SetupScreen({
         {/* Form card */}
         <div style={{ padding: "16px 16px 0" }}>
 
-          {/* Row 1: Spielart + Format */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "8px" }}>
-            <div>
-              <p style={labelStyle}>Spielart</p>
-              <SegControl<PlayerType>
-                value={playerType}
-                onChange={setPlayerType}
-                options={[
-                  { val: "einzel", label: "Einzel" },
-                  { val: "doppel", label: "Doppel" },
-                ]}
-              />
-            </div>
-            <div>
-              <p style={labelStyle}>Format</p>
-              <SegControl<Mode>
-                value={mode}
-                onChange={setMode}
-                options={[
-                  { val: "double", label: "Doppel KO" },
-                  { val: "single", label: "Einfach KO" },
-                ]}
-              />
-            </div>
+          {/* ── Spielart ── */}
+          <div style={{ marginBottom: "18px" }}>
+            <p style={labelStyle}>Spielart</p>
+            <p style={descStyle}>{spielartDesc}</p>
+            <SegControl<PlayerType>
+              value={playerType}
+              onChange={setPlayerType}
+              options={[
+                { val: "einzel", label: "Einzel" },
+                { val: "doppel", label: "Doppel" },
+              ]}
+            />
           </div>
 
-          {/* Row 2: Slots */}
-          <div style={{ marginBottom: "12px" }}>
-            <p style={labelStyle}>Slots</p>
+          {/* ── Format ── */}
+          <div style={{ marginBottom: "18px" }}>
+            <p style={labelStyle}>Format</p>
+            <p style={descStyle}>{formatDesc}</p>
+            <SegControl<Mode>
+              value={mode}
+              onChange={setMode}
+              options={[
+                { val: "double", label: "Doppel K.O." },
+                { val: "single", label: "Einfach K.O." },
+              ]}
+            />
+          </div>
+
+          {/* ── Slots ── */}
+          <div style={{ marginBottom: "18px" }}>
+            <p style={labelStyle}>Anzahl Spieler</p>
+            <p style={descStyle}>{slotsDesc}</p>
             <div style={{
-              display: "flex", background: "#0D0E12", borderRadius: "8px",
-              padding: "2px", border: "1px solid #1E2028", gap: "2px",
+              display: "flex", background: "#0D0E12", borderRadius: "10px",
+              padding: "3px", border: "1px solid #1E2028", gap: "2px",
             }}>
               {[4, 8, 16, 32].map(n => (
                 <button key={n} onClick={() => setPlayerCount(n)} style={{
-                  flex: 1, border: "none", borderRadius: "6px", padding: "7px 4px",
+                  flex: 1, border: "none", borderRadius: "7px", padding: "9px 4px",
                   cursor: "pointer", transition: "all 0.15s",
                   background: playerCount === n ? "#FF00C8" : "transparent",
-                  fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "14px",
+                  fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "16px",
                   color: playerCount === n ? "#0A0A0C" : "#FFFFFF",
                 }}>{n}</button>
               ))}
@@ -669,27 +681,36 @@ function SetupScreen({
           </div>
 
           {/* Divider */}
-          <div style={{ height: "1px", background: "#1A1C22", marginBottom: "12px" }} />
+          <div style={{ height: "1px", background: "#1A1C22", marginBottom: "14px" }} />
 
           {/* Player list header */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-            <p style={{ ...labelStyle, marginBottom: 0 }}>
-              {playerType === "doppel" ? "Teams" : "Spieler"}{" "}
-              <span style={{ color: filledCount > 0 ? "#FF00C8" : "#5A5C68" }}>{filledCount}/{playerCount}</span>
-            </p>
-            <div style={{ display: "flex", gap: "5px" }}>
-              <button onClick={generateNames} style={{
-                background: "rgba(31,209,196,0.08)", border: "1px solid rgba(31,209,196,0.2)",
-                borderRadius: "5px", padding: "4px 9px", cursor: "pointer",
-                fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
-                color: "#1FD1C4", letterSpacing: "0.08em", textTransform: "uppercase",
-              }}>Generieren</button>
-              <button onClick={clearAll} style={{
-                background: "none", border: "1px solid #1E2028",
-                borderRadius: "5px", padding: "4px 9px", cursor: "pointer",
-                fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
-                color: "#7E8088", letterSpacing: "0.08em", textTransform: "uppercase",
-              }}>Leeren</button>
+          <div style={{ marginBottom: "10px" }}>
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+              <div>
+                <p style={labelStyle}>
+                  {playerType === "doppel" ? "Teams" : "Spieler"}{" "}
+                  <span style={{ color: filledCount > 0 ? "#FF00C8" : "#3A3D47", fontSize: "16px" }}>
+                    {filledCount}/{playerCount}
+                  </span>
+                </p>
+                <p style={descStyle}>
+                  {playerType === "doppel" ? "Teamnamen eingeben oder generieren" : "Spielernamen eingeben oder generieren"}
+                </p>
+              </div>
+              <div style={{ display: "flex", gap: "5px", marginTop: "2px" }}>
+                <button onClick={generateNames} style={{
+                  background: "rgba(31,209,196,0.08)", border: "1px solid rgba(31,209,196,0.2)",
+                  borderRadius: "5px", padding: "5px 10px", cursor: "pointer",
+                  fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
+                  color: "#1FD1C4", letterSpacing: "0.08em", textTransform: "uppercase",
+                }}>Generieren</button>
+                <button onClick={clearAll} style={{
+                  background: "none", border: "1px solid #1E2028",
+                  borderRadius: "5px", padding: "5px 10px", cursor: "pointer",
+                  fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
+                  color: "#7E8088", letterSpacing: "0.08em", textTransform: "uppercase",
+                }}>Leeren</button>
+              </div>
             </div>
           </div>
 
