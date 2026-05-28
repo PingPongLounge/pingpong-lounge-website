@@ -17,7 +17,19 @@ export default function Home() {
         className="relative flex flex-col justify-end overflow-hidden"
         style={{ minHeight: "86vh" }}
       >
-        {/* Background gradient (video placeholder) */}
+        {/* Video background — shows when hero.mp4 is in /public */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover z-0"
+          style={{ opacity: 0.55 }}
+        >
+          <source src="/hero.mp4" type="video/mp4" />
+        </video>
+
+        {/* Gradient overlay (also serves as fallback when no video) */}
         <div
           className="absolute inset-0 z-0"
           style={{
@@ -87,12 +99,12 @@ export default function Home() {
           position: "relative",
           minHeight: "90vh",
           display: "flex",
-          alignItems: "stretch",
+          alignItems: "flex-end",
           overflow: "hidden",
           borderBottom: "1px solid #26282E",
         }}
       >
-        {/* Background image + fallback gradient */}
+        {/* Background image */}
         <div
           style={{
             position: "absolute",
@@ -105,7 +117,7 @@ export default function Home() {
           }}
         />
 
-        {/* Mood overlay — left-side gradient */}
+        {/* Left-side gradient overlay */}
         <div
           style={{
             position: "absolute",
@@ -113,33 +125,98 @@ export default function Home() {
             zIndex: 1,
             background: `
               radial-gradient(ellipse 110% 52% at 50% 0%, rgba(122,60,255,0.45) 0%, rgba(255,0,200,0.18) 38%, transparent 68%),
-              linear-gradient(90deg, rgba(10,10,12,0.98) 0%, rgba(10,10,12,0.8) 50%, rgba(10,10,12,0.3) 100%)
+              linear-gradient(90deg, rgba(10,10,12,0.98) 0%, rgba(10,10,12,0.82) 45%, rgba(10,10,12,0.35) 100%)
             `,
           }}
         />
 
         {/* Content */}
         <div
-          className="relative w-full flex flex-col justify-end"
-          style={{
-            zIndex: 2,
-            padding: "36px 24px 48px",
-          }}
+          className="relative w-full max-w-7xl mx-auto"
+          style={{ zIndex: 2 }}
         >
           <div
-            className="max-w-7xl mx-auto w-full"
-            style={{ maxWidth: "620px", marginLeft: 0, paddingLeft: "max(24px, env(safe-area-inset-left))" }}
+            className="px-6 pb-12 pt-16 sm:px-16 sm:pb-16 lg:px-20 lg:pb-20"
+            style={{ maxWidth: "640px" }}
           >
-            <div
-              className="sm:hidden"
-              style={{ paddingLeft: 0 }}
+            <p className="eyebrow mb-3">Für Gruppen &amp; Firmen</p>
+            <h2
+              className="font-display font-black text-cream uppercase"
+              style={{
+                fontSize: "clamp(42px, 6vw, 68px)",
+                lineHeight: 0.92,
+                letterSpacing: "-0.02em",
+                marginBottom: "24px",
+              }}
             >
-              {/* Mobile content */}
-              <EventsContent />
+              Drink.<br />Eat.<br />Play.
+            </h2>
+
+            {/* Drink / Eat / Play icons */}
+            <div className="flex gap-3 mb-5" style={{ maxWidth: "260px" }}>
+              {[
+                {
+                  label: "Drink",
+                  svg: (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 5h14l-7 7.5z" /><path d="M12 12.5V19" /><path d="M8.5 19h7" />
+                    </svg>
+                  ),
+                },
+                {
+                  label: "Eat",
+                  svg: (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6 3v6a2 2 0 0 0 4 0V3" /><path d="M8 9v12" /><path d="M17 3c-1.3 0-2.2 1.7-2.2 4.2S15.7 11 17 11v10" />
+                    </svg>
+                  ),
+                },
+                {
+                  label: "Play",
+                  svg: (
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                      <circle cx="10.5" cy="9" r="6.4" /><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" /><circle cx="19.4" cy="4.9" r="2" />
+                    </svg>
+                  ),
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="flex-1 text-center"
+                  style={{
+                    background: "rgba(21,22,26,0.65)",
+                    border: "1px solid rgba(255,255,255,0.1)",
+                    borderRadius: "8px",
+                    padding: "10px 4px",
+                  }}
+                >
+                  <span className="text-cream-muted block mx-auto mb-1" style={{ width: "22px", height: "22px" }}>
+                    {item.svg}
+                  </span>
+                  <span className="text-grey font-display font-bold" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                    {item.label}
+                  </span>
+                </div>
+              ))}
             </div>
-            <div className="hidden sm:block">
-              {/* Desktop content — wider padding */}
-              <EventsContent desktop />
+
+            <p className="text-cream-muted mb-4" style={{ fontSize: "15px", lineHeight: 1.65, maxWidth: "420px" }}>
+              Team-Events, Firmenfeiern &amp; Geburtstage mit Ping Pong, Drinks &amp; Food — wir planen alles.
+            </p>
+            <div className="font-display font-black text-cream mb-6" style={{ fontSize: "26px", letterSpacing: "-0.02em" }}>
+              ab CHF 38 <span className="text-cream-muted font-normal" style={{ fontSize: "14px" }}>/ Person</span>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/events" className="btn btn-pink" style={{ fontSize: "14px", padding: "12px 24px" }}>
+                Event anfragen
+              </Link>
+              <Link
+                href="/events"
+                className="font-display font-bold text-grey hover:text-cream transition-colors self-center"
+                style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.05em" }}
+              >
+                Packages ansehen →
+              </Link>
             </div>
           </div>
         </div>
@@ -168,14 +245,14 @@ export default function Home() {
               style={{ width: "220px", scrollSnapAlign: "start" }}
             >
               <div
-                className="transition-all"
                 style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", overflow: "hidden" }}
               >
+                {/* Photo — uses loc.photo from data file */}
                 <div
                   style={{
                     height: "120px",
                     background: "#16121a",
-                    backgroundImage: `url('/assets/loc-${loc.slug}.jpg')`,
+                    backgroundImage: `url('${loc.photo}')`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                     position: "relative",
@@ -186,7 +263,7 @@ export default function Home() {
                 <div className="p-3 text-center">
                   <div className="font-display font-black text-cream uppercase" style={{ fontSize: "16px" }}>{loc.name}</div>
                   <div className="text-cream-muted mt-1 mb-3" style={{ fontSize: "12px" }}>{loc.city} · {loc.tables} Tische</div>
-                  <div className="flex justify-center items-center gap-3">
+                  <div className="flex justify-center items-center gap-2 flex-wrap">
                     {loc.tag && (
                       <span
                         className="font-display font-bold"
@@ -254,81 +331,5 @@ export default function Home() {
         </div>
       </section>
     </>
-  );
-}
-
-/* ── Events section inner content (shared mobile/desktop) ── */
-function EventsContent({ desktop = false }: { desktop?: boolean }) {
-  const headingSize = desktop ? "68px" : "clamp(38px, 9vw, 52px)";
-  const padding = desktop ? "54px 120px 72px 72px" : "0";
-
-  return (
-    <div style={{ padding }}>
-      <p className="eyebrow mb-3">Für Gruppen &amp; Firmen</p>
-      <h2
-        className="font-display font-black text-cream uppercase"
-        style={{ fontSize: headingSize, lineHeight: 0.92, letterSpacing: "-0.02em", marginBottom: "22px" }}
-      >
-        Drink.<br />Eat.<br />Play.
-      </h2>
-
-      {/* Drink / Eat / Play icons */}
-      <div className="flex gap-3 mb-5" style={{ maxWidth: "280px" }}>
-        {[
-          {
-            label: "Drink",
-            svg: (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 5h14l-7 7.5z" /><path d="M12 12.5V19" /><path d="M8.5 19h7" />
-              </svg>
-            ),
-          },
-          {
-            label: "Eat",
-            svg: (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 3v6a2 2 0 0 0 4 0V3" /><path d="M8 9v12" /><path d="M17 3c-1.3 0-2.2 1.7-2.2 4.2S15.7 11 17 11v10" />
-              </svg>
-            ),
-          },
-          {
-            label: "Play",
-            svg: (
-              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                <circle cx="10.5" cy="9" r="6.4" /><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z" /><circle cx="19.4" cy="4.9" r="2" />
-              </svg>
-            ),
-          },
-        ].map((item) => (
-          <div
-            key={item.label}
-            className="flex-1 text-center"
-            style={{ background: "rgba(21,22,26,0.6)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", padding: "10px 4px" }}
-          >
-            <span className="text-cream-muted block mx-auto mb-1" style={{ width: "22px", height: "22px" }}>{item.svg}</span>
-            <span className="text-grey font-display font-bold" style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.08em" }}>{item.label}</span>
-          </div>
-        ))}
-      </div>
-
-      <p className="text-cream-muted mb-4" style={{ fontSize: "14px", lineHeight: 1.65, maxWidth: "380px" }}>
-        Team-Events, Firmenfeiern &amp; Geburtstage mit Ping Pong, Drinks &amp; Food — wir planen alles.
-      </p>
-      <div className="font-display font-black text-cream mb-5" style={{ fontSize: "24px", letterSpacing: "-0.02em" }}>
-        ab CHF 38 <span className="text-cream-muted font-normal" style={{ fontSize: "13px" }}>/ Person</span>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/events" className="btn btn-pink" style={{ fontSize: "14px", padding: "12px 24px" }}>
-          Event anfragen
-        </Link>
-        <Link
-          href="/events"
-          className="font-display font-bold text-grey hover:text-cream transition-colors self-center"
-          style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.05em" }}
-        >
-          Packages ansehen →
-        </Link>
-      </div>
-    </div>
   );
 }

@@ -29,32 +29,13 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="lg:col-span-1">
-            <div className="font-display mb-4" style={{ lineHeight: 0.85 }}>
-              <div
-                className="font-black text-cream flex items-center gap-0.5 mb-1"
-                style={{ fontSize: "20px", letterSpacing: "-0.02em", textTransform: "uppercase" }}
-              >
-                PING
-                <span
-                  style={{
-                    width: "10px",
-                    height: "10px",
-                    background: "#FF00C8",
-                    borderRadius: "50%",
-                    display: "inline-block",
-                    margin: "0 2px",
-                    boxShadow: "0 0 10px rgba(255,0,200,0.6)",
-                    flexShrink: 0,
-                  }}
-                />
-                PONG
-              </div>
-              <div
-                className="text-grey font-light tracking-widest"
-                style={{ fontSize: "8px", letterSpacing: "0.45em" }}
-              >
-                LOUNGE
-              </div>
+            <div className="mb-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo-pingpong-lounge-white.svg"
+                alt="Ping Pong Lounge"
+                style={{ height: "32px", width: "auto", display: "block" }}
+              />
             </div>
             <p className="text-grey text-sm leading-relaxed max-w-xs mt-4">
               Ping Pong. Drinks. Community.<br />

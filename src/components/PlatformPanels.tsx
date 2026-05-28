@@ -1,19 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 
 const panels = [
   {
     num: "01",
     href: "/buchen",
-    headlineDE: ["Tisch", "buchen"],
-    headlineEN: ["Book a", "Table"],
-    descDE: "Reservier deinen Tisch — solo, zu zweit oder für die ganze Crew. Online in Sekunden.",
-    descEN: "Reserve your table — solo, as a pair, or for the whole crew. Online in seconds.",
-    ctaDE: "Jetzt buchen",
-    ctaEN: "Book now",
-    bg: "radial-gradient(ellipse 140% 70% at 40% -10%, rgba(122,60,255,0.7) 0%, rgba(255,0,200,0.25) 40%, transparent 68%), #0A0A0C",
+    headline: ["Tisch", "buchen"],
+    desc: "Reservier deinen Tisch — solo, zu zweit oder für die ganze Crew. Online in Sekunden.",
+    cta: "Jetzt buchen",
+    bg: "radial-gradient(ellipse 150% 80% at 50% -5%, rgba(122,60,255,0.75) 0%, rgba(255,0,200,0.25) 42%, transparent 70%), #0A0A0C",
     svg: (
       <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" style={{ width: "40px", height: "40px" }}>
         <circle cx="10.5" cy="9" r="6.4" />
@@ -25,13 +21,10 @@ const panels = [
   {
     num: "02",
     href: "/buchen/open-game",
-    headlineDE: ["Open", "Game"],
-    headlineEN: ["Open", "Game"],
-    descDE: "Komm spontan, triff neue Mitspieler und heb dein Spiel aufs nächste Level.",
-    descEN: "Show up spontaneously, meet new players and level up your game.",
-    ctaDE: "Mitspielen",
-    ctaEN: "Join now",
-    bg: "radial-gradient(ellipse 140% 70% at 40% -10%, rgba(31,209,196,0.6) 0%, rgba(122,60,255,0.2) 40%, transparent 68%), #0A0A0C",
+    headline: ["Open", "Game"],
+    desc: "Komm spontan, triff neue Mitspieler und heb dein Spiel aufs nächste Level.",
+    cta: "Mitspielen",
+    bg: "radial-gradient(ellipse 150% 80% at 50% -5%, rgba(31,209,196,0.65) 0%, rgba(122,60,255,0.2) 42%, transparent 70%), #0A0A0C",
     svg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ width: "40px", height: "40px" }}>
         <circle cx="9" cy="8" r="3" />
@@ -44,13 +37,10 @@ const panels = [
   {
     num: "03",
     href: "/liga",
-    headlineDE: ["Liga &", "Ranking"],
-    headlineEN: ["League &", "Ranking"],
-    descDE: "Spiel in der Schweizer Ping Pong Lounge Liga. 4 Levels — Locker bis Comp.",
-    descEN: "Compete in the Swiss Ping Pong Lounge League. 4 levels — Locker to Comp.",
-    ctaDE: "Zur Liga",
-    ctaEN: "See league",
-    bg: "radial-gradient(ellipse 140% 70% at 40% -10%, rgba(255,0,200,0.6) 0%, rgba(122,60,255,0.25) 40%, transparent 68%), #0A0A0C",
+    headline: ["Liga &", "Ranking"],
+    desc: "Spiel in der Schweizer Ping Pong Lounge Liga. 4 Levels — Locker bis Comp.",
+    cta: "Zur Liga",
+    bg: "radial-gradient(ellipse 150% 80% at 50% -5%, rgba(255,0,200,0.65) 0%, rgba(122,60,255,0.25) 42%, transparent 70%), #0A0A0C",
     svg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ width: "40px", height: "40px" }}>
         <path d="M7 4h10v5a5 5 0 0 1-10 0Z" />
@@ -64,13 +54,10 @@ const panels = [
   {
     num: "04",
     href: "/events",
-    headlineDE: ["Team", "Events"],
-    headlineEN: ["Team", "Events"],
-    descDE: "Firmenfeiern, Geburtstage & Gruppen-Events. Ping Pong, Drinks & Food — wir planen alles.",
-    descEN: "Corporate parties, birthdays & group events. Ping pong, drinks & food — we plan everything.",
-    ctaDE: "Event anfragen",
-    ctaEN: "Request event",
-    bg: "radial-gradient(ellipse 140% 70% at 40% -10%, rgba(255,159,46,0.5) 0%, rgba(255,0,200,0.2) 40%, transparent 68%), #0A0A0C",
+    headline: ["Team", "Events"],
+    desc: "Firmenfeiern, Geburtstage & Gruppen-Events — Ping Pong, Drinks & Food. Wir planen alles.",
+    cta: "Event anfragen",
+    bg: "radial-gradient(ellipse 150% 80% at 50% -5%, rgba(255,159,46,0.55) 0%, rgba(255,0,200,0.2) 42%, transparent 70%), #0A0A0C",
     svg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ width: "40px", height: "40px" }}>
         <rect x="3" y="7.5" width="18" height="12.5" rx="2" />
@@ -81,129 +68,127 @@ const panels = [
   },
 ];
 
+const shade =
+  "linear-gradient(0deg, rgba(10,10,12,0.97) 0%, rgba(10,10,12,0.6) 52%, rgba(10,10,12,0.1) 100%)";
+
+function Panel({ p, last }: { p: (typeof panels)[number]; last: boolean }) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        flex: "1 1 0",
+        display: "flex",
+        alignItems: "flex-end",
+        overflow: "hidden",
+        background: p.bg,
+      }}
+    >
+      {/* Shade */}
+      <div style={{ position: "absolute", inset: 0, zIndex: 1, background: shade }} />
+
+      {/* Content */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 2,
+          padding: "0 28px 44px",
+          width: "100%",
+        }}
+      >
+        {/* Number */}
+        <div
+          className="font-display"
+          style={{
+            fontSize: "11px",
+            letterSpacing: "0.3em",
+            color: "#FF00C8",
+            opacity: 0.75,
+            marginBottom: "18px",
+          }}
+        >
+          {p.num}
+        </div>
+
+        {/* Icon */}
+        <div className="text-cream-muted" style={{ marginBottom: "14px" }}>
+          {p.svg}
+        </div>
+
+        {/* Headline */}
+        <h2
+          className="font-display font-black text-cream uppercase"
+          style={{
+            fontSize: "clamp(34px, 3vw, 48px)",
+            lineHeight: 0.92,
+            letterSpacing: "-0.02em",
+            marginBottom: "16px",
+          }}
+        >
+          {p.headline.map((line, idx) => (
+            <span key={idx} style={{ display: "block" }}>
+              {line}
+            </span>
+          ))}
+        </h2>
+
+        {/* Description */}
+        <p
+          className="text-cream-muted"
+          style={{ fontSize: "13px", lineHeight: 1.65, marginBottom: "22px" }}
+        >
+          {p.desc}
+        </p>
+
+        {/* CTA */}
+        <Link
+          href={p.href}
+          className="btn btn-pink"
+          style={{ fontSize: "13px", padding: "11px 22px" }}
+        >
+          {p.cta}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default function PlatformPanels() {
-  const [active, setActive] = useState(0);
-
-  const shade = "linear-gradient(0deg, rgba(10,10,12,0.97) 0%, rgba(10,10,12,0.55) 55%, rgba(10,10,12,0.08) 100%)";
-
   return (
     <section style={{ borderBottom: "1px solid #26282E" }}>
 
-      {/* ── MOBILE: stacked ── */}
+      {/* ── MOBILE: stacked, each 80vh ── */}
       <div className="md:hidden flex flex-col">
         {panels.map((p, i) => (
           <div
             key={p.num}
             style={{
-              position: "relative",
-              minHeight: "70vh",
-              display: "flex",
-              alignItems: "flex-end",
-              overflow: "hidden",
-              background: p.bg,
+              minHeight: "80vh",
               borderBottom: i < panels.length - 1 ? "1px solid #26282E" : "none",
             }}
           >
-            <div style={{ position: "absolute", inset: 0, zIndex: 1, background: shade }} />
-            <div style={{ position: "relative", zIndex: 2, padding: "0 24px 40px", width: "100%" }}>
-              <div
-                className="font-display"
-                style={{ fontSize: "11px", letterSpacing: "0.3em", color: "#FF00C8", opacity: 0.7, marginBottom: "16px" }}
-              >
-                {p.num}
-              </div>
-              <div className="text-cream-muted" style={{ marginBottom: "12px" }}>{p.svg}</div>
-              <h2
-                className="font-display font-black text-cream uppercase"
-                style={{ fontSize: "clamp(44px, 10vw, 56px)", lineHeight: 0.9, letterSpacing: "-0.02em", marginBottom: "18px" }}
-              >
-                {p.headlineDE.map((line, idx) => (
-                  <span key={idx} style={{ display: "block" }}>{line}</span>
-                ))}
-              </h2>
-              <p className="text-cream-muted" style={{ fontSize: "14px", lineHeight: 1.65, maxWidth: "320px", marginBottom: "24px" }}>
-                {p.descDE}
-              </p>
-              <Link href={p.href} className="btn btn-pink" style={{ fontSize: "14px", padding: "12px 24px" }}>
-                {p.ctaDE}
-              </Link>
-            </div>
+            <Panel p={p} last={i === panels.length - 1} />
           </div>
         ))}
       </div>
 
-      {/* ── DESKTOP: side-by-side expandable ── */}
+      {/* ── DESKTOP: 4 equal columns, 88vh ── */}
       <div
         className="hidden md:flex"
-        style={{ minHeight: "92vh" }}
+        style={{ minHeight: "88vh" }}
       >
-        {panels.map((p, i) => {
-          const isActive = active === i;
-          return (
-            <div
-              key={p.num}
-              onClick={() => setActive(i)}
-              style={{
-                position: "relative",
-                flex: isActive ? 3.2 : 1,
-                display: "flex",
-                alignItems: "flex-end",
-                overflow: "hidden",
-                background: p.bg,
-                cursor: "pointer",
-                transition: "flex 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
-                borderRight: i < panels.length - 1 ? "1px solid #26282E" : "none",
-              }}
-            >
-              <div style={{ position: "absolute", inset: 0, zIndex: 1, background: shade }} />
-              <div style={{ position: "relative", zIndex: 2, padding: "0 32px 48px", width: "100%", minWidth: 0 }}>
-                <div
-                  className="font-display"
-                  style={{ fontSize: "11px", letterSpacing: "0.3em", color: "#FF00C8", opacity: 0.7, marginBottom: "16px" }}
-                >
-                  {p.num}
-                </div>
-                <div className="text-cream-muted" style={{ marginBottom: "12px" }}>{p.svg}</div>
-                <h2
-                  className="font-display font-black text-cream uppercase"
-                  style={{
-                    fontSize: isActive ? "clamp(38px, 3.8vw, 56px)" : "clamp(28px, 2.4vw, 38px)",
-                    lineHeight: 0.9,
-                    letterSpacing: "-0.02em",
-                    marginBottom: "20px",
-                    transition: "font-size 0.4s ease",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {p.headlineDE.map((line, idx) => (
-                    <span key={idx} style={{ display: "block" }}>{line}</span>
-                  ))}
-                </h2>
-                {/* Desc + CTA — fade in when active */}
-                <div
-                  style={{
-                    opacity: isActive ? 1 : 0,
-                    transform: isActive ? "none" : "translateY(10px)",
-                    transition: "opacity 0.35s ease, transform 0.35s ease",
-                    pointerEvents: isActive ? "auto" : "none",
-                  }}
-                >
-                  <p className="text-cream-muted" style={{ fontSize: "15px", lineHeight: 1.65, maxWidth: "380px", marginBottom: "24px" }}>
-                    {p.descDE}
-                  </p>
-                  <Link
-                    href={p.href}
-                    className="btn btn-pink"
-                    style={{ fontSize: "14px", padding: "12px 24px" }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {p.ctaDE}
-                  </Link>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+        {panels.map((p, i) => (
+          <div
+            key={p.num}
+            style={{
+              flex: "1 1 0",
+              display: "flex",
+              flexDirection: "column",
+              borderRight: i < panels.length - 1 ? "1px solid #26282E" : "none",
+            }}
+          >
+            <Panel p={p} last={i === panels.length - 1} />
+          </div>
+        ))}
       </div>
     </section>
   );
