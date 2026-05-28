@@ -14,7 +14,11 @@ const navLinks = [
   { href: "/buchen/open-play", label: "Open Play" },
   { href: "/liga", label: "Liga" },
   { href: "/events", label: "Events & Turniere" },
+];
+
+const companyLinks = [
   { href: "/about", label: "Über uns" },
+  { href: "/franchise", label: "Franchise" },
   { href: "/kontakt", label: "Kontakt" },
 ];
 
@@ -25,7 +29,7 @@ export default function Footer() {
       style={{ borderColor: "#26282E", background: "#0A0A0C" }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
 
           {/* Brand */}
           <div className="lg:col-span-1">
@@ -75,6 +79,28 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2">
               {navLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-grey hover:text-cream text-sm transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Unternehmen */}
+          <div>
+            <h4
+              className="font-display font-bold text-cream-muted mb-4"
+              style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.14em" }}
+            >
+              Unternehmen
+            </h4>
+            <ul className="space-y-2">
+              {companyLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
