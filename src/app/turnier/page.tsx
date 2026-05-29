@@ -303,9 +303,32 @@ export default function TurnierPage() {
   const [newPlayerName, setNewPlayerName] = useState("");
   const [activeBracket, setActiveBracket] = useState<"winners" | "losers" | "grand">("winners");
 
-  // Load from localStorage
+  // Load from URL param (?t=...) oder localStorage
   useEffect(() => {
     try {
+      // 1. Zuerst URL-Parameter prüfen (QR-Code von anderem Gerät)
+      const params = new URLSearchParams(window.location.search);
+      const urlState = params.get("t");
+      if (urlState) {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(urlState))));
+        const restored: TournamentState = {
+          tournamentName: decoded.n || "PPL Turnier",
+          mode: decoded.m || "double",
+          playerType: decoded.pt || "einzel",
+          players: decoded.p || [],
+          matches: (decoded.mx || []).map((m: Record<string, unknown>) => ({
+            id: m.id, p1: m.p1, p2: m.p2, winner: m.w,
+            round: m.r, bracket: m.b, position: m.pos,
+          })),
+          champion: decoded.ch || null,
+          phase: "bracket" as Phase,
+        };
+        setState(restored);
+        // URL bereinigen ohne Reload
+        window.history.replaceState({}, "", window.location.pathname);
+        return;
+      }
+      // 2. Fallback: localStorage
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as TournamentState;
@@ -868,7 +891,29 @@ function BracketScreen({
 }) {
   const [showQR, setShowQR] = useState(false);
   const [showExport, setShowExport] = useState(false);
-  const tournamentUrl = typeof window !== "undefined" ? window.location.href : "https://pingponglounge.ch/turnier";
+  // State in URL encodieren damit andere Geräte direkt zum Bracket kommen
+  const tournamentUrl = (() => {
+    if (typeof window === "undefined") return "https://pingponglounge.ch/turnier";
+    try {
+      const compact = {
+        n: state.tournamentName,
+        m: state.mode,
+        pt: state.playerType,
+        p: state.players,
+        // Nur Matches mit Ergebnis übertragen (spart Platz)
+        mx: state.matches.map(m => ({
+          id: m.id, p1: m.p1, p2: m.p2, w: m.winner,
+          r: m.round, b: m.bracket, pos: m.position,
+        })),
+        ch: state.champion,
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?t=${encoded}`;
+    } catch {
+      return window.location.href;
+    }
+  })();
   const isDouble = state.mode === "double";
 
   const wMatches = state.matches.filter(m => m.bracket === "winners");
