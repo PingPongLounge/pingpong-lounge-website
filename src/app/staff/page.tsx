@@ -66,6 +66,14 @@ const nav = [
       { id: "turnier",   label: "Turnier" },
     ],
   },
+  {
+    group: "Wichtiges",
+    items: [
+      { id: "kommunikation", label: "Kommunikation" },
+      { id: "socialmedia",   label: "Social Media" },
+      { id: "notfall",       label: "Notfall" },
+    ],
+  },
 ];
 
 // ─── ONBOARDING CONFIG ──────────────────────────────────────────────────────
@@ -117,6 +125,9 @@ const STEP_LABELS: Record<string, string> = {
   filialleiter: "Filialleiter",
   trainings: "Trainings",
   turnier: "Turnier",
+  kommunikation: "Kommunikation",
+  socialmedia: "Social Media",
+  notfall: "Notfall",
 };
 
 // allItems excludes onboarding from prev/next flow (it's the entry point, not a content step)
@@ -795,6 +806,187 @@ const content: Record<string, React.ReactNode> = {
       ]}
     />
   ),
+  kommunikation: (
+    <SectionWithSteps title="Kommunikation" eyebrow="Gruppen · Zuständigkeiten · Eskalation"
+      intro="Klare Kommunikation ist die Basis für reibungslose Abläufe. Du weisst wer für was zuständig ist und über welchen Kanal du kommunizierst."
+      steps={[
+        { label: "WhatsApp-Gruppen", content: <>
+          {[
+            { title: "Abrechnung Teamevents PPL", note: "Für: Rechnungen nach Events, Quittungen, Einkaufsbelege. Wer: alle Filialleiter + Geschäftsleitung. Wann: direkt nach jedem Event." },
+            { title: "Team [Standort]", note: "Für: tagesaktuelle Kommunikation am Standort, Schichtwechsel, kurzfristige Infos. Wer: alle Mitarbeiter des Standorts." },
+            { title: "PPL Allgemein", note: "Für: standortübergreifende Infos, Updates von Geschäftsleitung, wichtige Ankündigungen. Wer: alle PPL-Mitarbeiter." },
+          ].map(g => <InfoCard key={g.title} title={g.title} note={g.note} />)}
+          <Highlight>Wichtig: Keine privaten Themen in Arbeitsgruppen. Arbeitsrelevantes gehört in die richtige Gruppe — nicht in DMs die andere nicht sehen.</Highlight>
+        </> },
+        { label: "Wer ist für was zuständig", content: <>
+          {[
+            { title: "Oliver Hinnen — Founder", note: "Strategie, grosse Entscheidungen, Kundenbeschwerden die eskaliert wurden, externe Partner, Budget. Kontakt: info@pingponglounge.ch" },
+            { title: "Elia — Operations", note: "Tagesoperations, Mitarbeiter-Themen, Ablaufprobleme, Eskalationen während Events, Einkauf & Logistik." },
+            { title: "Filialleiter — vor Ort", note: "Alles was am Standort passiert. Erste Ansprechperson für das Team. Eskaliert zu Elia oder Oliver wenn nötig." },
+            { title: "Entertainer / Trainer / Bar", note: "Zuständig für ihre Rolle während Events und Schichten. Bei Problemen: sofort Filialleiter informieren." },
+          ].map(c => <InfoCard key={c.title} title={c.title} note={c.note} />)}
+        </> },
+        { label: "Eskalationsweg", content: <>
+          <p style={styles.body}>Bei Problemen gilt immer dieser Weg — von unten nach oben:</p>
+          {[
+            { title: "Stufe 1 — Selbst lösen", note: "Kleine Probleme (Reklamation, technisches Problem, Gast-Frage) eigenständig lösen. Immer zuerst." },
+            { title: "Stufe 2 — Filialleiter", note: "Problem übersteigt deine Kompetenz oder du bist unsicher. Filialleiter sofort informieren." },
+            { title: "Stufe 3 — Elia", note: "Filialleiter kann es nicht lösen oder es ist ein Ops-Problem (Einkauf, Personal, Abläufe)." },
+            { title: "Stufe 4 — Oliver", note: "Strategische Entscheidungen, externe Partner, Beschwerden die nicht gelöst werden konnten." },
+          ].map(s => <InfoCard key={s.title} title={s.title} note={s.note} />)}
+          <Highlight>Niemals warten bis es zu gross wird. Lieber einmal zu früh eskalieren als zu spät.</Highlight>
+        </> },
+        { label: "Abwesenheit & Krankheit", content: <>
+          <ChecklistBlock id="kom-abwesenheit" items={[
+            "Krankheit: so früh wie möglich — mindestens 2 Stunden vor Schichtbeginn — per WhatsApp melden",
+            "Filialleiter direkt anschreiben (nicht nur in Gruppe)",
+            "Wenn möglich: Ersatz selbst organisieren und melden",
+            "Arztzeugnis: bei Krankheit über 3 Tage erforderlich",
+            "Urlaub / Abwesenheit: mind. 2 Wochen im Voraus beim Filialleiter anmelden",
+            "Keine No-Shows — unentschuldigtes Fernbleiben wird besprochen",
+          ]} />
+          {[
+            { do: "Früh melden, Lösungen vorschlagen", dont: "Kurz vor Schicht oder gar nicht melden" },
+            { do: "Direkt beim Filialleiter melden", dont: "Nur in der Gruppe schreiben und hoffen" },
+          ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+        </> },
+      ]}
+    />
+  ),
+
+  socialmedia: (
+    <SectionWithSteps title="Social Media" eyebrow="Instagram · TikTok · Facebook"
+      intro="PPL Social Media ist Teil deiner Rolle — du weisst wie PPL klingt, was du posten darfst und was nicht."
+      steps={[
+        { label: "Wer darf posten", content: <>
+          <InfoCard title="Offizielle Kanäle" note="Nur Filialleiter und durch Oliver freigegebene Personen posten auf den offiziellen PPL-Kanälen (@pingponglounge). Kein eigenständiges Posten ohne Freigabe." />
+          <InfoCard title="Eigene Kanäle & Stories" note="Du darfst PPL auf deinen privaten Kanälen teilen und markieren (@pingponglounge). Stories von Events sind willkommen — aber Regeln beachten (kein Alkohol prominent, keine Gäste ohne Einverständnis)." />
+          <Highlight>Im Zweifel: zuerst fragen. Ein falscher Post ist schwerer zu löschen als er zu verhindern gewesen wäre.</Highlight>
+        </> },
+        { label: "Wie PPL klingt", content: <>
+          <p style={styles.body}>PPL hat einen klaren Ton — kurz, direkt, selbstbewusst. Kein Blabla.</p>
+          {[
+            { title: "✓ So klingt PPL", note: "«Heute Abend. Oerlikon. Komm vorbei.» · «Neon. Drinks. Rundlauf.» · «7 Tische. Du weisst was zu tun ist.»" },
+            { title: "✗ So klingt PPL nicht", note: "«Wir freuen uns euch einzuladen!!!» · «Ping Pong macht Spass für alle!» · «Tolles Event 🎉🎊🥳»" },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+          <BulletList items={[
+            "Kurz & direkt — max. 3 Zeilen. Kein Aufsatz.",
+            "Zeigen, nicht erklären — kein «Wir bieten...»",
+            "Du — direkt, persönlich. Nie Sie.",
+            "Emojis: max. 1–2 pro Post. Passend: 🌙 🥂 🏓 ⚡ 🎯",
+          ]} />
+        </> },
+        { label: "Die 4 Content-Themen", content: <>
+          {[
+            { title: "Atmosphäre (25%)", note: "Neon, Lounge, Tische, Licht, Drinks auf dem Tresen. Caption: 1–2 Zeilen, evokativ." },
+            { title: "Sport (25%)", note: "Action, Rallye, Technik, Turnier, Bewegung. Caption: direkt, energetisch." },
+            { title: "Events (25%)", note: "Event-Name, Datum, Standort, Plätze, CTA. Caption: alle Infos, CTA immer." },
+            { title: "Community (25%)", note: "Echte Gesichter, Stammgäste, Team, Momente. Caption: warm, persönlich, einen Namen nennen." },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+        </> },
+        { label: "Plattformen & Frequenz", content: <>
+          {[
+            { title: "Instagram Feed / Reel", badge: "3–4×/Woche", note: "Hochwertige Fotos und kurze Reels. 8–12 Hashtags. Hauptkanal." },
+            { title: "Instagram Story", badge: "täglich", note: "Lockerer, spontaner — hinter den Kulissen, Events, Momente. 3–5 Hashtags." },
+            { title: "TikTok", badge: "nach Kapazität", note: "Kurze, energetische Videos — Rundlauf, Rallye, Fun Moments. Viral-Potenzial." },
+            { title: "Facebook", badge: "nur Events", note: "Nur für Event-Ankündigungen. Wenige organische Posts, dafür Reichweite durch Events." },
+          ].map(t => <InfoCard key={t.title} title={t.title} badge={t.badge} note={t.note} />)}
+          <Highlight>Jeden Montag: 20 Minuten Wochenplanung. Was passiert diese Woche? Was posten wir?</Highlight>
+        </> },
+        { label: "Was NIE gepostet wird", content: <>
+          <BulletList items={[
+            "Gäste erkennbar ohne deren Einverständnis",
+            "Alkohol prominent im Vordergrund (Kinder könnten folgen)",
+            "Negative Kommentare über Gäste, Mitarbeiter, Konkurrenz",
+            "Preise oder Angebote ohne Freigabe von Oliver",
+            "Private Inhalte über Mitarbeiter oder interne Abläufe",
+            "Fotos bei schlechter Qualität — lieber kein Post als ein schlechter",
+          ]} />
+          {[
+            { do: "Freigabe holen wenn unsicher", dont: "Einfach posten und hoffen" },
+            { do: "Qualität über Quantität", dont: "Schnell posten ohne nachzudenken" },
+          ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+          <Highlight>Der Instagram-Account ist das digitale Gesicht von PPL. Jeder Post zählt.</Highlight>
+        </> },
+      ]}
+    />
+  ),
+
+  notfall: (
+    <SectionWithSteps title="Notfall" eyebrow="Sicherheit · Erste Hilfe · Eskalation"
+      intro="Notfälle passieren selten — aber wenn, reagierst du ruhig, schnell und richtig. Diese Seite kennst du auswendig."
+      steps={[
+        { label: "Notrufnummern", content: <>
+          {[
+            { title: "144 — Sanitäter / Notarzt", note: "Bei medizinischen Notfällen, Verletzungen, Ohnmacht, Herzprobleme. Adresse der Location bereithalten." },
+            { title: "118 — Feuerwehr", note: "Bei Feuer, Rauch, Gasgeruch. Sofort anrufen, nicht selbst löschen versuchen wenn zu gross." },
+            { title: "117 — Polizei", note: "Bei Schlägerei, Diebstahl, bedrohlichem Verhalten, wenn Situation ausser Kontrolle gerät." },
+            { title: "112 — Euronotruf", note: "Funktioniert überall in Europa, auch ohne SIM-Guthaben. Leitet automatisch weiter." },
+          ].map(n => <InfoCard key={n.title} title={n.title} note={n.note} />)}
+          <Highlight>Standort-Adresse immer parat haben wenn du den Notruf wählst — Einsatzkräfte fragen als erstes danach.</Highlight>
+        </> },
+        { label: "Feuer", content: <>
+          <ChecklistBlock id="notfall-feuer" items={[
+            "Ruhe bewahren — keine Panik verbreiten",
+            "Feuermelder auslösen (wenn vorhanden)",
+            "118 anrufen — Adresse, was brennt, wie viele Personen",
+            "Gäste ruhig und zügig evakuieren: «Bitte alle raus, wir verlassen das Gebäude»",
+            "Niemand soll Sachen holen — sofort nach draussen",
+            "Türen schliessen (nicht abschliessen) beim Verlassen",
+            "Sammelplatz: draussen, weg vom Gebäude",
+            "Sicherstellen dass alle draussen sind",
+            "Oliver und Elia sofort informieren",
+            "Auf Feuerwehr warten — niemand betritt das Gebäude wieder ohne Freigabe",
+          ]} />
+        </> },
+        { label: "Medizinischer Notfall", content: <>
+          <ChecklistBlock id="notfall-medizin" items={[
+            "Ruhe bewahren, zur Person hingehen",
+            "Bewusstsein prüfen: ansprechen, sanft berühren",
+            "Wenn bewusstlos und atmet: stabile Seitenlage",
+            "Wenn bewusstlos und atmet nicht: 144 anrufen, Reanimation beginnen (30 Drücken, 2 Beatmungen)",
+            "144 anrufen — Zustand beschreiben, Adresse nennen",
+            "Anderen Mitarbeiter schicken um Sanitäter reinzuführen",
+            "Gäste respektvoll auf Distanz halten",
+            "Filialleiter / Oliver sofort informieren",
+          ]} />
+          <InfoCard title="Erste Hilfe Material" note="Standort des Erste-Hilfe-Koffers beim Filialleiter erfragen — jeder Standort hat einen. Inhalt regelmässig kontrollieren." />
+        </> },
+        { label: "Schwieriger Gast / Eskalation", content: <>
+          <p style={styles.body}>Bei aggressivem, bedrohlichem oder unkontrollierbarem Verhalten:</p>
+          <ChecklistBlock id="notfall-gast" items={[
+            "Ruhe bewahren — Stimme ruhig, Körpersprache offen",
+            "Nicht alleine konfrontieren — Filialleiter sofort beiziehen",
+            "Andere Gäste diskret auf Distanz bringen",
+            "Klare, ruhige Ansage: «Ich bitte Sie, ruhig zu bleiben»",
+            "Wenn keine Beruhigung möglich: Location verlassen bitten",
+            "Bei körperlicher Bedrohung: sofort 117 (Polizei)",
+            "Nie selbst körperlich eingreifen — Sicherheit geht vor",
+            "Nach Vorfall: alles dokumentieren (Zeit, Beschreibung, Zeugen)",
+          ]} />
+          {[
+            { do: "Ruhig, professionell, distanziert bleiben", dont: "Auf Provokationen eingehen" },
+            { do: "Team informieren, gemeinsam handeln", dont: "Alleine eskalieren lassen" },
+            { do: "Im Zweifel sofort Polizei rufen", dont: "Situation selbst «lösen» wollen" },
+          ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+        </> },
+        { label: "Diebstahl & Sachschaden", content: <>
+          <InfoCard title="Bei Diebstahl" note="Nie selbst konfrontieren — Sicherheit geht vor. Täter beobachten und beschreiben (Aussehen, Kleidung). 117 anrufen. Filialleiter und Oliver informieren. Kameraaufnahmen sichern (nicht löschen)." />
+          <InfoCard title="Bei Sachschaden" note="Schaden dokumentieren (Foto). Gäste sicher aus dem Bereich bringen. Filialleiter informieren. Versicherungsfall: Oliver entscheidet über Meldung." />
+          <ChecklistBlock id="notfall-diebstahl" items={[
+            "Täter nicht konfrontieren",
+            "Genaue Beschreibung merken (Aussehen, Kleidung, Richtung)",
+            "117 anrufen wenn Täter noch vor Ort",
+            "Kameraaufnahmen sichern — nicht löschen",
+            "Filialleiter sofort informieren",
+            "Vorfall schriftlich dokumentieren (Zeit, Beschreibung)",
+          ]} />
+          <Highlight>Deine Sicherheit geht immer vor. Kein Geld und keine Ware ist es wert, sich in Gefahr zu bringen.</Highlight>
+        </> },
+      ]}
+    />
+  ),
+
 };
 
 // ─── SMALL COMPONENTS ───────────────────────────────────────────────────────
