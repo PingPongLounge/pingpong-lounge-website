@@ -330,11 +330,36 @@ const content: Record<string, React.ReactNode> = {
     <SectionWithSteps title="Eat" eyebrow="Food & Kitchen"
       intro="Essen ist Teil des Erlebnisses. Gäste sollen nicht nur spielen — sie sollen auch gut essen."
       steps={[
-        { label: "Was wir anbieten", content: <BulletList items={["Pizza (verschiedene Sorten)", "Apéroplatten & Fingerfood", "Snacks & Nachos", "Buffet für grössere Events", "Saisonale Specials"]} /> },
-        { label: "Service-Standard", content: <BulletList items={["Bestellungen zeitnah aufnehmen", "Essen warm servieren", "Bei Gruppen gemeinsam servieren", "Aktiv nachfragen ob alles passt", "Allergie-Infos kennen und kommunizieren"]} /> },
-        { label: "Küche", content: <>
-          <BulletList items={["Backofen täglich nach Opening-Checkliste einschalten", "Mise en Place vor Betrieb vorbereiten", "Küche nach Closing sauber hinterlassen", "Verfallsdaten regelmässig prüfen"]} />
-          <Highlight>Wenn ein Gast nach Allergenen fragt: immer ehrlich sein — lieber nachfragen als falsche Infos geben.</Highlight>
+        { label: "Was wir anbieten", content: <>
+          <BulletList items={["Pinsa (verschiedene Sorten — Teig von Ale Della BIANCHI)", "Apéroplatten & Fingerfood", "Snacks & Nachos", "Buffet für grössere Events", "Saisonale Specials"]} />
+          <InfoCard title="Pinsa bestellen" note="Teig bestellen bei: Ale Della – BIANCHI · +41 76 764 44 35. Zutaten: Prosciutto, Salami, Putenbrust, Zucchini, Peperoni, Champignons, Rucola, Parmesan, Mozzarella, Tomatensauce, Olivenöl." />
+          <InfoCard title="Apéroplatten (für 2 Platten)" note="Käse: Parmesan, Camembert, Gouda · Fleisch: Salametti, Poulet-Aufschnitt, Bündnerfleisch · Gemüse: Oliven, Peperoni, Gurke, Trauben. Immer hochwertig und schön anrichten." />
+        </> },
+        { label: "Service-Standard", content: <>
+          <BulletList items={["Bestellungen zeitnah aufnehmen", "Essen warm servieren", "Bei Gruppen gemeinsam servieren", "Aktiv nachfragen ob alles passt", "Allergie-Infos kennen und kommunizieren"]} />
+          <InfoCard title="Allergene — Die 14 Hauptallergene" note="Gluten · Krebstiere · Eier · Fisch · Erdnüsse · Soja · Milch/Laktose · Schalenfrüchte (Nüsse) · Sellerie · Senf · Sesam · Sulfite · Lupinen · Weichtiere" />
+          <Highlight>Gast fragt nach Allergenen: immer ehrlich sein, lieber nachfragen als falsche Infos geben. Im Zweifel: Filialleiter beiziehen.</Highlight>
+        </> },
+        { label: "Küche — Opening", content: <ChecklistBlock id="eat-opening" items={[
+          "Backofen einschalten und auf Temperatur bringen",
+          "Mise en Place vorbereiten (Zutaten portionieren, Saucen bereitstellen)",
+          "Verfallsdaten aller Lebensmittel prüfen",
+          "Arbeitsflächen reinigen und desinfizieren",
+          "Pinsa-Teig aus Kühlschrank nehmen (Temperierung)",
+          "Apéro-Zutaten kontrollieren — genug für heute?",
+          "Snacks & Nachos auffüllen",
+        ]} /> },
+        { label: "Küche — Closing", content: <>
+          <ChecklistBlock id="eat-closing" items={[
+            "Backofen ausschalten",
+            "Alle Lebensmittel korrekt verpacken und kühlen",
+            "Arbeitsflächen reinigen",
+            "Schneidbretter reinigen und desinfizieren",
+            "Boden fegen und wischen",
+            "Müll entsorgen",
+            "Küche abschliessen / Licht aus",
+          ]} />
+          <Highlight>Küche sauber hinterlassen wie du sie vorgefunden hast — oder besser.</Highlight>
         </> },
       ]}
     />
@@ -344,13 +369,36 @@ const content: Record<string, React.ReactNode> = {
     <SectionWithSteps title="Drink" eyebrow="Bar & Getränke"
       intro="Die Bar ist das Herzstück. Gute Drinks, schneller Service und aktives Anbieten machen den Unterschied."
       steps={[
-        { label: "Sortiment", content: <BulletList items={["Bier vom Fass & Flaschen", "Weine (Rot, Weiss, Rosé)", "Cocktails & Longdrinks", "Shots & Specials", "Softdrinks, Wasser, Säfte", "Alkoholfreie Alternativen"]} /> },
-        { label: "Bar-Basics", content: <BulletList items={["Bierhahn täglich testen (Opening)", "Speedrack immer gefüllt halten", "Eis regelmässig nachfüllen", "Früchte täglich frisch schneiden", "Kühlschränke auf Temperatur prüfen"]} /> },
-        { label: "Aktiver Verkauf", content: <>
-          <BulletList items={["Gäste nach Getränken fragen ohne Aufforderung abwarten", "Runden aktiv ansagen", "Leere Gläser sofort abräumen und Nachbestellung anbieten", "Bei Events: Getränkepakete aktiv empfehlen"]} />
-          <Highlight>Aktiver Getränkeverkauf = mehr Umsatz + mehr Trinkgeld. Nicht warten — aktiv anbieten.</Highlight>
+        { label: "Sortiment", content: <>
+          <BulletList items={["Bier vom Fass & Flaschen", "Weine (Rot, Weiss, Rosé)", "Cocktails & Longdrinks", "Shots & Specials", "Softdrinks, Wasser, Säfte", "Alkoholfreie Alternativen"]} />
+          <InfoCard title="Top-Seller" note="Bier vom Fass · Gin Tonic · Aperol Spritz · Vodka Red Bull · Jägermeister Shot · Weisswein · Prosecco · Mineralwasser. Diese immer zuerst aktiv anbieten." />
         </> },
-        { label: "Kasse & Abrechnung", content: <BulletList items={["Kasse täglich starten (Opening)", "Genügend Wechselgeld prüfen (falls nicht cashless)", "Jede Bestellung korrekt erfassen", "Bei Unklarheiten sofort Filialleiter informieren"]} /> },
+        { label: "Bar Opening — Checkliste", content: <ChecklistBlock id="drink-opening" items={[
+          "Bierhahn anschliessen und testen (Schaumanteil kontrollieren)",
+          "Speedrack auffüllen (Stamm-Spirits immer griffbereit)",
+          "Eis auffüllen — Eiswürfel & Crushed Ice",
+          "Früchte frisch schneiden (Zitronen, Limetten, Orangen)",
+          "Kühlschränke prüfen — Temperatur + Füllstand",
+          "Gläser polieren und bereitstellen",
+          "Menükarten an Bar und Tischen platzieren",
+          "Kasse starten / Twint / Karte testen",
+          "Genügend Wechselgeld prüfen (falls nicht cashless)",
+        ]} /> },
+        { label: "Aktiver Verkauf", content: <>
+          <BulletList items={["Gäste nach Getränken fragen ohne Aufforderung abwarten", "Runden aktiv ansagen — «Noch eine Runde?»", "Leere Gläser sofort abräumen und Nachbestellung anbieten", "Bei Events: Getränkepakete und Shots aktiv empfehlen", "Upselling: Flasche Wein statt Glas, Premium-Spirit statt Standard"]} />
+          <Highlight>Aktiver Verkauf = mehr Umsatz + mehr Trinkgeld. Nicht warten — aktiv anbieten. Jedes Mal.</Highlight>
+        </> },
+        { label: "Kasse & Abrechnung", content: <BulletList items={["Jede Bestellung sofort korrekt erfassen", "Bei Gruppenbestellungen: Bon aufmachen", "Trinkgeld separat vermerken", "Bei Unklarheiten sofort Filialleiter informieren", "Tagesabschluss: Kassenstand mit Filialleiter abgleichen"]} /> },
+        { label: "Umgang mit betrunkenen Gästen", content: <>
+          <InfoCard title="Goldene Regel" note="Sicherheit geht vor Umsatz. Wer erkennbar zu viel getrunken hat, bekommt keinen weiteren Alkohol — unabhängig davon was der Gast sagt." />
+          {[
+            { do: "Ruhig, diskret und respektvoll ansprechen", dont: "Laut vor anderen Gästen konfrontieren" },
+            { do: "Wasser und Snacks anbieten als Alternative", dont: "Einfach ignorieren und weiter ausschenken" },
+            { do: "Filialleiter sofort informieren", dont: "Alleine entscheiden wenn unsicher" },
+            { do: "Bei Eskalation: Filialleiter holt Unterstützung", dont: "Körperlichen Konflikt riskieren" },
+          ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+          <Highlight>Im Zweifel immer den Filialleiter beiziehen. Du trägst keine Allein­verantwortung.</Highlight>
+        </> },
       ]}
     />
   ),
@@ -386,6 +434,20 @@ const content: Record<string, React.ReactNode> = {
             { title: "Team", note: "Koordinieren, Rollen verteilen, neue Mitarbeiter onboarden, Motivation & Leadership" },
             { title: "Umsatz & Einkauf", note: "Getränkeverkauf fördern, Einkäufe organisieren, Lager & Inventar kontrollieren" },
           ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+        </> },
+        { label: "Opening — Checkliste", content: <>
+          <ChecklistBlock id="fl-opening" items={[
+            "Location aufschliessen und Alarm deaktivieren",
+            "Licht einschalten (Haupt- & Ambientelicht)",
+            "Musik starten — Spotify PPL Playlist",
+            "Tische aufstellen und Netze prüfen",
+            "Bar Opening durchführen (Bierhahn, Eis, Früchte, Kasse)",
+            "Küche Opening durchführen (Backofen, Mise en Place)",
+            "Einrichtung kontrollieren: Hochtische, Deko, WCs",
+            "Google Kalender prüfen — was steht heute an?",
+            "Mitarbeiter briefen — Rollen und Aufgaben verteilen",
+            "Willkommensschild aufstellen falls Event",
+          ]} />
         </> },
         { label: "Wochenstart", content: <>
           <ChecklistBlock id="fl-wochenstart" items={[
@@ -430,14 +492,27 @@ const content: Record<string, React.ReactNode> = {
         { label: "Closing", content: <>
           <ChecklistBlock id="fl-closing" items={[
             "Bar aufräumen & Lounge kontrollieren",
+            "Küche abschliessen (sauber, Licht aus)",
             "Material reinigen & verstauen",
             "Ping-Pong-Bälle einsammeln",
-            "Technik ausschalten",
+            "Technik ausschalten (Bildschirm, Mikrofon, Lautsprecher)",
+            "Musik ausschalten",
             "Aussenbereich kontrollieren & Aschenbecher leeren",
+            "WCs kontrollieren",
+            "Licht ausschalten",
+            "Alarm aktivieren und Location abschliessen",
             "Kalender für nächsten Tag prüfen",
             "Wichtige Vorkommnisse dokumentieren",
-            "Rechnung nach Event senden → Gruppe: «Abrechnung Teamevents PPL»",
           ]} />
+        </> },
+        { label: "Rechnung & Kontakte", content: <>
+          <InfoCard title="Rechnung nach Event" note="Rechnung direkt nach Event erstellen und in die WhatsApp-Gruppe «Abrechnung Teamevents PPL» senden. Inhalt: Eventdatum, Firmenname, Leistungen (Event-Pauschale, Konsumation, Apéro), Total CHF." />
+          <InfoCard title="Einkauf & Belege" note="PPL Kreditkarte für alle Einkäufe verwenden. Quittungen fotografieren und in Gruppe senden. Aldi Now: Bestellung bis 14:00 Uhr für Lieferung 17:00–19:00 Uhr." />
+          {[
+            { title: "Oliver Hinnen", note: "Founder & Geschäftsleitung · info@pingponglounge.ch · Bei strategischen Entscheidungen, Beschwerden, grösseren Problemen" },
+            { title: "Elia", note: "Operations · Bei operativen Fragen, Eskalationen während Events, Mitarbeiter-Themen" },
+          ].map(c => <InfoCard key={c.title} title={c.title} note={c.note} />)}
+          <Highlight>Kurze Nachricht reicht — aber immer kommunizieren. Nicht warten bis es zu gross wird.</Highlight>
         </> },
         { label: "Apéro & Pinsa", content: <>
           <BulletList items={["Käse: Parmesan, Camembert (1x pro Platte), Gouda", "Fleisch: Salametti, Poulet-Aufschnitt, Bündnerfleisch", "Gemüse & Extras: Oliven, Peperoni 3er-Pack, Gurke, Trauben"]} />
@@ -481,12 +556,24 @@ const content: Record<string, React.ReactNode> = {
           <BulletList items={["Aufschlag immer diagonal — von rechts nach links", "2 Aufschläge pro Spieler, dann Wechsel", "Jeder Spieler schlägt abwechselnd", "Gespielt auf 11 Punkte, bei 10:10 braucht es 2 Punkte Vorsprung"]} />
         </> },
         { label: "Koordination Bar", content: <ChecklistBlock id="entertainer-koordination" items={["Mit Eventteam & Firmenansprechperson abstimmen", "Wann wird Apéro serviert?", "Wann kommen Pinsas?", "Wann werden Shots serviert?", "Pausen zeitlich einplanen", "Turnierablauf mit Bar-Timing koordinieren"]} /> },
+        { label: "Zeitplan — 2h Event", content: <>
+          {[
+            { title: "0:00–0:15 · Begrüssung & Einführung", note: "Gruppe empfangen, Regeln erklären, interaktive Fragen, Energie aufbauen." },
+            { title: "0:15–0:30 · Aufwärmen", note: "Jonglage, Vorhand/Rückhand zeigen, Riesenrundlauf — alle in Bewegung bringen." },
+            { title: "0:30–1:00 · Teamübungen & Spiele", note: "Geführte Übungen, Fun Games, erste Turnierrunden. Apéro-Timing mit Bar abgleichen." },
+            { title: "1:00–1:15 · Pause", note: "Getränke, Apéro, Pinsas — aktiv koordinieren mit Bar & Küche." },
+            { title: "1:15–1:45 · Turnier-Finale", note: "KO-Runden, Spannung aufbauen, Publikum aktivieren, Moderation auf Maximum." },
+            { title: "1:45–2:00 · Siegerehrung & Abschluss", note: "Champion krönen, Applaus, Fotos, Stimmung ausklingen lassen. Gäste zu Bar führen." },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+          <Highlight>Zeitplan ist ein Richtwert — Stimmung entscheidet. Wenn alle Feuer fangen: weitermachen. Wenn Energie sinkt: Pause vorziehen.</Highlight>
+        </> },
         { label: "Do's & Don'ts", content: <>
           {[
             { do: "Immer Energie und Lächeln ausstrahlen", dont: "Müde oder gelangweilt wirken" },
             { do: "Kurz erklären, schnell spielen lassen", dont: "Ewig erklären und Schwung verlieren" },
             { do: "Programm flexibel an Stimmung anpassen", dont: "Stur am Plan festhalten wenn Energie fehlt" },
           ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+          <InfoCard title="Wenn die Technik versagt" note="Mikrofon weg: laut sprechen, näher zur Gruppe. Musik aus: Stille kurz thematisieren («Jetzt hört ihr euch besser!»), Filialleiter rufen. Screen defekt: Turnierbaum auf Papier. Nie in Panik — Gruppe merkt es nur wenn du es zeigst." />
           <Highlight>Das Ziel: „Das war viel lustiger als erwartet." · „Mega Stimmung." · „Ich will nochmals spielen."</Highlight>
         </> },
       ]}
@@ -556,10 +643,61 @@ const content: Record<string, React.ReactNode> = {
     <SectionWithSteps title="Barmitarbeiter" eyebrow="Bar & Service"
       intro="Du bist die erste Anlaufstelle für Getränke und sorgst dafür dass kein Glas leer bleibt."
       steps={[
-        { label: "Opening Bar", content: <ChecklistBlock id="bar-opening" items={["Eis auffüllen", "Früchte schneiden", "Bierhahn testen", "Speedrack auffüllen", "Kühlschränke prüfen", "Menüs bereitstellen", "Kasse starten", "Wechselgeld prüfen (falls nicht cashless)", "Getränke auffüllen"]} /> },
-        { label: "Während des Betriebs", content: <BulletList items={["Leere Gläser sofort abräumen", "Nachbestellungen aktiv ansprechen", "Bar sauber und ordentlich halten", "Bierhahn regelmässig kontrollieren", "Eis und Früchte nachfüllen", "Bei Rush: priorisieren und strukturiert arbeiten"]} /> },
+        { label: "Opening Bar", content: <ChecklistBlock id="bar-opening" items={[
+          "Eis auffüllen (Würfel & Crushed)",
+          "Früchte frisch schneiden (Zitrone, Limette, Orange)",
+          "Bierhahn anschliessen und testen",
+          "Speedrack auffüllen",
+          "Kühlschränke prüfen — Temperatur & Füllstand",
+          "Gläser polieren und bereitstellen",
+          "Menüs an Bar und Tischen platzieren",
+          "Kasse starten / Karte & Twint testen",
+          "Wechselgeld prüfen (falls nicht cashless)",
+          "Getränke auffüllen",
+        ]} /> },
+        { label: "Während des Betriebs", content: <>
+          <ChecklistBlock id="bar-betrieb" items={[
+            "Leere Gläser sofort abräumen",
+            "Nachbestellungen aktiv ansprechen («Noch eine Runde?»)",
+            "Eis und Früchte regelmässig nachfüllen",
+            "Bierhahn kontrollieren — Schaumanteil ok?",
+            "Speedrack nachfüllen wenn leer",
+            "Bar-Oberfläche sauber halten",
+            "Bei Rush: priorisieren, strukturiert arbeiten, nicht hetzen",
+          ]} />
+          <Highlight>Aktiv ansprechen = mehr Trinkgeld. Wer wartet bis der Gast kommt, lässt Geld auf dem Tisch liegen.</Highlight>
+        </> },
+        { label: "Top-Drinks & Upselling", content: <>
+          {[
+            { title: "Gin Tonic", note: "Gin + Tonic Water + Eis + Gurke oder Limette. Frage immer: «Mit welchem Gin?» → Upsell Premium." },
+            { title: "Aperol Spritz", note: "3 cl Aperol + 6 cl Prosecco + Spritzer Soda + Eiswürfel + Orangenscheibe." },
+            { title: "Vodka Red Bull", note: "4 cl Vodka + Red Bull. Beliebt bei Events — immer kalt servieren." },
+            { title: "Jägermeister Shot", note: "Eisgekühlt servieren. Runden ansagen: «Shot-Runde für alle?»" },
+            { title: "Prosecco / Weisswein", note: "Flasche anbieten statt Glas — «Eine Flasche für euch?» — mehr Umsatz, weniger Aufwand." },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+          <Highlight>Upselling: immer die nächste Stufe anbieten — Glas → Flasche, Standard → Premium, Drink → Shot-Runde.</Highlight>
+        </> },
+        { label: "Schwierige Situationen", content: <>
+          <InfoCard title="Gast hat zu viel getrunken" note="Kein weiterer Alkohol — freundlich und diskret. Wasser und Snacks anbieten. Filialleiter informieren. Nicht alleine entscheiden bei Eskalation." />
+          <InfoCard title="Gast reklamiert Drink" note="Ruhig bleiben, zuhören, nicht diskutieren. Drink neu machen wenn berechtigt. Filialleiter beiziehen bei Unklarheit. Gast nie blöd dastehen lassen." />
+          <InfoCard title="Kasse stimmt nicht" note="Sofort stoppen und Filialleiter informieren. Nicht selbst korrigieren versuchen. Differenz dokumentieren." />
+          {[
+            { do: "Ruhig, freundlich, lösungsorientiert", dont: "Defensiv oder genervt reagieren" },
+            { do: "Filialleiter beiziehen wenn unsicher", dont: "Alleine eskalieren lassen" },
+          ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+        </> },
         { label: "Closing Bar", content: <>
-          <ChecklistBlock id="bar-closing" items={["Gläser reinigen", "Getränke auffüllen", "Oberflächen reinigen", "Müll entsorgen", "Kühlschränke kontrollieren", "Küche reinigen", "Bar komplett abräumen"]} />
+          <ChecklistBlock id="bar-closing" items={[
+            "Bierhahn abschliessen und reinigen",
+            "Gläser spülen und versorgen",
+            "Spirits und Flaschen versorgen / Lager abschliessen",
+            "Oberflächen abwischen und desinfizieren",
+            "Eismaschine reinigen",
+            "Kühlschränke auffüllen für morgen",
+            "Müll entsorgen",
+            "Bar komplett aufräumen",
+            "Kasse abschliessen — Stand mit Filialleiter abgleichen",
+          ]} />
           <Highlight>Sauberkeit hinter der Bar ist nicht optional — es ist dein Arbeitsplatz und dein Aushängeschild.</Highlight>
         </> },
       ]}
@@ -568,19 +706,36 @@ const content: Record<string, React.ReactNode> = {
 
   trainings: (
     <SectionWithSteps title="Trainings" eyebrow="Trainingsprogramme"
-      intro="Regelmässige Trainings für alle Level — von Einsteiger bis Competitive. Du weisst wie sie funktionieren und kannst sie Gästen erklären."
+      intro="Regelmässige Trainings für alle Level — von Einsteiger bis Competitive. Du weisst wie sie funktionieren und kannst sie Gästen empfehlen."
       steps={[
         { label: "Trainingsformate", content: <>
           {[
-            { title: "Einzel-Training",     desc: "1:1 mit Trainer, 60 Minuten, individuell auf Level abgestimmt." },
-            { title: "Gruppen-Training",    desc: "2–6 Personen, 60–90 Min, thematischer Fokus pro Session." },
-            { title: "Kids-Training",       desc: "Für Kinder ab 8 Jahren, spielerischer Ansatz, Spass im Vordergrund." },
-            { title: "Corporate Training",  desc: "Team-Trainings für Firmen, oft Vorbereitung für Events." },
-          ].map(t => <InfoCard key={t.title} title={t.title} note={t.desc} />)}
+            { title: "Einzel-Training",    badge: "1:1", note: "Mit Trainer, 60 Minuten, individuell auf Level abgestimmt. Für gezielten Fortschritt." },
+            { title: "Gruppen-Training",   badge: "2–6", note: "60–90 Min, thematischer Fokus pro Session. Günstiger als Einzel, trotzdem intensiv." },
+            { title: "Kids-Training",      badge: "ab 8J", note: "Für Kinder ab 8 Jahren, spielerischer Ansatz, Spass und Basics im Vordergrund." },
+            { title: "Corporate Training", badge: "Team", note: "Team-Trainings für Firmen — oft als Vorbereitung für Events oder als Teambuilding." },
+          ].map(t => <InfoCard key={t.title} title={t.title} badge={t.badge} note={t.note} />)}
         </> },
         { label: "Buchung & Ablauf", content: <>
-          <BulletList items={["Buchung über Website oder direkt an der Location", "Trainer wird 15 Min vorher informiert", "Trainingsraum/Tisch separat reservieren", "Material bereitstellen: Schläger, Bälle, Roboter falls gewünscht"]} />
-          <Highlight>Gäste die Trainings buchen sind oft die treusten Stammkunden — treat them as VIP.</Highlight>
+          <ChecklistBlock id="training-ablauf" items={[
+            "Buchung über Website oder direkt an der Location",
+            "Trainer wird mindestens 15 Min vorher informiert",
+            "Tisch / Trainingsbereich separat reservieren (nicht für andere Gäste)",
+            "Schläger und Bälle bereitstellen",
+            "Ballroboter bereitstellen falls gewünscht (vorher Verfügbarkeit prüfen)",
+            "Wasser bereitstellen",
+            "Nach Training: kurze Rückmeldung vom Gast einholen",
+          ]} />
+          <Highlight>Training-Gäste sind oft die treusten Stammkunden. Immer VIP-Service — sie kennen das Haus und bringen Freunde mit.</Highlight>
+        </> },
+        { label: "Gäste richtig beraten", content: <>
+          <p style={styles.body}>Wenn ein Gast fragt ob er ein Training buchen soll — hilf ihm die richtige Wahl zu treffen:</p>
+          {[
+            { title: "«Ich bin Anfänger»", note: "→ Gruppen-Training empfehlen: günstiger, geselliger, richtig für Einstieg. Oder Kids-Training für Kinder." },
+            { title: "«Ich will gezielt besser werden»", note: "→ Einzel-Training empfehlen: Trainer fokussiert komplett auf dich, schnellster Fortschritt." },
+            { title: "«Wir sind ein Team / Firma»", note: "→ Corporate Training: massg­eschneidert, auch als Vorbereitung für Events kombinierbar." },
+            { title: "«Wie oft soll ich kommen?»", note: "→ 1x pro Woche ist ideal für spürbaren Fortschritt. Alle 2 Wochen als Minimum empfehlen." },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
         </> },
       ]}
     />
@@ -590,19 +745,52 @@ const content: Record<string, React.ReactNode> = {
     <SectionWithSteps title="Turnier" eyebrow="Formate & Ablauf"
       intro="Turniere sind ein Highlight jedes Events — du kennst alle Formate und kannst sie reibungslos durchführen."
       steps={[
-        { label: "Basis-Regeln", content: <BulletList items={["Spiel auf 11 Punkte", "2 Aufschläge pro Spieler", "Wechsel nach je 2 Aufschlägen", "Bei 10:10: wechseln nach jedem Punkt", "Jedes Spiel sofort melden / eintragen"]} /> },
+        { label: "Basis-Regeln", content: <>
+          <BulletList items={["Spiel auf 11 Punkte", "2 Aufschläge pro Spieler, wechseln nach je 2", "Ball muss auf eigener Seite aufspringen, dann über Netz", "Bei 10:10: nach jedem Punkt wechseln", "Jedes Spiel sofort eintragen"]} />
+          <InfoCard title="Doppel-Regeln" note="Aufschlag immer diagonal (rechts → links). Spieler schlagen abwechselnd — nie zweimal hintereinander. 2 Aufschläge pro Spielerpaar, dann Wechsel. Gleiche Punktregel: 11 Punkte, 2 Punkte Vorsprung nötig." />
+        </> },
         { label: "Formate", content: <>
           {[
-            { title: "KO-System",          desc: "Jeder verliert einmal → raus. Schnell, klar, spannend. Ideal für grosse Gruppen." },
-            { title: "Gruppenphase + KO",  desc: "Erst Gruppen, dann KO. Mehr Spiele für jeden. Ab 12 Teilnehmern." },
-            { title: "Rundlauf-Turnier",   desc: "Alle gegen alle im Schnelldurchlauf. Entspannt, für lockere Events." },
-            { title: "Team-Turnier",       desc: "Teams mit 2–4 Spielern gegeneinander. Perfekt für Firmenevents." },
-          ].map(t => <InfoCard key={t.title} title={t.title} note={t.desc} />)}
+            { title: "Einfach KO",         note: "Jeder verliert einmal → raus. Schnell, klar, spannend. Ideal für grosse Gruppen und kurze Zeit." },
+            { title: "Doppel KO",          note: "Standard bei PPL. Jeder darf einmal verlieren — in den Loser Bracket. Erst nach zweiter Niederlage raus. Mehr Spiele, fairer." },
+            { title: "Gruppenphase + KO",  note: "Erst Gruppen, dann KO-Finale. Mehr Spiele für jeden. Ab 12 Teilnehmern sinnvoll." },
+            { title: "Rundlauf-Turnier",   note: "Alle gegen alle im Schnelldurchlauf — entspannt, für lockere Events und kleine Gruppen." },
+            { title: "Team-Turnier",       note: "Teams mit 2–4 Spielern gegeneinander. Perfekt für Firmenevents — stärkt Teamgefühl." },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
         </> },
-        { label: "Turnierbaum managen", content: <BulletList items={["Gruppen-Einteilung vor Event vorbereiten", "Turnierbaum sichtbar aufhängen oder auf Screen zeigen", "Ergebnisse sofort eintragen", "Tempo hoch halten — keine langen Wartezeiten", "Sieger ankündigen und feiern"]} /> },
-        { label: "Bei Events", content: <>
-          <BulletList items={["Spieler motivieren und anfeuern", "Chancengleichheit sicherstellen", "Bei Regelfragen: klar entscheiden, nicht diskutieren", "Moderation: Spannung aufbauen bei Entscheidungsspielen"]} />
-          <Highlight>Ein gut moderiertes Turnier ist oft der Highlight-Moment des ganzen Events.</Highlight>
+        { label: "Digitales Turnier-Tool", content: <>
+          <InfoCard title="PPL Turnier-Tool" note="Auf pingponglounge.ch/turnier — kein Login nötig. Läuft im Browser auf Tablet oder Laptop. Daten bleiben lokal gespeichert bis du «Neu starten» drückst." />
+          <ChecklistBlock id="turnier-setup" items={[
+            "Browser öffnen: pingponglounge.ch/turnier",
+            "Spielart wählen: Einzel oder Doppel",
+            "Modus wählen: Einfach KO oder Doppel KO",
+            "Anzahl Slots wählen (8 / 16 / 32 passend zur Gruppe)",
+            "Teilnehmer eingeben (Namen, Reihenfolge egal)",
+            "«Turnier starten» → Bracket wird automatisch generiert",
+            "Nach jedem Spiel: Sieger im Bracket antippen",
+            "Screen / Beamer anschliessen für alle sichtbar",
+          ]} />
+          <Highlight>Tablet oder Laptop gut sichtbar aufstellen — Gäste sollen den Bracket jederzeit sehen können. Das erhöht die Spannung massiv.</Highlight>
+        </> },
+        { label: "Turnierbaum managen", content: <>
+          <ChecklistBlock id="turnier-manage" items={[
+            "Gruppen-Einteilung vor Event im Tool vorbereiten",
+            "Screen/Beamer verbinden — Bracket sichtbar für alle",
+            "Ergebnisse sofort nach jedem Spiel eintragen",
+            "Nächste Paarung sofort ansagen (kein Leerlauf)",
+            "Tempo hoch halten — keine langen Wartezeiten zwischen Spielen",
+            "Loser Bracket separat im Auge behalten (bei Doppel KO)",
+            "Finale ankündigen — Spannung aufbauen",
+            "Champion krönen: Name laut ansagen, Applaus führen",
+          ]} />
+        </> },
+        { label: "Bei Events — Moderation", content: <>
+          <BulletList items={["Spieler motivieren und anfeuern", "Chancengleichheit sicherstellen — alle haben Spass, nicht nur die Besten", "Bei Regelfragen: klar und sofort entscheiden, nicht diskutieren", "Spannung aufbauen bei Entscheidungsspielen (Countdown, Kommentare)", "Bei engen Spielen: Publikum aktivieren («Wer gewinnt?»)"]} />
+          {[
+            { do: "Sieger feiern und Verlierer trösten", dont: "Nur auf den Gewinner fokussieren" },
+            { do: "Tempo hoch halten zwischen den Spielen", dont: "Lange Pausen entstehen lassen" },
+          ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+          <Highlight>Ein gut moderiertes Turnier ist oft der Highlight-Moment des ganzen Events. Du machst den Unterschied.</Highlight>
         </> },
       ]}
     />
