@@ -123,375 +123,389 @@ const STEP_LABELS: Record<string, string> = {
 const allItems = nav.flatMap(g => g.items).filter(i => i.id !== "onboarding");
 
 const styles = {
-  body: { fontSize: "15px", lineHeight: 1.65, color: "#A8AAB2", marginBottom: "4px" } as React.CSSProperties,
+  body: { fontSize: "17px", lineHeight: 1.65, color: "#FFFFFF", marginBottom: "4px" } as React.CSSProperties,
 };
 
 // ─── CONTENT ────────────────────────────────────────────────────────────────
 
+type StepDef = { label: string; content: React.ReactNode };
+
+function SectionWithSteps({ title, eyebrow, intro, steps }: {
+  title: string; eyebrow: string; intro?: string; steps: StepDef[];
+}) {
+  const [step, setStep] = useState(0);
+  const cur = steps[step];
+  const isLast = step === steps.length - 1;
+
+  return (
+    <div>
+      {/* Header */}
+      <p className="eyebrow" style={{ fontSize: "11px", marginBottom: "6px" }}>{eyebrow}</p>
+      <h2 className="font-display font-black text-cream uppercase" style={{ fontSize: "clamp(28px, 5vw, 40px)", letterSpacing: "-0.02em", lineHeight: 0.92, marginBottom: "8px" }}>
+        {title}
+      </h2>
+      <div style={{ height: "3px", width: "32px", background: "#FF00C8", borderRadius: "2px", marginBottom: "20px" }} />
+
+      {/* Step dots */}
+      <div style={{ display: "flex", gap: "6px", alignItems: "center", marginBottom: "28px" }}>
+        {steps.map((s, i) => (
+          <button
+            key={i}
+            onClick={() => setStep(i)}
+            title={s.label}
+            style={{
+              height: "4px", borderRadius: "2px",
+              width: i === step ? "28px" : "10px",
+              background: i === step ? "#FF00C8" : i < step ? "rgba(255,0,200,0.35)" : "#26282E",
+              border: "none", cursor: "pointer", padding: 0,
+              transition: "all 0.2s ease",
+            }}
+          />
+        ))}
+        <span style={{ fontSize: "12px", color: "#555760", fontFamily: "var(--font-display)", fontWeight: 700, marginLeft: "8px" }}>
+          {step + 1} / {steps.length}
+        </span>
+      </div>
+
+      {/* Intro */}
+      {intro && step === 0 && <p style={{ ...styles.body, marginBottom: "20px" }}>{intro}</p>}
+
+      {/* Current step label */}
+      <p className="font-display font-black uppercase" style={{ fontSize: "13px", letterSpacing: "0.12em", color: "#A8AAB2", marginBottom: "16px" }}>
+        {cur.label}
+      </p>
+
+      {/* Content */}
+      {cur.content}
+
+      {/* Navigation */}
+      <div style={{ display: "flex", gap: "10px", marginTop: "36px" }}>
+        {step > 0 && (
+          <button
+            onClick={() => setStep(s => s - 1)}
+            style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", padding: "12px 20px", color: "#FFFFFF", fontSize: "13px", fontFamily: "var(--font-display)", fontWeight: 900, textTransform: "uppercase" as const, letterSpacing: "0.06em", cursor: "pointer" }}
+          >
+            ← Zurück
+          </button>
+        )}
+        {!isLast ? (
+          <button
+            onClick={() => setStep(s => s + 1)}
+            style={{ background: "#FF00C8", border: "none", borderRadius: "8px", padding: "12px 24px", color: "#0A0A0C", fontSize: "13px", fontFamily: "var(--font-display)", fontWeight: 900, textTransform: "uppercase" as const, letterSpacing: "0.06em", cursor: "pointer", marginLeft: "auto" }}
+          >
+            Weiter →
+          </button>
+        ) : (
+          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "8px" }}>
+            <span style={{ fontSize: "13px", color: "#1FD1C4", fontFamily: "var(--font-display)", fontWeight: 900 }}>✓ Fertig</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 const content: Record<string, React.ReactNode> = {
 
   locations: (
-    <Section title="Locations" eyebrow="6 Standorte">
-      <p style={styles.body}>Unsere 6 Locations — jeder Standort hat seine eigene Atmosphäre und Besonderheiten. Als Mitarbeiter kennst du deinen Standort in- und auswendig.</p>
-      {[
-        { name: "Oerlikon",    address: "Zürich Oerlikon",  tables: 8,  note: "Flagship-Store, grösste Location" },
-        { name: "Langstrasse", address: "Zürich Langstrasse",tables: 6, note: "Nightlife-Fokus, lebhafte Atmosphäre" },
-        { name: "Glattbrugg",  address: "Glattbrugg",       tables: 6,  note: "24/7 geöffnet — Self-Service" },
-        { name: "Basel",       address: "Basel",            tables: 6,  note: "Zentrallage, starke Firmen-Events" },
-        { name: "Luzern",      address: "Luzern",           tables: 5,  note: "Touristik-Hotspot" },
-        { name: "St. Gallen",  address: "St. Gallen",       tables: 5,  note: "Wachstumsstandort" },
-      ].map(loc => (
-        <InfoCard key={loc.name} title={loc.name} sub={loc.address} badge={`${loc.tables} Tische`} note={loc.note} />
-      ))}
-      <Highlight>Bei Fragen zu spezifischen Standort-Details: direkt Filialleiter kontaktieren.</Highlight>
-    </Section>
+    <SectionWithSteps title="Locations" eyebrow="6 Standorte"
+      intro="Unsere 6 Locations — jeder Standort hat seine eigene Atmosphäre. Als Mitarbeiter kennst du deinen Standort in- und auswendig."
+      steps={[
+        { label: "Unsere Standorte", content: <>
+          {[
+            { name: "Oerlikon",    address: "Zürich Oerlikon",   tables: 8, note: "Flagship-Store, grösste Location" },
+            { name: "Langstrasse", address: "Zürich Langstrasse", tables: 6, note: "Nightlife-Fokus, lebhafte Atmosphäre" },
+            { name: "Glattbrugg",  address: "Glattbrugg",         tables: 6, note: "24/7 geöffnet — Self-Service" },
+            { name: "Basel",       address: "Basel",              tables: 6, note: "Zentrallage, starke Firmen-Events" },
+            { name: "Luzern",      address: "Luzern",             tables: 5, note: "Touristik-Hotspot" },
+            { name: "St. Gallen",  address: "St. Gallen",         tables: 5, note: "Wachstumsstandort" },
+          ].map(loc => <InfoCard key={loc.name} title={loc.name} sub={loc.address} badge={`${loc.tables} Tische`} note={loc.note} />)}
+          <Highlight>Bei Fragen zu spezifischen Standort-Details: direkt Filialleiter kontaktieren.</Highlight>
+        </> },
+      ]}
+    />
   ),
 
   eat: (
-    <Section title="Eat" eyebrow="Food & Kitchen">
-      <p style={styles.body}>Essen ist Teil des Erlebnisses. Gäste sollen nicht nur spielen — sie sollen auch gut essen.</p>
-      <Label>Was wir anbieten</Label>
-      <BulletList items={["Pizza (verschiedene Sorten)", "Apéroplatten & Fingerfood", "Snacks & Nachos", "Buffet für grössere Events", "Saisonale Specials"]} />
-      <Label>Service-Standard</Label>
-      <BulletList items={["Bestellungen zeitnah aufnehmen", "Essen warm servieren", "Bei Gruppen gemeinsam servieren", "Aktiv nachfragen ob alles passt", "Allergie-Infos kennen und kommunizieren"]} />
-      <Label>Küche</Label>
-      <BulletList items={["Backofen täglich nach Opening-Checkliste einschalten", "Mise en Place vor Betrieb vorbereiten", "Küche nach Closing sauber hinterlassen", "Verfallsdaten regelmässig prüfen"]} />
-      <Highlight>Wenn ein Gast nach Allergenen fragt: immer ehrlich sein — lieber nachfragen als falsche Infos geben.</Highlight>
-    </Section>
+    <SectionWithSteps title="Eat" eyebrow="Food & Kitchen"
+      intro="Essen ist Teil des Erlebnisses. Gäste sollen nicht nur spielen — sie sollen auch gut essen."
+      steps={[
+        { label: "Was wir anbieten", content: <BulletList items={["Pizza (verschiedene Sorten)", "Apéroplatten & Fingerfood", "Snacks & Nachos", "Buffet für grössere Events", "Saisonale Specials"]} /> },
+        { label: "Service-Standard", content: <BulletList items={["Bestellungen zeitnah aufnehmen", "Essen warm servieren", "Bei Gruppen gemeinsam servieren", "Aktiv nachfragen ob alles passt", "Allergie-Infos kennen und kommunizieren"]} /> },
+        { label: "Küche", content: <>
+          <BulletList items={["Backofen täglich nach Opening-Checkliste einschalten", "Mise en Place vor Betrieb vorbereiten", "Küche nach Closing sauber hinterlassen", "Verfallsdaten regelmässig prüfen"]} />
+          <Highlight>Wenn ein Gast nach Allergenen fragt: immer ehrlich sein — lieber nachfragen als falsche Infos geben.</Highlight>
+        </> },
+      ]}
+    />
   ),
 
   drink: (
-    <Section title="Drink" eyebrow="Bar & Getränke">
-      <p style={styles.body}>Die Bar ist das Herzstück. Gute Drinks, schneller Service und aktives Anbieten machen den Unterschied zwischen einem guten und einem grossartigen Abend.</p>
-      <Label>Sortiment</Label>
-      <BulletList items={["Bier vom Fass & Flaschen", "Weine (Rot, Weiss, Rosé)", "Cocktails & Longdrinks", "Shots & Specials", "Softdrinks, Wasser, Säfte", "Alkoholfreie Alternativen"]} />
-      <Label>Bar-Basics</Label>
-      <BulletList items={["Bierhahn täglich testen (Opening)", "Speedrack immer gefüllt halten", "Eis regelmässig nachfüllen", "Früchte täglich frisch schneiden", "Kühlschränke auf Temperatur prüfen"]} />
-      <Label>Aktiver Verkauf</Label>
-      <BulletList items={["Gäste nach Getränken fragen ohne Aufforderung abwarten", "Runden aktiv ansagen", "Leere Gläser sofort abräumen und Nachbestellung anbieten", "Bei Events: Getränkepakete aktiv empfehlen"]} />
-      <Label>Kasse & Abrechnung</Label>
-      <BulletList items={["Kasse täglich starten (Opening)", "Genügend Wechselgeld prüfen", "Jede Bestellung korrekt erfassen", "Bei Unklarheiten sofort Filialleiter informieren"]} />
-      <Highlight>Aktiver Getränkeverkauf = mehr Umsatz + mehr Trinkgeld. Nicht warten — aktiv anbieten.</Highlight>
-    </Section>
+    <SectionWithSteps title="Drink" eyebrow="Bar & Getränke"
+      intro="Die Bar ist das Herzstück. Gute Drinks, schneller Service und aktives Anbieten machen den Unterschied."
+      steps={[
+        { label: "Sortiment", content: <BulletList items={["Bier vom Fass & Flaschen", "Weine (Rot, Weiss, Rosé)", "Cocktails & Longdrinks", "Shots & Specials", "Softdrinks, Wasser, Säfte", "Alkoholfreie Alternativen"]} /> },
+        { label: "Bar-Basics", content: <BulletList items={["Bierhahn täglich testen (Opening)", "Speedrack immer gefüllt halten", "Eis regelmässig nachfüllen", "Früchte täglich frisch schneiden", "Kühlschränke auf Temperatur prüfen"]} /> },
+        { label: "Aktiver Verkauf", content: <>
+          <BulletList items={["Gäste nach Getränken fragen ohne Aufforderung abwarten", "Runden aktiv ansagen", "Leere Gläser sofort abräumen und Nachbestellung anbieten", "Bei Events: Getränkepakete aktiv empfehlen"]} />
+          <Highlight>Aktiver Getränkeverkauf = mehr Umsatz + mehr Trinkgeld. Nicht warten — aktiv anbieten.</Highlight>
+        </> },
+        { label: "Kasse & Abrechnung", content: <BulletList items={["Kasse täglich starten (Opening)", "Genügend Wechselgeld prüfen", "Jede Bestellung korrekt erfassen", "Bei Unklarheiten sofort Filialleiter informieren"]} /> },
+      ]}
+    />
   ),
 
   play: (
-    <Section title="Play" eyebrow="Ping Pong & Games">
-      <p style={styles.body}>Du kennst die Regeln und Formate in- und auswendig — und kannst sie in 60 Sekunden erklären.</p>
-      <Label>Basis-Regeln Ping Pong</Label>
-      <BulletList items={["Spiel geht bis 11 Punkte", "2 Aufschläge pro Spieler (wechseln nach 2)", "Ball muss auf eigener Seite aufspringen, dann über Netz", "Bei 10:10 wechseln Aufschläge nach jedem Punkt", "Best of 3 oder Best of 5 — je nach Format"]} />
-      <Label>Gästen erklären</Label>
-      <BulletList items={["Kurz & knapp — max. 2 Minuten", "Schlägerhaltung zeigen (Shakehand vs. Penhold)", "Einen Probeball spielen lassen", "Nicht zu viel erklären — ins Spielen kommen"]} />
-      <Label>Fun Games (Events)</Label>
-      {[
-        { title: "Rundlauf", desc: "Alle stehen im Kreis, nach jedem Schlag weiterrennen. Wer den Ball verfehlt: raus." },
-        { title: "Falsche Hand", desc: "Jeder spielt mit der nicht-dominanten Hand." },
-        { title: "2 Bälle", desc: "Zwei Bälle gleichzeitig im Spiel — Chaos garantiert." },
-        { title: "Ball tippen", desc: "Ball mit Schläger tippen und an Nächsten weitergeben." },
-        { title: "Team Games", desc: "Teams gegeneinander, wer zuerst X Punkte hat gewinnt." },
-      ].map(g => <GameCard key={g.title} title={g.title} desc={g.desc} />)}
-      <Highlight>Ziel bei Fun Games: Lockerheit, Lachen und Energie — nicht Technik.</Highlight>
-    </Section>
+    <SectionWithSteps title="Play" eyebrow="Ping Pong & Games"
+      intro="Du kennst die Regeln und Formate in- und auswendig — und kannst sie in 60 Sekunden erklären."
+      steps={[
+        { label: "Basis-Regeln", content: <BulletList items={["Spiel geht bis 11 Punkte", "2 Aufschläge pro Spieler (wechseln nach 2)", "Ball muss auf eigener Seite aufspringen, dann über Netz", "Bei 10:10 wechseln Aufschläge nach jedem Punkt", "Best of 3 oder Best of 5 — je nach Format"]} /> },
+        { label: "Gästen erklären", content: <BulletList items={["Kurz & knapp — max. 2 Minuten", "Schlägerhaltung zeigen (Shakehand vs. Penhold)", "Einen Probeball spielen lassen", "Nicht zu viel erklären — ins Spielen kommen"]} /> },
+        { label: "Fun Games", content: <>
+          {[
+            { title: "Rundlauf", desc: "Alle stehen im Kreis, nach jedem Schlag weiterrennen. Wer den Ball verfehlt: raus." },
+            { title: "Falsche Hand", desc: "Jeder spielt mit der nicht-dominanten Hand." },
+            { title: "2 Bälle", desc: "Zwei Bälle gleichzeitig im Spiel — Chaos garantiert." },
+            { title: "Ball tippen", desc: "Ball mit Schläger tippen und an Nächsten weitergeben." },
+            { title: "Team Games", desc: "Teams gegeneinander, wer zuerst X Punkte hat gewinnt." },
+          ].map(g => <GameCard key={g.title} title={g.title} desc={g.desc} />)}
+          <Highlight>Ziel bei Fun Games: Lockerheit, Lachen und Energie — nicht Technik.</Highlight>
+        </> },
+      ]}
+    />
   ),
 
   filialleiter: (
-    <Section title="Filialleitung" eyebrow="Leadership Manual">
-      <p style={styles.body}>Die Filialleitung trägt die Gesamtverantwortung für den Betrieb vor Ort — Events, Team, Betrieb, Kommunikation und Umsatz. Probleme früh erkennen und aktiv lösen. Nicht warten. Lösungen schaffen.</p>
-
-      <Label>Verantwortungsbereiche</Label>
-      {[
-        { title: "Betrieb & Organisation", note: "Reibungsloser Ablauf, Ordnung & Sauberkeit, Standards, Materialkontrolle, Technik & Infrastruktur" },
-        { title: "Events", note: "Eventplanung, Qualität, Abläufe koordinieren, Gästeerlebnis sicherstellen" },
-        { title: "Team", note: "Koordinieren, Rollen verteilen, neue Mitarbeiter onboarden, Motivation & Leadership" },
-        { title: "Umsatz & Einkauf", note: "Getränkeverkauf fördern, Einkäufe organisieren, Lager & Inventar kontrollieren" },
-      ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
-
-      <Label>Wochenstart — Weekly Routine</Label>
-      <ChecklistBlock id="fl-wochenstart" items={[
-        "Google Kalender prüfen — Reservierungen & Events kontrollieren",
-        "Weekly Call mit Geschäftsleitung am Montag",
-        "Eventübersicht prüfen, Sperrungen min. 1 Monat im Voraus setzen",
-        "Inventar, Zutaten, Apéro-Bestand & Getränke kontrollieren",
-        "Einkauf organisieren (Aldi oder Aldi Now Online)",
-        "Mitarbeiterplanung prüfen & Verfügbarkeiten kontrollieren",
-      ]} />
-      <Highlight>Einkauf via Aldi Now: Lieferung täglich 17:00–19:00 Uhr — jemand muss vor Ort sein. PPL Kreditkarte für Einkäufe verwenden. Quittungen immer aufbewahren.</Highlight>
-
-      <Label>Vor jedem Event</Label>
-      <ChecklistBlock id="fl-vor-event" items={[
-        "Offerte im Google Kalender & Eventdetails prüfen",
-        "Spezialwünsche kontrollieren",
-        "Ansprechpartner der Firma begrüssen & vorstellen",
-        "Eventdetails gemeinsam durchgehen",
-        "Mikrofon testen",
-        "Fernseher & Turnierbaum testen",
-        "Musik & Licht testen",
-        "Mitarbeiter briefen — Rollen klar verteilen",
-        "Willkommensschild vorbereiten (falls passend)",
-      ]} />
-
-      <Label>Turniermodus — Doppel K.O.</Label>
-      <p style={styles.body}>Standard bei allen PPL Events. Jeder darf einmal verlieren — nach erster Niederlage in den Loser Bracket, erst nach der zweiten scheidet man aus.</p>
-      <BulletList items={[
-        "Gewinner spielen im Hauptturnier weiter",
-        "Verlierer direkt in zweiten Turnierbaum eintragen",
-        "Beide Turnierbäume sauber führen",
-        "Finale klar kommunizieren",
-        "Mehr Spiele, fairer Wettbewerb, bessere Stimmung ✓",
-      ]} />
-
-      <Label>Während der Schicht</Label>
-      <ChecklistBlock id="fl-waehrend" items={[
-        "Gäste aktiv betreuen & auf Stimmung achten",
-        "Mitarbeiter koordinieren & Eventablauf überwachen",
-        "Ping-Pong-Bälle regelmässig auffüllen & einsammeln",
-        "Getränkeverkauf aktiv fördern",
-        "Probleme sofort & ruhig lösen",
-      ]} />
-
-      <Label>Problemlösung & Eskalation</Label>
-      <BulletList items={[
-        "Ruhig bleiben & Verantwortung übernehmen",
-        "Gäste ernst nehmen & Lösungen anbieten",
-        "Team koordinieren & klar kommunizieren",
-        "Eskalation zu Oli oder Elia falls nötig",
-      ]} />
-      {[
-        { do: "Sofort handeln und Lösung anbieten", dont: "Warten oder das Problem ignorieren" },
-        { do: "Ruhig & professionell kommunizieren", dont: "Diskutieren oder Fehler auf andere schieben" },
-      ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
-
-      <Label>Closing Checkliste</Label>
-      <ChecklistBlock id="fl-closing" items={[
-        "Bar aufräumen & Lounge kontrollieren",
-        "Material reinigen & verstauen",
-        "Ping-Pong-Bälle einsammeln",
-        "Technik ausschalten",
-        "Aussenbereich kontrollieren & Aschenbecher leeren",
-        "Kalender für nächsten Tag prüfen",
-        "Wichtige Vorkommnisse dokumentieren",
-        "Rechnung nach Event senden → Gruppe: «Abrechnung Teamevents PPL»",
-      ]} />
-
-      <Label>Apéroplatten — Einkaufsliste (für 2 Platten)</Label>
-      <BulletList items={[
-        "Käse: Parmesan, Camembert (1x pro Platte), Gouda",
-        "Fleisch: Salametti, Poulet-Aufschnitt, Bündnerfleisch",
-        "Gemüse & Extras: Oliven, Peperoni 3er-Pack, Gurke, Trauben",
-      ]} />
-      <Highlight>Apéroplatten immer hochwertig, sauber und schön anrichten.</Highlight>
-
-      <Label>Pinsa — Einkauf & Zutaten</Label>
-      <p style={styles.body}>Teig bestellen bei: <strong>Ale Della – BIANCHI</strong> · +41 76 764 44 35</p>
-      <BulletList items={[
-        "Fleisch: Prosciutto, Salami, Putenbrust",
-        "Gemüse: Zucchini, Peperoni, Champignons, Rucola",
-        "Käse: Parmesan, Mozzarella",
-        "Basis: Tomatensauce, Olivenöl, Knoblauch, Pfeffer, Salz, Oregano, Pizzagewürz",
-      ]} />
-
-      <Highlight>Der Filialleiter setzt den Ton. Wenn du Energie hast, hat das ganze Team Energie. Qualität entsteht durch Organisation · Kommunikation · Eigeninitiative · Leadership.</Highlight>
-    </Section>
+    <SectionWithSteps title="Filialleitung" eyebrow="Leadership Manual"
+      intro="Die Filialleitung trägt Gesamtverantwortung für Betrieb, Events, Team und Umsatz. Probleme früh erkennen und aktiv lösen. Nicht warten."
+      steps={[
+        { label: "Verantwortungsbereiche", content: <>
+          {[
+            { title: "Betrieb & Organisation", note: "Reibungsloser Ablauf, Ordnung & Sauberkeit, Standards, Materialkontrolle, Technik & Infrastruktur" },
+            { title: "Events", note: "Eventplanung, Qualität, Abläufe koordinieren, Gästeerlebnis sicherstellen" },
+            { title: "Team", note: "Koordinieren, Rollen verteilen, neue Mitarbeiter onboarden, Motivation & Leadership" },
+            { title: "Umsatz & Einkauf", note: "Getränkeverkauf fördern, Einkäufe organisieren, Lager & Inventar kontrollieren" },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+        </> },
+        { label: "Wochenstart", content: <>
+          <ChecklistBlock id="fl-wochenstart" items={[
+            "Google Kalender prüfen — Reservierungen & Events kontrollieren",
+            "Weekly Call mit Geschäftsleitung am Montag",
+            "Eventübersicht prüfen, Sperrungen min. 1 Monat im Voraus setzen",
+            "Inventar, Zutaten, Apéro-Bestand & Getränke kontrollieren",
+            "Einkauf organisieren (Aldi oder Aldi Now Online)",
+            "Mitarbeiterplanung prüfen & Verfügbarkeiten kontrollieren",
+          ]} />
+          <Highlight>Einkauf via Aldi Now: Lieferung täglich 17:00–19:00 Uhr — jemand muss vor Ort sein. PPL Kreditkarte verwenden. Quittungen immer aufbewahren.</Highlight>
+        </> },
+        { label: "Vor jedem Event", content: <ChecklistBlock id="fl-vor-event" items={[
+          "Offerte im Google Kalender & Eventdetails prüfen",
+          "Spezialwünsche kontrollieren",
+          "Ansprechpartner der Firma begrüssen & vorstellen",
+          "Eventdetails gemeinsam durchgehen",
+          "Mikrofon testen",
+          "Fernseher & Turnierbaum testen",
+          "Musik & Licht testen",
+          "Mitarbeiter briefen — Rollen klar verteilen",
+          "Willkommensschild vorbereiten (falls passend)",
+        ]} /> },
+        { label: "Turniermodus — Doppel K.O.", content: <>
+          <p style={styles.body}>Standard bei allen PPL Events. Jeder darf einmal verlieren — nach erster Niederlage in den Loser Bracket, erst nach der zweiten scheidet man aus.</p>
+          <BulletList items={["Gewinner spielen im Hauptturnier weiter", "Verlierer direkt in zweiten Turnierbaum eintragen", "Beide Turnierbäume sauber führen", "Finale klar kommunizieren", "Mehr Spiele, fairer Wettbewerb, bessere Stimmung ✓"]} />
+        </> },
+        { label: "Während der Schicht", content: <>
+          <ChecklistBlock id="fl-waehrend" items={[
+            "Gäste aktiv betreuen & auf Stimmung achten",
+            "Mitarbeiter koordinieren & Eventablauf überwachen",
+            "Ping-Pong-Bälle regelmässig auffüllen & einsammeln",
+            "Getränkeverkauf aktiv fördern",
+            "Probleme sofort & ruhig lösen",
+          ]} />
+          <BulletList items={["Ruhig bleiben & Verantwortung übernehmen", "Gäste ernst nehmen & Lösungen anbieten", "Eskalation zu Oli oder Elia falls nötig"]} />
+          {[
+            { do: "Sofort handeln und Lösung anbieten", dont: "Warten oder das Problem ignorieren" },
+            { do: "Ruhig & professionell kommunizieren", dont: "Diskutieren oder Fehler auf andere schieben" },
+          ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+        </> },
+        { label: "Closing", content: <>
+          <ChecklistBlock id="fl-closing" items={[
+            "Bar aufräumen & Lounge kontrollieren",
+            "Material reinigen & verstauen",
+            "Ping-Pong-Bälle einsammeln",
+            "Technik ausschalten",
+            "Aussenbereich kontrollieren & Aschenbecher leeren",
+            "Kalender für nächsten Tag prüfen",
+            "Wichtige Vorkommnisse dokumentieren",
+            "Rechnung nach Event senden → Gruppe: «Abrechnung Teamevents PPL»",
+          ]} />
+        </> },
+        { label: "Apéro & Pinsa", content: <>
+          <BulletList items={["Käse: Parmesan, Camembert (1x pro Platte), Gouda", "Fleisch: Salametti, Poulet-Aufschnitt, Bündnerfleisch", "Gemüse & Extras: Oliven, Peperoni 3er-Pack, Gurke, Trauben"]} />
+          <Highlight>Apéroplatten immer hochwertig, sauber und schön anrichten.</Highlight>
+          <p style={{ ...styles.body, marginTop: "20px" }}>Pinsa-Teig bestellen bei: <strong style={{ color: "#F5F1E8" }}>Ale Della – BIANCHI</strong> · +41 76 764 44 35</p>
+          <BulletList items={["Fleisch: Prosciutto, Salami, Putenbrust", "Gemüse: Zucchini, Peperoni, Champignons, Rucola", "Käse: Parmesan, Mozzarella", "Basis: Tomatensauce, Olivenöl, Knoblauch, Pfeffer, Salz, Oregano"]} />
+          <Highlight>Der Filialleiter setzt den Ton. Qualität entsteht durch Organisation · Kommunikation · Eigeninitiative · Leadership.</Highlight>
+        </> },
+      ]}
+    />
   ),
 
   entertainer: (
-    <Section title="PingPongPro Entertainer" eyebrow="Rolle · Energie · Moderation · Coaching">
-      <p style={styles.body}>Der PingPongPro-Entertainer ist eine Mischung aus Tischtennis-Coach, Moderator, Entertainer und Eventleiter. Deine Aufgabe: dem Event Energie, Struktur, Dynamik und professionelle Moderation geben.</p>
-
-      <Label>Ziel des Events</Label>
-      <BulletList items={["Teilnehmer aktiv einbinden", "Spass haben & gemeinsam lachen", "Tischtennis erleben & Basics verstehen", "Als Gruppe interagieren"]} />
-
-      <Label>Zielgruppe & Rahmen</Label>
-      <BulletList items={["Firmenkunden, 15–250 Personen", "Viele Anfänger, teilweise Fortgeschrittene", "Eventdauer 1–4 Stunden", "Alle PPL Standorte schweizweit"]} />
-
-      <Label>1. Begrüssung & Einführung (5–10 Min)</Label>
-      <p style={styles.body}>Stil: locker, humorvoll, interaktiv, selbstbewusst, positiv. Gruppe direkt aktivieren und Energie reinbringen.</p>
-      <BulletList items={[
-        "PingPong vs. Tischtennis erklären — PingPong = Markenname, Tischtennis = offizieller Sport",
-        "Gespielt wird auf 11 Punkte, immer 2 Punkte Unterschied nötig (11:10 reicht nicht)",
-        "Smashes erreichen bis zu 120 km/h",
-        "Reaktionszeit: 0.1–0.3 Sekunden — eine der schnellsten Sportarten der Welt",
-      ]} />
-
-      <Label>Interaktive Fragen an die Gruppe</Label>
-      <BulletList items={[
-        "Auf wie viele Punkte spielt man?",
-        "Wer kennt den Unterschied PingPong & Tischtennis?",
-        "Wie gross & schwer ist ein Tischtennisball?",
-        "Wie schnell ist ein Smash?",
-        "Wie oft darf man im Doppel den Ball schlagen?",
-      ]} />
-
-      <Label>2. Aktivierung & Aufwärmen</Label>
-      <ChecklistBlock id="entertainer-warmup" items={[
-        "Vorhand-Jonglage zeigen & alle mitmachen lassen",
-        "Rückhand-Jonglage zeigen & alle mitmachen lassen",
-        "Riesenrundlauf über 2–4 Tische (je nach Gruppengrösse)",
-      ]} />
-
-      <Label>3. Teamübungen</Label>
-      {[
-        { title: "Übung 1 — Vorhand", desc: "Ball mit Vorhand-Schlägen kontrolliert um den Tisch spielen." },
-        { title: "Übung 2 — Rückhand", desc: "Gleiches Prinzip mit Rückhand-Schlägen." },
-        { title: "Übung 3 — Vorhand/Rückhand abwechselnd", desc: "Vorhand und Rückhand abwechselnd. Erste Gruppe die es schafft: 🥃 Gratis-Shot an der Bar." },
-      ].map(g => <GameCard key={g.title} title={g.title} desc={g.desc} />)}
-      <Highlight>Ziel: Ballgefühl · Kontrolle · Teamwork · Kommunikation · Energie</Highlight>
-
-      <Label>4. Fun Games (optional, je nach Zeit)</Label>
-      {[
-        { title: "Tische mit Abstand", desc: "Mehr Bewegung & schwierigere Winkel." },
-        { title: "Schräge Tische", desc: "Mehr Chaos & Unterhaltung." },
-        { title: "Mini-Rundlauf mit Hindernissen", desc: "Mehr Dynamik & Spass." },
-        { title: "Zielschiessen auf Becher", desc: "Treffsicherheit & Competition." },
-      ].map(g => <GameCard key={g.title} title={g.title} desc={g.desc} />)}
-
-      <Label>5. Doppelregeln erklären</Label>
-      <BulletList items={[
-        "Aufschlag immer diagonal — von rechts nach links",
-        "2 Aufschläge pro Spieler, dann Wechsel",
-        "Jeder Spieler schlägt abwechselnd — nie zweimal hintereinander",
-        "Gespielt auf 11 Punkte, bei 10:10 braucht es 2 Punkte Vorsprung",
-      ]} />
-
-      <Label>Turniermodus — Doppel K.O.</Label>
-      <p style={styles.body}>Standard bei PPL Events. Jeder darf einmal verlieren — nach erster Niederlage in den Loser Bracket. Erst nach zweiter Niederlage scheidet man aus.</p>
-      <BulletList items={[
-        "Mehr Spiele für alle ✓",
-        "Fairer Wettbewerb ✓",
-        "Teams bleiben länger integriert ✓",
-        "Bessere Dynamik im Event ✓",
-      ]} />
-
-      <Label>Koordination Bar & Küche</Label>
-      <ChecklistBlock id="entertainer-koordination" items={[
-        "Mit Eventteam & Firmenansprechperson abstimmen",
-        "Wann wird Apéro serviert?",
-        "Wann kommen Pinsas?",
-        "Wann werden Shots serviert?",
-        "Pausen zeitlich einplanen",
-        "Turnierablauf mit Bar-Timing koordinieren",
-      ]} />
-
-      <Label>Do's & Don'ts</Label>
-      {[
-        { do: "Immer Energie und Lächeln ausstrahlen", dont: "Müde oder gelangweilt wirken" },
-        { do: "Kurz erklären, schnell spielen lassen", dont: "Ewig erklären und Schwung verlieren" },
-        { do: "Programm flexibel an Stimmung anpassen", dont: "Stur am Plan festhalten wenn Energie fehlt" },
-      ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
-
-      <Highlight>Das Ziel: Teilnehmer sagen am Ende — „Das war viel lustiger als erwartet." · „Mega Stimmung." · „Ich will nochmals spielen."</Highlight>
-    </Section>
+    <SectionWithSteps title="Entertainer" eyebrow="Energie · Moderation · Coaching"
+      intro="Eine Mischung aus Coach, Moderator und Eventleiter. Deine Aufgabe: dem Event Energie, Struktur und Dynamik geben."
+      steps={[
+        { label: "Ziel & Zielgruppe", content: <>
+          <BulletList items={["Teilnehmer aktiv einbinden", "Spass haben & gemeinsam lachen", "Tischtennis erleben & Basics verstehen", "Als Gruppe interagieren"]} />
+          <BulletList items={["Firmenkunden, 15–250 Personen", "Viele Anfänger, teilweise Fortgeschrittene", "Eventdauer 1–4 Stunden", "Alle PPL Standorte schweizweit"]} />
+        </> },
+        { label: "Begrüssung & Einführung", content: <>
+          <p style={styles.body}>Stil: locker, humorvoll, interaktiv, selbstbewusst, positiv. Gruppe direkt aktivieren.</p>
+          <BulletList items={["PingPong vs. Tischtennis erklären", "Gespielt wird auf 11 Punkte, immer 2 Punkte Unterschied nötig", "Smashes erreichen bis zu 120 km/h", "Reaktionszeit: 0.1–0.3 Sekunden — eine der schnellsten Sportarten"]} />
+        </> },
+        { label: "Interaktive Fragen", content: <BulletList items={["Auf wie viele Punkte spielt man?", "Wer kennt den Unterschied PingPong & Tischtennis?", "Wie gross & schwer ist ein Tischtennisball?", "Wie schnell ist ein Smash?", "Wie oft darf man im Doppel den Ball schlagen?"]} /> },
+        { label: "Aktivierung & Aufwärmen", content: <ChecklistBlock id="entertainer-warmup" items={["Vorhand-Jonglage zeigen & alle mitmachen lassen", "Rückhand-Jonglage zeigen & alle mitmachen lassen", "Riesenrundlauf über 2–4 Tische (je nach Gruppengrösse)"]} /> },
+        { label: "Teamübungen", content: <>
+          {[
+            { title: "Übung 1 — Vorhand", desc: "Ball mit Vorhand-Schlägen kontrolliert um den Tisch spielen." },
+            { title: "Übung 2 — Rückhand", desc: "Gleiches Prinzip mit Rückhand-Schlägen." },
+            { title: "Übung 3 — Vorhand/Rückhand", desc: "Abwechselnd. Erste Gruppe die es schafft: 🥃 Gratis-Shot an der Bar." },
+          ].map(g => <GameCard key={g.title} title={g.title} desc={g.desc} />)}
+          <Highlight>Ziel: Ballgefühl · Kontrolle · Teamwork · Kommunikation · Energie</Highlight>
+        </> },
+        { label: "Fun Games & Doppelregeln", content: <>
+          {[
+            { title: "Tische mit Abstand", desc: "Mehr Bewegung & schwierigere Winkel." },
+            { title: "Schräge Tische", desc: "Mehr Chaos & Unterhaltung." },
+            { title: "Zielschiessen auf Becher", desc: "Treffsicherheit & Competition." },
+          ].map(g => <GameCard key={g.title} title={g.title} desc={g.desc} />)}
+          <BulletList items={["Aufschlag immer diagonal — von rechts nach links", "2 Aufschläge pro Spieler, dann Wechsel", "Jeder Spieler schlägt abwechselnd", "Gespielt auf 11 Punkte, bei 10:10 braucht es 2 Punkte Vorsprung"]} />
+        </> },
+        { label: "Koordination Bar", content: <ChecklistBlock id="entertainer-koordination" items={["Mit Eventteam & Firmenansprechperson abstimmen", "Wann wird Apéro serviert?", "Wann kommen Pinsas?", "Wann werden Shots serviert?", "Pausen zeitlich einplanen", "Turnierablauf mit Bar-Timing koordinieren"]} /> },
+        { label: "Do's & Don'ts", content: <>
+          {[
+            { do: "Immer Energie und Lächeln ausstrahlen", dont: "Müde oder gelangweilt wirken" },
+            { do: "Kurz erklären, schnell spielen lassen", dont: "Ewig erklären und Schwung verlieren" },
+            { do: "Programm flexibel an Stimmung anpassen", dont: "Stur am Plan festhalten wenn Energie fehlt" },
+          ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+          <Highlight>Das Ziel: „Das war viel lustiger als erwartet." · „Mega Stimmung." · „Ich will nochmals spielen."</Highlight>
+        </> },
+      ]}
+    />
   ),
 
   trainer: (
-    <Section title="Trainer" eyebrow="Gruppentraining Playbook">
-      <p style={styles.body}>Als PPL-Trainer leitest du Gruppentrainings — strukturiert, motivierend und spielerisch. Du vermittelst Technik, Taktik und Freude am Tischtennis für alle Level von Anfänger bis Fortgeschrittene.</p>
-
-      <Label>Leitgedanke</Label>
-      <p style={styles.body}>Jede Trainingseinheit folgt dem <strong style={{ color: "#F5F1E8" }}>AVIVA-Modell</strong> — einem bewährten didaktischen Rahmen für strukturiertes Lernen.</p>
-      {[
-        { title: "A — Ankommen & Einstimmen", note: "Gruppe ankommen lassen, Warm-up, Ziel der Einheit kommunizieren. Worum geht es heute?" },
-        { title: "V — Vorwissen aktivieren", note: "Was wissen die Teilnehmer bereits? Kurze Runde: Was kennen sie schon, was wollen sie lernen?" },
-        { title: "I — Informieren", note: "Neue Technik / Taktik / Konzept erklären — kurz, klar, mit Demo. Max. 5 Minuten Erklärung, dann sofort ausprobieren lassen." },
-        { title: "V — Verarbeiten", note: "Teilnehmer üben die neue Technik in Übungen und Spielformen. Trainer gibt individuelles Feedback." },
-        { title: "A — Auswerten & Abschluss", note: "Was haben wir heute gelernt? Kurzes Feedback, Reflexion, Ausblick auf nächste Session." },
-      ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
-
-      <Label>Trainingsbereiche</Label>
-      {[
-        { title: "Technik", badge: "T1", note: "Schlägerhaltung (Shakehand/Penhold), Grundstellung & Footwork, Vorhand-Topspin, Rückhand-Block, Aufschlagvarianten, Positionsspiel" },
-        { title: "Taktik", badge: "T2", note: "Spieleröffnung, Aufschlag-Return-Strategie, Schwächen des Gegners nutzen, Doppel-Koordination, Angriff vs. Verteidigung" },
-        { title: "Physis", badge: "T3", note: "Reaktionszeit trainieren, Beinarbeit & Schnelligkeit, Ausdauer im langen Ballwechsel, Koordination verbessern" },
-        { title: "Psyche", badge: "T4", note: "Mentale Stärke unter Druck, Umgang mit Fehlern, Fokus & Konzentration, Selbstvertrauen aufbauen, Matchmentalität" },
-      ].map(t => <InfoCard key={t.title} title={t.title} badge={t.badge} note={t.note} />)}
-
-      <Label>Level einschätzen</Label>
-      {[
-        { level: "Locker",          color: "#3FA9FF", desc: "Unregelmässige Ballkontrolle, kein fixer Schlag — Spass & Grundgefühl im Vordergrund" },
-        { level: "Hobby",           color: "#2FD08A", desc: "Stabile Ballwechsel, erste Topspin-Ansätze — Technikgrundlagen aufbauen" },
-        { level: "Fortgeschritten", color: "#FF9F2E", desc: "Technik vorhanden, arbeitet an Konstanz & Taktik — Spielformen vertiefen" },
-        { level: "Competitive",     color: "#FF00C8", desc: "Turnierspieler, arbeitet an Detailtechnik & Matchvorbereitung" },
-      ].map(l => <LevelBadge key={l.level} {...l} />)}
-
-      <Label>Trainingsstruktur (90 Min Gruppentraining)</Label>
-      <ChecklistBlock id="trainer-struktur" items={[
-        "Ankommen & Warm-up (10 Min) — lockere Ballwechsel, Footwork-Übungen",
-        "Vorwissen abfragen (5 Min) — was kennen sie, was wollen sie lernen?",
-        "Technik-Input (10 Min) — eine Technik, kurze Erklärung + Demo",
-        "Übungsblock 1 (20 Min) — geführte Wiederholung, Trainer gibt Feedback",
-        "Spielformen (20 Min) — Technik im Matchsetting anwenden",
-        "Übungsblock 2 / Free Play (15 Min) — offenes Spielen, Trainer beobachtet",
-        "Abschluss & Auswertung (10 Min) — Was haben wir gelernt? Ausblick.",
-      ]} />
-
-      <Label>Coaching-Grundsätze</Label>
-      {[
-        { do: "Kurz erklären, sofort ausprobieren lassen", dont: "Lange Erklärungen ohne Praxis" },
-        { do: "\"Probier mal so...\" — positiv korrigieren", dont: "\"Das ist falsch\" — Fehler negativ kommentieren" },
-        { do: "Jeden Fortschritt sichtbar machen & loben", dont: "Erwartungen zu hoch setzen für Anfänger" },
-        { do: "Niveau anpassen — alle sollen Erfolgserlebnisse haben", dont: "Alle gleich behandeln — Levels ignorieren" },
-        { do: "Spielerische Elemente einbauen — Wettkämpfe, Punkte, Spass", dont: "Drill ohne Gamification bei Gruppentrainings" },
-      ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
-
-      <Label>Häufige Fehler korrigieren</Label>
-      {[
-        { title: "Schläger zu hoch", note: "Grundstellung: Schläger auf Bauchnabelhöhe, Ellbogen leicht gebeugt — zeigen und sofort nachmachen lassen" },
-        { title: "Kein Körpereinsatz", note: "Topspin kommt aus der Hüftrotation, nicht nur vom Arm — mit Slow-Motion demonstrieren" },
-        { title: "Zu weit vom Tisch", note: "Grundposition: eine Armlänge vom Tisch — Markierung auf dem Boden helfen" },
-        { title: "Aufschlag zu hoch", note: "Ball mind. 16 cm werfen (Regelwerk) — mit flachem, platzierten Aufschlag üben" },
-      ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
-
-      <Highlight>Ziel jeder Session: Alle gehen mit einem Erfolgserlebnis nach Hause. Nicht die Technik perfektionieren — sondern Lust auf mehr machen. Technik · Taktik · Physis · Psyche — in Balance.</Highlight>
-    </Section>
+    <SectionWithSteps title="Trainer" eyebrow="Gruppentraining Playbook"
+      intro="Als PPL-Trainer leitest du Gruppentrainings — strukturiert, motivierend und spielerisch. Technik, Taktik und Freude für alle Level."
+      steps={[
+        { label: "AVIVA-Modell", content: <>
+          {[
+            { title: "A — Ankommen & Einstimmen", note: "Gruppe ankommen lassen, Warm-up, Ziel der Einheit kommunizieren." },
+            { title: "V — Vorwissen aktivieren", note: "Was wissen die Teilnehmer bereits? Kurze Runde: Was kennen sie schon, was wollen sie lernen?" },
+            { title: "I — Informieren", note: "Neue Technik erklären — kurz, klar, mit Demo. Max. 5 Minuten, dann sofort ausprobieren lassen." },
+            { title: "V — Verarbeiten", note: "Teilnehmer üben die neue Technik in Übungen und Spielformen. Trainer gibt individuelles Feedback." },
+            { title: "A — Auswerten & Abschluss", note: "Was haben wir heute gelernt? Kurzes Feedback, Reflexion, Ausblick auf nächste Session." },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+        </> },
+        { label: "Trainingsbereiche", content: <>
+          {[
+            { title: "Technik", badge: "T1", note: "Schlägerhaltung, Grundstellung & Footwork, Vorhand-Topspin, Rückhand-Block, Aufschlagvarianten" },
+            { title: "Taktik", badge: "T2", note: "Spieleröffnung, Aufschlag-Return-Strategie, Schwächen nutzen, Doppel-Koordination" },
+            { title: "Physis", badge: "T3", note: "Reaktionszeit trainieren, Beinarbeit & Schnelligkeit, Ausdauer, Koordination verbessern" },
+            { title: "Psyche", badge: "T4", note: "Mentale Stärke, Umgang mit Fehlern, Fokus & Konzentration, Matchmentalität" },
+          ].map(t => <InfoCard key={t.title} title={t.title} badge={t.badge} note={t.note} />)}
+        </> },
+        { label: "Level einschätzen", content: <>
+          {[
+            { level: "Locker",          color: "#3FA9FF", desc: "Unregelmässige Ballkontrolle, kein fixer Schlag — Spass im Vordergrund" },
+            { level: "Hobby",           color: "#2FD08A", desc: "Stabile Ballwechsel, erste Topspin-Ansätze — Technikgrundlagen aufbauen" },
+            { level: "Fortgeschritten", color: "#FF9F2E", desc: "Technik vorhanden, arbeitet an Konstanz & Taktik — Spielformen vertiefen" },
+            { level: "Competitive",     color: "#FF00C8", desc: "Turnierspieler, arbeitet an Detailtechnik & Matchvorbereitung" },
+          ].map(l => <LevelBadge key={l.level} {...l} />)}
+        </> },
+        { label: "Trainingsstruktur (90 Min)", content: <ChecklistBlock id="trainer-struktur" items={[
+          "Ankommen & Warm-up (10 Min) — lockere Ballwechsel, Footwork-Übungen",
+          "Vorwissen abfragen (5 Min) — was kennen sie, was wollen sie lernen?",
+          "Technik-Input (10 Min) — eine Technik, kurze Erklärung + Demo",
+          "Übungsblock 1 (20 Min) — geführte Wiederholung, Trainer gibt Feedback",
+          "Spielformen (20 Min) — Technik im Matchsetting anwenden",
+          "Übungsblock 2 / Free Play (15 Min) — offenes Spielen, Trainer beobachtet",
+          "Abschluss & Auswertung (10 Min) — Was haben wir gelernt? Ausblick.",
+        ]} /> },
+        { label: "Coaching-Grundsätze", content: <>
+          {[
+            { do: "Kurz erklären, sofort ausprobieren lassen", dont: "Lange Erklärungen ohne Praxis" },
+            { do: "Positiv korrigieren: \"Probier mal so...\"", dont: "\"Das ist falsch\" — Fehler negativ kommentieren" },
+            { do: "Jeden Fortschritt sichtbar machen & loben", dont: "Erwartungen zu hoch setzen für Anfänger" },
+            { do: "Spielerische Elemente einbauen — Wettkämpfe, Spass", dont: "Drill ohne Gamification bei Gruppentrainings" },
+          ].map((item, i) => <DosDonts key={i} doText={item.do} dontText={item.dont} />)}
+        </> },
+        { label: "Häufige Fehler", content: <>
+          {[
+            { title: "Schläger zu hoch", note: "Grundstellung: Schläger auf Bauchnabelhöhe, Ellbogen leicht gebeugt — zeigen und nachmachen lassen" },
+            { title: "Kein Körpereinsatz", note: "Topspin kommt aus der Hüftrotation, nicht nur vom Arm — mit Slow-Motion demonstrieren" },
+            { title: "Zu weit vom Tisch", note: "Grundposition: eine Armlänge vom Tisch — Markierung auf dem Boden helfen" },
+            { title: "Aufschlag zu hoch", note: "Ball mind. 16 cm werfen (Regelwerk) — mit flachem, platzierten Aufschlag üben" },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+          <Highlight>Ziel: Alle gehen mit einem Erfolgserlebnis nach Hause. Technik · Taktik · Physis · Psyche — in Balance.</Highlight>
+        </> },
+      ]}
+    />
   ),
 
   barmitarbeiter: (
-    <Section title="Barmitarbeiter" eyebrow="Bar & Service">
-      <p style={styles.body}>Du bist die erste Anlaufstelle für Getränke und sorgst dafür dass kein Glas leer bleibt.</p>
-      <Label>Opening Bar</Label>
-      <ChecklistBlock id="bar-opening" items={["Eis auffüllen", "Früchte schneiden", "Bierhahn testen", "Speedrack auffüllen", "Kühlschränke prüfen", "Menüs bereitstellen", "Kasse starten", "Wechselgeld prüfen", "Getränke auffüllen"]} />
-      <Label>Während des Betriebs</Label>
-      <BulletList items={["Leere Gläser sofort abräumen", "Nachbestellungen aktiv ansprechen", "Bar sauber und ordentlich halten", "Bierhahn regelmässig kontrollieren", "Eis und Früchte nachfüllen", "Bei Rush: priorisieren und strukturiert arbeiten"]} />
-      <Label>Closing Bar</Label>
-      <ChecklistBlock id="bar-closing" items={["Gläser reinigen", "Getränke auffüllen", "Oberflächen reinigen", "Müll entsorgen", "Kühlschränke kontrollieren", "Küche reinigen", "Bar komplett abräumen"]} />
-      <Highlight>Sauberkeit hinter der Bar ist nicht optional — es ist dein Arbeitsplatz und dein Aushängeschild.</Highlight>
-    </Section>
+    <SectionWithSteps title="Barmitarbeiter" eyebrow="Bar & Service"
+      intro="Du bist die erste Anlaufstelle für Getränke und sorgst dafür dass kein Glas leer bleibt."
+      steps={[
+        { label: "Opening Bar", content: <ChecklistBlock id="bar-opening" items={["Eis auffüllen", "Früchte schneiden", "Bierhahn testen", "Speedrack auffüllen", "Kühlschränke prüfen", "Menüs bereitstellen", "Kasse starten", "Wechselgeld prüfen", "Getränke auffüllen"]} /> },
+        { label: "Während des Betriebs", content: <BulletList items={["Leere Gläser sofort abräumen", "Nachbestellungen aktiv ansprechen", "Bar sauber und ordentlich halten", "Bierhahn regelmässig kontrollieren", "Eis und Früchte nachfüllen", "Bei Rush: priorisieren und strukturiert arbeiten"]} /> },
+        { label: "Closing Bar", content: <>
+          <ChecklistBlock id="bar-closing" items={["Gläser reinigen", "Getränke auffüllen", "Oberflächen reinigen", "Müll entsorgen", "Kühlschränke kontrollieren", "Küche reinigen", "Bar komplett abräumen"]} />
+          <Highlight>Sauberkeit hinter der Bar ist nicht optional — es ist dein Arbeitsplatz und dein Aushängeschild.</Highlight>
+        </> },
+      ]}
+    />
   ),
 
   trainings: (
-    <Section title="Trainings" eyebrow="Trainingsprogramme">
-      <p style={styles.body}>Regelmässige Trainings für alle Level — von Einsteiger bis Competitive. Du weisst wie sie funktionieren und kannst sie Gästen erklären.</p>
-      <Label>Trainingsformate</Label>
-      {[
-        { title: "Einzel-Training", desc: "1:1 mit Trainer, 60 Minuten, individuell auf Level abgestimmt." },
-        { title: "Gruppen-Training", desc: "2–6 Personen, 60–90 Min, thematischer Fokus pro Session." },
-        { title: "Kids-Training",   desc: "Für Kinder ab 8 Jahren, spielerischer Ansatz, Spass im Vordergrund." },
-        { title: "Corporate Training", desc: "Team-Trainings für Firmen, oft Vorbereitung für Events." },
-      ].map(t => <InfoCard key={t.title} title={t.title} note={t.desc} />)}
-      <Label>Buchung & Ablauf</Label>
-      <BulletList items={["Buchung über Website oder direkt an der Location", "Trainer wird 15 Min vorher informiert", "Trainingsraum/Tisch separat reservieren", "Material bereitstellen: Schläger, Bälle, Roboter falls gewünscht"]} />
-      <Highlight>Gäste die Trainings buchen sind oft die treusten Stammkunden — treat them as VIP.</Highlight>
-    </Section>
+    <SectionWithSteps title="Trainings" eyebrow="Trainingsprogramme"
+      intro="Regelmässige Trainings für alle Level — von Einsteiger bis Competitive. Du weisst wie sie funktionieren und kannst sie Gästen erklären."
+      steps={[
+        { label: "Trainingsformate", content: <>
+          {[
+            { title: "Einzel-Training",     desc: "1:1 mit Trainer, 60 Minuten, individuell auf Level abgestimmt." },
+            { title: "Gruppen-Training",    desc: "2–6 Personen, 60–90 Min, thematischer Fokus pro Session." },
+            { title: "Kids-Training",       desc: "Für Kinder ab 8 Jahren, spielerischer Ansatz, Spass im Vordergrund." },
+            { title: "Corporate Training",  desc: "Team-Trainings für Firmen, oft Vorbereitung für Events." },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.desc} />)}
+        </> },
+        { label: "Buchung & Ablauf", content: <>
+          <BulletList items={["Buchung über Website oder direkt an der Location", "Trainer wird 15 Min vorher informiert", "Trainingsraum/Tisch separat reservieren", "Material bereitstellen: Schläger, Bälle, Roboter falls gewünscht"]} />
+          <Highlight>Gäste die Trainings buchen sind oft die treusten Stammkunden — treat them as VIP.</Highlight>
+        </> },
+      ]}
+    />
   ),
 
   turnier: (
-    <Section title="Turnier" eyebrow="Turnierformate & Ablauf">
-      <p style={styles.body}>Turniere sind ein Highlight jedes Events — du kennst alle Formate und kannst sie reibungslos durchführen.</p>
-      <Label>Basis-Regeln</Label>
-      <BulletList items={["Spiel auf 11 Punkte", "2 Aufschläge pro Spieler", "Wechsel nach je 2 Aufschlägen", "Bei 10:10: wechseln nach jedem Punkt", "Jedes Spiel sofort melden / eintragen"]} />
-      <Label>Formate</Label>
-      {[
-        { title: "KO-System", desc: "Jeder verliert einmal → raus. Schnell, klar, spannend. Ideal für grosse Gruppen." },
-        { title: "Gruppenphase + KO", desc: "Erst Gruppen, dann KO. Mehr Spiele für jeden. Ab 12 Teilnehmern." },
-        { title: "Rundlauf-Turnier", desc: "Alle gegen alle im Schnelldurchlauf. Entspannt, für lockere Events." },
-        { title: "Team-Turnier", desc: "Teams mit 2–4 Spielern gegeneinander. Perfekt für Firmenevents." },
-      ].map(t => <InfoCard key={t.title} title={t.title} note={t.desc} />)}
-      <Label>Turnierbaum managen</Label>
-      <BulletList items={["Gruppen-Einteilung vor Event vorbereiten", "Turnierbaum sichtbar aufhängen oder auf Screen zeigen", "Ergebnisse sofort eintragen", "Tempo hoch halten — keine langen Wartezeiten", "Sieger ankündigen und feiern"]} />
-      <Label>Bei Events</Label>
-      <BulletList items={["Spieler motivieren und anfeuern", "Chancengleichheit sicherstellen", "Bei Regelfragen: klar entscheiden, nicht diskutieren", "Moderation: Spannung aufbauen bei Entscheidungsspielen"]} />
-      <Highlight>Ein gut moderiertes Turnier ist oft der Highlight-Moment des ganzen Events.</Highlight>
-    </Section>
+    <SectionWithSteps title="Turnier" eyebrow="Formate & Ablauf"
+      intro="Turniere sind ein Highlight jedes Events — du kennst alle Formate und kannst sie reibungslos durchführen."
+      steps={[
+        { label: "Basis-Regeln", content: <BulletList items={["Spiel auf 11 Punkte", "2 Aufschläge pro Spieler", "Wechsel nach je 2 Aufschlägen", "Bei 10:10: wechseln nach jedem Punkt", "Jedes Spiel sofort melden / eintragen"]} /> },
+        { label: "Formate", content: <>
+          {[
+            { title: "KO-System",          desc: "Jeder verliert einmal → raus. Schnell, klar, spannend. Ideal für grosse Gruppen." },
+            { title: "Gruppenphase + KO",  desc: "Erst Gruppen, dann KO. Mehr Spiele für jeden. Ab 12 Teilnehmern." },
+            { title: "Rundlauf-Turnier",   desc: "Alle gegen alle im Schnelldurchlauf. Entspannt, für lockere Events." },
+            { title: "Team-Turnier",       desc: "Teams mit 2–4 Spielern gegeneinander. Perfekt für Firmenevents." },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.desc} />)}
+        </> },
+        { label: "Turnierbaum managen", content: <BulletList items={["Gruppen-Einteilung vor Event vorbereiten", "Turnierbaum sichtbar aufhängen oder auf Screen zeigen", "Ergebnisse sofort eintragen", "Tempo hoch halten — keine langen Wartezeiten", "Sieger ankündigen und feiern"]} /> },
+        { label: "Bei Events", content: <>
+          <BulletList items={["Spieler motivieren und anfeuern", "Chancengleichheit sicherstellen", "Bei Regelfragen: klar entscheiden, nicht diskutieren", "Moderation: Spannung aufbauen bei Entscheidungsspielen"]} />
+          <Highlight>Ein gut moderiertes Turnier ist oft der Highlight-Moment des ganzen Events.</Highlight>
+        </> },
+      ]}
+    />
   ),
 };
 
@@ -512,7 +526,7 @@ function Section({ title, eyebrow, children }: { title: string; eyebrow: string;
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-display font-bold uppercase" style={{ fontSize: "10px", letterSpacing: "0.12em", color: "#7E8088", marginTop: "28px", marginBottom: "10px" }}>
+    <p className="font-display font-black uppercase" style={{ fontSize: "13px", letterSpacing: "0.12em", color: "#A8AAB2", marginTop: "28px", marginBottom: "10px" }}>
       {children}
     </p>
   );
@@ -524,7 +538,7 @@ function BulletList({ items }: { items: string[] }) {
       {items.map(item => (
         <li key={item} style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
           <span style={{ color: "#FF00C8", fontSize: "10px", marginTop: "5px", flexShrink: 0 }}>●</span>
-          <span className="text-cream-muted" style={{ fontSize: "14px", lineHeight: 1.65 }}>{item}</span>
+          <span style={{ fontSize: "17px", lineHeight: 1.65, color: "#FFFFFF" }}>{item}</span>
         </li>
       ))}
     </ul>
@@ -534,7 +548,7 @@ function BulletList({ items }: { items: string[] }) {
 function Highlight({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ background: "rgba(255,0,200,0.06)", border: "1px solid rgba(255,0,200,0.22)", borderLeft: "3px solid #FF00C8", borderRadius: "8px", padding: "14px 18px", marginTop: "24px" }}>
-      <p className="font-display font-bold text-cream" style={{ fontSize: "13px", lineHeight: 1.6 }}>{children}</p>
+      <p className="font-display font-bold text-cream" style={{ fontSize: "16px", lineHeight: 1.6 }}>{children}</p>
     </div>
   );
 }
@@ -543,11 +557,11 @@ function InfoCard({ title, sub, badge, note }: { title: string; sub?: string; ba
   return (
     <div style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", padding: "14px 16px", marginBottom: "8px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: sub || note ? "4px" : 0 }}>
-        <span className="font-display font-bold text-cream uppercase" style={{ fontSize: "14px" }}>{title}</span>
-        {badge && <span className="font-display font-bold" style={{ fontSize: "10px", color: "#1FD1C4", letterSpacing: "0.08em" }}>{badge}</span>}
+        <span className="font-display font-black text-cream uppercase" style={{ fontSize: "16px" }}>{title}</span>
+        {badge && <span className="font-display font-bold" style={{ fontSize: "11px", color: "#1FD1C4", letterSpacing: "0.08em" }}>{badge}</span>}
       </div>
-      {sub && <p style={{ fontSize: "12px", color: "#7E8088", marginBottom: note ? "4px" : 0 }}>{sub}</p>}
-      {note && <p style={{ fontSize: "13px", color: "#A8AAB2", lineHeight: 1.5 }}>{note}</p>}
+      {sub && <p style={{ fontSize: "14px", color: "#A8AAB2", marginBottom: note ? "4px" : 0 }}>{sub}</p>}
+      {note && <p style={{ fontSize: "16px", color: "#FFFFFF", lineHeight: 1.5 }}>{note}</p>}
     </div>
   );
 }
@@ -555,8 +569,8 @@ function InfoCard({ title, sub, badge, note }: { title: string; sub?: string; ba
 function GameCard({ title, desc }: { title: string; desc: string }) {
   return (
     <div style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "8px", padding: "12px 16px", marginBottom: "8px" }}>
-      <span className="font-display font-bold text-cream uppercase" style={{ fontSize: "13px" }}>{title}</span>
-      <p style={{ fontSize: "13px", color: "#A8AAB2", marginTop: "4px", lineHeight: 1.5 }}>{desc}</p>
+      <span className="font-display font-black text-cream uppercase" style={{ fontSize: "16px" }}>{title}</span>
+      <p style={{ fontSize: "16px", color: "#FFFFFF", marginTop: "4px", lineHeight: 1.5 }}>{desc}</p>
     </div>
   );
 }
@@ -566,11 +580,11 @@ function DosDonts({ doText, dontText }: { doText: string; dontText: string }) {
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "8px" }}>
       <div style={{ background: "rgba(31,209,196,0.06)", border: "1px solid rgba(31,209,196,0.2)", borderRadius: "6px", padding: "10px 12px" }}>
         <p style={{ fontSize: "10px", color: "#1FD1C4", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "4px" }}>✓ Do</p>
-        <p style={{ fontSize: "12px", color: "#A8AAB2", lineHeight: 1.5 }}>{doText}</p>
+        <p style={{ fontSize: "15px", color: "#FFFFFF", lineHeight: 1.5 }}>{doText}</p>
       </div>
       <div style={{ background: "rgba(255,76,76,0.05)", border: "1px solid rgba(255,76,76,0.2)", borderRadius: "6px", padding: "10px 12px" }}>
         <p style={{ fontSize: "10px", color: "#FF4C4C", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "4px" }}>✗ Don&apos;t</p>
-        <p style={{ fontSize: "12px", color: "#A8AAB2", lineHeight: 1.5 }}>{dontText}</p>
+        <p style={{ fontSize: "15px", color: "#FFFFFF", lineHeight: 1.5 }}>{dontText}</p>
       </div>
     </div>
   );
@@ -580,7 +594,7 @@ function LevelBadge({ level, color, desc }: { level: string; color: string; desc
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "#15161A", border: "1px solid #26282E", borderLeft: `3px solid ${color}`, borderRadius: "6px", padding: "10px 14px", marginBottom: "8px" }}>
       <span style={{ fontSize: "11px", color, fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: "0.1em", flexShrink: 0, minWidth: "110px" }}>{level}</span>
-      <span style={{ fontSize: "13px", color: "#A8AAB2" }}>{desc}</span>
+      <span style={{ fontSize: "16px", color: "#FFFFFF" }}>{desc}</span>
     </div>
   );
 }
@@ -597,7 +611,7 @@ function ChecklistBlock({ id, items }: { id: string; items: string[] }) {
             <span style={{ width: "16px", height: "16px", borderRadius: "3px", border: `1.5px solid ${isChecked ? "#1FD1C4" : "#34373F"}`, background: isChecked ? "#1FD1C4" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.15s" }}>
               {isChecked && <svg viewBox="0 0 10 8" style={{ width: "9px", height: "9px" }}><path d="M1 4l2.5 2.5L9 1" stroke="#0A0A0C" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>}
             </span>
-            <span style={{ fontSize: "13px", color: isChecked ? "#1FD1C4" : "#A8AAB2", textDecoration: isChecked ? "line-through" : "none", transition: "all 0.15s" }}>{item}</span>
+            <span style={{ fontSize: "16px", color: isChecked ? "#1FD1C4" : "#FFFFFF", textDecoration: isChecked ? "line-through" : "none", transition: "all 0.15s" }}>{item}</span>
           </button>
         );
       })}
@@ -935,7 +949,7 @@ export default function StaffPage() {
 
         {nav.map(group => (
           <div key={group.group} style={{ marginBottom: "4px" }}>
-            <p style={{ fontSize: "9px", color: "#34373F", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.16em", padding: "12px 20px 6px" }}>
+            <p style={{ fontSize: "10px", color: "#555760", fontFamily: "var(--font-display)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.18em", padding: "14px 20px 6px" }}>
               {group.group}
             </p>
             {group.items.map(item => (
@@ -944,12 +958,12 @@ export default function StaffPage() {
                 onClick={() => navigate(item.id)}
                 style={{
                   display: "block", width: "100%", textAlign: "left",
-                  padding: "9px 20px",
-                  fontSize: "13px",
-                  fontFamily: "var(--font-display)", fontWeight: 700,
+                  padding: "10px 20px",
+                  fontSize: "14px",
+                  fontFamily: "var(--font-display)", fontWeight: 900,
                   textTransform: "uppercase", letterSpacing: "0.06em",
                   background: active === item.id ? "rgba(255,0,200,0.08)" : "transparent",
-                  color: active === item.id ? "#FF00C8" : "#7E8088",
+                  color: active === item.id ? "#FF00C8" : "#FFFFFF",
                   borderLeft: `2px solid ${active === item.id ? "#FF00C8" : "transparent"}`,
                   cursor: "pointer",
                   transition: "all 0.15s",
@@ -986,9 +1000,9 @@ export default function StaffPage() {
             </div>
             {nav.map(group => (
               <div key={group.group}>
-                <p style={{ fontSize: "9px", color: "#34373F", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.16em", padding: "10px 20px 4px" }}>{group.group}</p>
+                <p style={{ fontSize: "10px", color: "#555760", fontFamily: "var(--font-display)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.18em", padding: "10px 20px 4px" }}>{group.group}</p>
                 {group.items.map(item => (
-                  <button key={item.id} onClick={() => navigate(item.id)} style={{ display: "block", width: "100%", textAlign: "left", padding: "10px 20px", fontSize: "14px", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", background: active === item.id ? "rgba(255,0,200,0.08)" : "transparent", color: active === item.id ? "#FF00C8" : "#7E8088", borderLeft: `2px solid ${active === item.id ? "#FF00C8" : "transparent"}`, cursor: "pointer" }}>
+                  <button key={item.id} onClick={() => navigate(item.id)} style={{ display: "block", width: "100%", textAlign: "left", padding: "10px 20px", fontSize: "15px", fontFamily: "var(--font-display)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.06em", background: active === item.id ? "rgba(255,0,200,0.08)" : "transparent", color: active === item.id ? "#FF00C8" : "#FFFFFF", borderLeft: `2px solid ${active === item.id ? "#FF00C8" : "transparent"}`, cursor: "pointer" }}>
                     {item.label}
                   </button>
                 ))}
