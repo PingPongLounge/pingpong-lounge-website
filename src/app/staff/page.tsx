@@ -67,6 +67,12 @@ const nav = [
     ],
   },
   {
+    group: "Standorte",
+    items: [
+      { id: "oerlikon-ops", label: "Oerlikon" },
+    ],
+  },
+  {
     group: "Wichtiges",
     items: [
       { id: "kommunikation", label: "Kommunikation" },
@@ -115,6 +121,7 @@ const ONBOARDING_ROLES = [
 type OnboardingRoleId = typeof ONBOARDING_ROLES[number]["id"];
 
 const STEP_LABELS: Record<string, string> = {
+  "oerlikon-ops": "Oerlikon",
   locations: "Locations",
   eat: "Eat",
   drink: "Drink",
@@ -806,6 +813,137 @@ const content: Record<string, React.ReactNode> = {
       ]}
     />
   ),
+  "oerlikon-ops": (
+    <SectionWithSteps title="Oerlikon" eyebrow="Standort-Ablaufplan"
+      intro="Alles was du für eine Schicht in Oerlikon wissen musst — Schritt für Schritt. Hake jeden Punkt ab bevor du weitermachst."
+      steps={[
+        { label: "Öffnen & Zugang", content: <>
+          <ChecklistBlock id="oe-zugang" items={[
+            "Zur Schlüsselbox links bei den Treppen gehen",
+            "Code eingeben: 8050",
+            "Schlüssel entnehmen",
+            "Erste Tür öffnen",
+            "Zweite Tür öffnen",
+            "Schlüssel wieder zurück in die Schlüsselbox legen",
+          ]} />
+          <Highlight>Schlüssel IMMER zurücklegen — nie mitnehmen.</Highlight>
+        </> },
+
+        { label: "Licht & Clubbeleuchtung", content: <>
+          <ChecklistBlock id="oe-licht" items={[
+            "Beim ersten Eingang rechts: Ping Pong Lounge Schild einschalten",
+            "Licht beim Computer neben dem DJ-Stand einschalten",
+            "In der Fader-Unit: Master-Regler auf 100% stellen",
+            "Pingpong-Lichter einschalten",
+            "Hauptschalter für die Spielfeldbeleuchtung aktivieren",
+            "Alle Leuchten hell genug einstellen — Gäste müssen den Ball klar sehen",
+            "WC-Lampe einschalten",
+            "Cocktail-Schild einschalten",
+            "Bar-Schilder und Barbeleuchtung einschalten",
+          ]} />
+        </> },
+
+        { label: "Automaten einschalten", content: <>
+          <p style={styles.body}>Dart und Flipperautomaten müssen vor Öffnung laufen.</p>
+          {[
+            { title: "Dart", note: "Gerät hinten einschalten · Zusätzlich Strom bei der Steckdose aktivieren" },
+            { title: "Flipperautomat 1", note: "Schalter unten rechts in der Mitte hochstellen" },
+            { title: "Flipperautomat 2", note: "Schalter ganz unten rechts unter dem Spielfeld einschalten" },
+          ].map(t => <InfoCard key={t.title} title={t.title} note={t.note} />)}
+          <ChecklistBlock id="oe-automaten" items={[
+            "Dart: hinten einschalten",
+            "Dart: Steckdose aktivieren",
+            "Flipperautomat 1: Schalter unten rechts Mitte hochstellen",
+            "Flipperautomat 2: Schalter ganz unten rechts unter Spielfeld einschalten",
+          ]} />
+        </> },
+
+        { label: "Musik", content: <>
+          <ChecklistBlock id="oe-musik" items={[
+            "Handy beim DJ-Stand einschalten",
+            "Code eingeben: 8050",
+            "Hinter dem DJ-Pult: Hauptschalter einschalten",
+            "Musiksystem prüfen — Ton läuft?",
+            "Lautstärke: moderat beim Opening, steigern mit Gästeanzahl",
+          ]} />
+          <Highlight>Handy-Code und Schlüsselbox-Code sind identisch: 8050</Highlight>
+        </> },
+
+        { label: "Ping-Pong Aufbau", content: <>
+          <ChecklistBlock id="oe-pingpong" items={[
+            "Pingpong-Tische aus dem kleinen Raum beim Dart holen",
+            "Tische aufstellen",
+            "Netze montieren und Spannung prüfen",
+            "Pingpong-Bälle aus dem Schrank im gleichen Raum holen",
+            "Zwischen den Tischen Hochtische platzieren",
+            "Ballschalen auf den Hochtischen aufstellen",
+            "Beim Eingangsbereich unter der grossen Lampe: Beerpong-Tisch aufstellen",
+          ]} />
+          <Highlight>Material (Netze, Bälle, Schläger) befindet sich im Schrank im Raum beim Dart.</Highlight>
+        </> },
+
+        { label: "Bar & Küche", content: <>
+          <ChecklistBlock id="oe-bar" items={[
+            "Bar vorbereiten (Speedrack, Eis, Früchte)",
+            "Getränke kontrollieren und auffüllen",
+            "Kühlschrank Temperatur prüfen",
+            "Geschirrspüler einschalten",
+            "Ofen einschalten und auf Temperatur bringen",
+            "Wechselgeld prüfen (falls nicht cashless)",
+            "Kasse starten",
+          ]} />
+        </> },
+
+        { label: "Schichtende — Standard", content: <>
+          <ChecklistBlock id="oe-closing-std" items={[
+            "Bar aufräumen und reinigen",
+            "Pingpong-Bälle einsammeln",
+            "Material einsammeln",
+            "Tagesabschluss bei der Kasse durchführen",
+            "Kasse abmelden",
+            "App aktualisieren (Trinkgeld wird übertragen)",
+            "Alle Lichter ausschalten",
+            "Automaten ausschalten (Dart + Flipper)",
+            "Location abschliessen",
+          ]} />
+          <InfoCard title="Kassen-Code" note="Eingangscode beim Kassengerät: 70 / 7070. Danach App aktualisieren damit Trinkgeld übertragen wird." />
+        </> },
+
+        { label: "Schichtende — Freitag / Spezielle Tage", content: <>
+          <p style={styles.body}>Wenn die Lounge am nächsten Tag geschlossen ist — vollständiger Abbau:</p>
+          <ChecklistBlock id="oe-closing-fri" items={[
+            "Alle Pingpong-Tische abbauen",
+            "Netze und Zubehör versorgen",
+            "Gesamtes Material in den Schrank räumen",
+            "Tische und Schrank zurück in den Raum stellen",
+            "Zwei Tische mit schwarzer Seite stehen lassen",
+            "Bar komplett reinigen und aufräumen",
+            "Alles ausschalten",
+            "Location abschliessen",
+          ]} />
+        </> },
+
+        { label: "Leergut & Karton", content: <>
+          <InfoCard title="Leergut" note="Dienstags oder nach Absprache mit Linda rausstellen. Standort: nächste Tür nach dem Männer-WC." />
+          <InfoCard title="Kartonsammlung" note="Jede 2. Mittwoch: Karton bündeln und rausstellen. Abholung am Donnerstag. Offizielle Kartonsammlung Stadt Zürich beachten." />
+          <ChecklistBlock id="oe-leergut" items={[
+            "Leergut: dienstags rausstellen (nächste Tür nach Männer-WC)",
+            "Karton: jede 2. Mittwoch bündeln und rausstellen",
+          ]} />
+        </> },
+
+        { label: "Kontakte Oerlikon", content: <>
+          {[
+            { title: "Oliver Hinnen — Geschäftsführung", note: "+41 79 209 05 03 · Bei strategischen Entscheidungen, grösseren Problemen, Eskalationen" },
+            { title: "Elia Schmid — Operations", note: "+41 78 907 89 04 · Bei operativen Fragen, Schicht-Problemen, Mitarbeiter-Themen" },
+            { title: "Linda — Ansprechpartnerin", note: "+41 79 877 44 41 · Leergut-Absprachen und standortspezifische Fragen" },
+          ].map(c => <InfoCard key={c.title} title={c.title} note={c.note} />)}
+          <Highlight>Im Notfall immer zuerst Elia — bei grösseren Problemen Oliver beiziehen.</Highlight>
+        </> },
+      ]}
+    />
+  ),
+
   kommunikation: (
     <SectionWithSteps title="Kommunikation" eyebrow="Gruppen · Zuständigkeiten · Eskalation"
       intro="Klare Kommunikation ist die Basis für reibungslose Abläufe. Du weisst wer für was zuständig ist und über welchen Kanal du kommunizierst."
