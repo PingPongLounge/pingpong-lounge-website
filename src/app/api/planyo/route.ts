@@ -31,45 +31,49 @@ export async function GET(req: NextRequest) {
     if (method === "get_slots") {
       if (!date) return NextResponse.json({ error: "date required" }, { status: 400 });
 
-      // PPL Öffnungszeiten: 17–23 Uhr, Slots à 1 Stunde
       const HOURS = [17, 18, 19, 20, 21, 22];
 
-      // Unix Timestamps (Planyo erwartet Sekunden)
-      function toUnix(dateStr: string, hour: number): string {
-        const d = new Date(`${dateStr}T${String(hour).padStart(2, "0")}:00:00`);
-        return String(Math.floor(d.getTime() / 1000));
+      // Alle bestehenden Buchungen für den Tag laden
+      // start_time / end_time als YYYY-MM-DD für den ganzen Tag
+      let bookedHours: number[] = [];
+      try {
+        const reservations = await planyo("list_reservations", {
+          resource_id: resourceId,
+          start_date:  date,
+          end_date:    date,
+          status:      "1", // confirmed only
+        });
+
+        // Gebuchte Stunden aus den Reservierungen extrahieren
+        const items: Record<string, { start_time: string; end_time: string }> =
+          reservations?.data?.reservations || {};
+
+        for (const res of Object.values(items)) {
+          if (!res.start_time) continue;
+          // start_time ist "YYYY-MM-DD HH:MM" oder Unix timestamp
+          let startHour: number;
+          if (/^\d+$/.test(String(res.start_time))) {
+            // Unix timestamp
+            startHour = new Date(Number(res.start_time) * 1000).getHours();
+          } else {
+            // "YYYY-MM-DD HH:MM"
+            startHour = parseInt(String(res.start_time).split(" ")[1]?.split(":")[0] || "0");
+          }
+          if (startHour >= 17 && startHour <= 22) bookedHours.push(startHour);
+        }
+      } catch {
+        // Bei Fehler: alle Slots verfügbar anzeigen
+        bookedHours = [];
       }
 
-      const slots = await Promise.all(
-        HOURS.map(async (h) => {
-          const startLabel = `${date} ${String(h).padStart(2, "0")}:00`;
-          const endLabel   = `${date} ${String(h + 1).padStart(2, "0")}:00`;
-          const startTs    = toUnix(date, h);
-          const endTs      = toUnix(date, h + 1);
-          try {
-            const r = await planyo("is_resource_available", {
-              resource_id: resourceId,
-              start_time:  startTs,
-              end_time:    endTs,
-              quantity:    "1",
-            });
-            // Debug: log raw response
-            console.log(`Slot ${h}:00 →`, JSON.stringify(r));
+      const slots = HOURS.map(h => ({
+        hour: h,
+        start: `${date} ${String(h).padStart(2, "0")}:00`,
+        end:   `${date} ${String(h + 1).padStart(2, "0")}:00`,
+        available: !bookedHours.includes(h),
+      }));
 
-            // Planyo gibt response_code 0 = OK zurück
-            // is_available kann true, "true", 1, "1" sein
-            const ia = r?.data?.is_available;
-            const available =
-              ia === true || ia === "true" || ia === 1 || ia === "1" ||
-              (r?.response_code === 0 && ia !== false && ia !== "false" && ia !== 0 && ia !== "0");
-
-            return { hour: h, start: startLabel, end: endLabel, available };
-          } catch {
-            return { hour: h, start: startLabel, end: endLabel, available: false };
-          }
-        })
-      );
-      return NextResponse.json({ slots });
+      return NextResponse.json({ slots, debug_booked: bookedHours });
     }
 
     // ── Debug: rohe Planyo Antwort sehen ───────────────────────────────────
