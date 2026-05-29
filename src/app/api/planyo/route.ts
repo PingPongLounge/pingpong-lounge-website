@@ -72,6 +72,25 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ slots });
     }
 
+    // ── Debug: rohe Planyo Antwort sehen ───────────────────────────────────
+    if (method === "debug") {
+      if (!date) return NextResponse.json({ error: "date required" }, { status: 400 });
+      function toUnix(dateStr: string, hour: number): string {
+        const d = new Date(`${dateStr}T${String(hour).padStart(2, "0")}:00:00`);
+        return String(Math.floor(d.getTime() / 1000));
+      }
+      const startTs = toUnix(date, 17);
+      const endTs   = toUnix(date, 18);
+      const raw = await planyo("is_resource_available", {
+        resource_id: resourceId,
+        start_time:  startTs,
+        end_time:    endTs,
+        quantity:    "1",
+      });
+      const rawText = await planyo("get_resource_info", { resource_id: resourceId });
+      return NextResponse.json({ is_resource_available: raw, resource_info: rawText, startTs, endTs });
+    }
+
     // ── Ressource-Infos ─────────────────────────────────────────────────────
     if (method === "resource_info") {
       const r = await planyo("get_resource_info", { resource_id: resourceId });
