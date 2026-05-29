@@ -126,6 +126,115 @@ const styles = {
   body: { fontSize: "17px", lineHeight: 1.65, color: "#FFFFFF", marginBottom: "4px" } as React.CSSProperties,
 };
 
+// ─── LOCATIONS COMPONENTS ───────────────────────────────────────────────────
+
+function LocationsContent() {
+  const [mehr, setMehr] = useState(false);
+  return (
+    <>
+      {[
+        { name: "Oerlikon",    address: "Zürich Oerlikon",    tables: 8, note: "Flagship-Store, grösste Location" },
+        { name: "Langstrasse", address: "Zürich Langstrasse", tables: 6, note: "Nightlife-Fokus, lebhafte Atmosphäre" },
+        { name: "Glattbrugg",  address: "Glattbrugg",         tables: 6, note: "24/7 geöffnet — Self-Service" },
+        { name: "Basel",       address: "Basel",              tables: 6, note: "Zentrallage, starke Firmen-Events" },
+        { name: "Luzern",      address: "Luzern",             tables: 5, note: "Touristik-Hotspot" },
+        { name: "St. Gallen",  address: "St. Gallen",         tables: 5, note: "Wachstumsstandort" },
+      ].map(loc => (
+        <InfoCard key={loc.name} title={loc.name} sub={loc.address} badge={`${loc.tables} Tische`} note={loc.note} />
+      ))}
+      <Highlight>Bei Fragen zu spezifischen Standort-Details: direkt Filialleiter kontaktieren.</Highlight>
+      <button
+        onClick={() => setMehr(m => !m)}
+        style={{
+          marginTop: "20px", background: "transparent",
+          border: "1px solid #26282E", borderRadius: "8px",
+          padding: "10px 18px", cursor: "pointer",
+          fontFamily: "var(--font-display)", fontWeight: 900,
+          fontSize: "13px", textTransform: "uppercase" as const,
+          letterSpacing: "0.08em", color: mehr ? "#FF00C8" : "#FFFFFF",
+          transition: "all 0.15s", display: "flex", alignItems: "center", gap: "8px",
+        }}
+      >
+        <span style={{ fontSize: "16px", lineHeight: 1 }}>{mehr ? "−" : "+"}</span>
+        {mehr ? "Weniger" : "Mehr — Standort-Details"}
+      </button>
+      {mehr && (
+        <div style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
+          <Highlight>Klicke auf &quot;Weiter →&quot; unten für die vollständige Standort-Setup-Checkliste.</Highlight>
+        </div>
+      )}
+    </>
+  );
+}
+
+function LocationSetupContent() {
+  return (
+    <>
+      <p style={styles.body}>Alles was du beim Öffnen einer Location wissen und prüfen musst — Schritt für Schritt.</p>
+
+      <p className="font-display font-black uppercase" style={{ fontSize: "13px", letterSpacing: "0.12em", color: "#A8AAB2", marginTop: "24px", marginBottom: "10px" }}>Aufschliessen</p>
+      <ChecklistBlock id="loc-aufschliessen" items={[
+        "Haupteingang aufschliessen",
+        "Alarmanlage deaktivieren (Code beim Filialleiter)",
+        "Hintereingang / Notausgang prüfen",
+        "Alle Räume kurz kontrollieren bevor Gäste eingelassen werden",
+      ]} />
+
+      <p className="font-display font-black uppercase" style={{ fontSize: "13px", letterSpacing: "0.12em", color: "#A8AAB2", marginTop: "24px", marginBottom: "10px" }}>Licht</p>
+      <ChecklistBlock id="loc-licht" items={[
+        "Hauptlicht einschalten (Schalter beim Eingang)",
+        "Ambientelicht / Stimmungslicht aktivieren",
+        "Tischbeleuchtung prüfen — alle Spots funktionsfähig?",
+        "Aussenbeleuchtung / Schild einschalten",
+      ]} />
+
+      <p className="font-display font-black uppercase" style={{ fontSize: "13px", letterSpacing: "0.12em", color: "#A8AAB2", marginTop: "24px", marginBottom: "10px" }}>Musik — Smartphone & Spotify</p>
+      <ChecklistBlock id="loc-musik" items={[
+        "Lautsprecher / Soundsystem einschalten",
+        "Smartphone via Bluetooth oder Aux anschliessen",
+        "Spotify öffnen — PPL Playlist auswählen",
+        "Lautstärke: moderat beim Opening, steigern mit Gästeanzahl",
+        "Bei Events: Lautstärke mit Entertainer/Filialleiter absprechen",
+      ]} />
+
+      <p className="font-display font-black uppercase" style={{ fontSize: "13px", letterSpacing: "0.12em", color: "#A8AAB2", marginTop: "24px", marginBottom: "10px" }}>Tische aufstellen</p>
+      <ChecklistBlock id="loc-tische" items={[
+        "Tischtennistische aus Lager / Stellfläche holen",
+        "Tische in korrekter Position aufstellen (Lageplan beachten)",
+        "Netze montieren und Spannung prüfen",
+        "Schläger und Bälle auf jeden Tisch legen",
+        "Tischangaben prüfen — Tisch 1 bis X korrekt nummeriert?",
+      ]} />
+
+      <p className="font-display font-black uppercase" style={{ fontSize: "13px", letterSpacing: "0.12em", color: "#A8AAB2", marginTop: "24px", marginBottom: "10px" }}>Einrichtung allgemein</p>
+      <ChecklistBlock id="loc-einrichtung" items={[
+        "Hochtische in Position bringen",
+        "Aufsteller / Rollups aufstellen (Eingang & Bar)",
+        "Bierpong-Tisch aufbauen falls geplant",
+        "Pflanzen & Deko prüfen — alles an Ort?",
+        "Stühle & Sitzmöglichkeiten bereitstellen",
+        "Mülleimer leeren und frische Säcke einlegen",
+        "WCs kontrollieren — Papier, Seife, Handtücher",
+      ]} />
+
+      <p className="font-display font-black uppercase" style={{ fontSize: "13px", letterSpacing: "0.12em", color: "#A8AAB2", marginTop: "24px", marginBottom: "10px" }}>Essen & Trinken — Wo ist was</p>
+      <ChecklistBlock id="loc-food" items={[
+        "Kühlschrank prüfen — Getränke aufgefüllt und kalt?",
+        "Bierhahn anschliessen und testen",
+        "Spirituosen-Lager: Flaschenpegel kontrollieren",
+        "Lebensmittel: Verfallsdaten checken",
+        "Eismaschine / Eiswürfel auffüllen",
+        "Früchte frisch schneiden (Zitronen, Limetten, Orange)",
+        "Snacks und Chips auffüllen",
+        "Kaffee-/Teemaschine startbereit machen",
+        "Speisekarte / Getränkekarte auf Tischen / an Bar",
+      ]} />
+
+      <Highlight>Alles bereit? Dann kann der Abend beginnen. Qualität beginnt vor dem ersten Gast — nicht danach.</Highlight>
+    </>
+  );
+}
+
 // ─── CONTENT ────────────────────────────────────────────────────────────────
 
 type StepDef = { label: string; content: React.ReactNode };
@@ -211,17 +320,8 @@ const content: Record<string, React.ReactNode> = {
     <SectionWithSteps title="Locations" eyebrow="6 Standorte"
       intro="Unsere 6 Locations — jeder Standort hat seine eigene Atmosphäre. Als Mitarbeiter kennst du deinen Standort in- und auswendig."
       steps={[
-        { label: "Unsere Standorte", content: <>
-          {[
-            { name: "Oerlikon",    address: "Zürich Oerlikon",   tables: 8, note: "Flagship-Store, grösste Location" },
-            { name: "Langstrasse", address: "Zürich Langstrasse", tables: 6, note: "Nightlife-Fokus, lebhafte Atmosphäre" },
-            { name: "Glattbrugg",  address: "Glattbrugg",         tables: 6, note: "24/7 geöffnet — Self-Service" },
-            { name: "Basel",       address: "Basel",              tables: 6, note: "Zentrallage, starke Firmen-Events" },
-            { name: "Luzern",      address: "Luzern",             tables: 5, note: "Touristik-Hotspot" },
-            { name: "St. Gallen",  address: "St. Gallen",         tables: 5, note: "Wachstumsstandort" },
-          ].map(loc => <InfoCard key={loc.name} title={loc.name} sub={loc.address} badge={`${loc.tables} Tische`} note={loc.note} />)}
-          <Highlight>Bei Fragen zu spezifischen Standort-Details: direkt Filialleiter kontaktieren.</Highlight>
-        </> },
+        { label: "Unsere Standorte", content: <LocationsContent /> },
+        { label: "Standort-Setup", content: <LocationSetupContent /> },
       ]}
     />
   ),
@@ -250,7 +350,7 @@ const content: Record<string, React.ReactNode> = {
           <BulletList items={["Gäste nach Getränken fragen ohne Aufforderung abwarten", "Runden aktiv ansagen", "Leere Gläser sofort abräumen und Nachbestellung anbieten", "Bei Events: Getränkepakete aktiv empfehlen"]} />
           <Highlight>Aktiver Getränkeverkauf = mehr Umsatz + mehr Trinkgeld. Nicht warten — aktiv anbieten.</Highlight>
         </> },
-        { label: "Kasse & Abrechnung", content: <BulletList items={["Kasse täglich starten (Opening)", "Genügend Wechselgeld prüfen", "Jede Bestellung korrekt erfassen", "Bei Unklarheiten sofort Filialleiter informieren"]} /> },
+        { label: "Kasse & Abrechnung", content: <BulletList items={["Kasse täglich starten (Opening)", "Genügend Wechselgeld prüfen (falls nicht cashless)", "Jede Bestellung korrekt erfassen", "Bei Unklarheiten sofort Filialleiter informieren"]} /> },
       ]}
     />
   ),
@@ -456,7 +556,7 @@ const content: Record<string, React.ReactNode> = {
     <SectionWithSteps title="Barmitarbeiter" eyebrow="Bar & Service"
       intro="Du bist die erste Anlaufstelle für Getränke und sorgst dafür dass kein Glas leer bleibt."
       steps={[
-        { label: "Opening Bar", content: <ChecklistBlock id="bar-opening" items={["Eis auffüllen", "Früchte schneiden", "Bierhahn testen", "Speedrack auffüllen", "Kühlschränke prüfen", "Menüs bereitstellen", "Kasse starten", "Wechselgeld prüfen", "Getränke auffüllen"]} /> },
+        { label: "Opening Bar", content: <ChecklistBlock id="bar-opening" items={["Eis auffüllen", "Früchte schneiden", "Bierhahn testen", "Speedrack auffüllen", "Kühlschränke prüfen", "Menüs bereitstellen", "Kasse starten", "Wechselgeld prüfen (falls nicht cashless)", "Getränke auffüllen"]} /> },
         { label: "Während des Betriebs", content: <BulletList items={["Leere Gläser sofort abräumen", "Nachbestellungen aktiv ansprechen", "Bar sauber und ordentlich halten", "Bierhahn regelmässig kontrollieren", "Eis und Früchte nachfüllen", "Bei Rush: priorisieren und strukturiert arbeiten"]} /> },
         { label: "Closing Bar", content: <>
           <ChecklistBlock id="bar-closing" items={["Gläser reinigen", "Getränke auffüllen", "Oberflächen reinigen", "Müll entsorgen", "Kühlschränke kontrollieren", "Küche reinigen", "Bar komplett abräumen"]} />
