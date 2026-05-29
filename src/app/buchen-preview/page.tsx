@@ -6,12 +6,12 @@ import { useState } from "react";
 // Trage hier die Planyo Resource-IDs ein sobald verfügbar.
 // Zu finden im Planyo-Dashboard unter "Meine Ressourcen" → ID-Spalte.
 const PLANYO_IDS: Record<string, string> = {
-  oerlikon:    "", // z.B. "123456"
-  langstrasse: "",
-  glattbrugg:  "",
-  basel:       "",
-  luzern:      "",
-  stgallen:    "",
+  oerlikon:    "142166", // Aktive Ressource — weitere IDs pro Standort noch zu ergänzen
+  langstrasse: "142166", // Temporär gleiche ID bis separate Ressourcen angelegt
+  glattbrugg:  "142166",
+  basel:       "142166",
+  luzern:      "142166",
+  stgallen:    "142166",
 };
 
 // Planyo Account-ID (gemeinsam für alle Standorte, falls gleicher Account)

@@ -566,7 +566,7 @@ function SetupScreen({
         display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-pingpong-lounge-white.svg" height="24" alt="Ping Pong Lounge" />
+        <img src="/logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge" style={{ height: "20px", width: "auto", display: "block" }} />
         <span style={{
           fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "10px",
           color: "#FF00C8", letterSpacing: "0.16em", textTransform: "uppercase",
@@ -909,7 +909,7 @@ function BracketScreen({
       }}>
         {/* Left: logo */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-pingpong-lounge-white.svg" height="22" alt="Ping Pong Lounge" />
+        <img src="/logo-pingpong-lounge-white.svg" alt="Ping Pong Lounge" style={{ height: "20px", width: "auto", display: "block" }} />
 
         {/* Center: tournament name */}
         <span style={{
