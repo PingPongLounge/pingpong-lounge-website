@@ -19,12 +19,12 @@ const PLANYO_ACCOUNT_ID = ""; // z.B. "ppl-schweiz"
 
 // ─── STANDORTE ───────────────────────────────────────────────────────────────
 const locations = [
-  { id: "oerlikon",    name: "Oerlikon",    city: "Zürich",     tables: 8, flagship: true },
-  { id: "langstrasse", name: "Langstrasse", city: "Zürich",     tables: 6 },
-  { id: "glattbrugg",  name: "Glattbrugg",  city: "Glattbrugg", tables: 6, tag: "24/7" },
-  { id: "basel",       name: "Basel",       city: "Basel",      tables: 6 },
-  { id: "luzern",      name: "Luzern",      city: "Luzern",     tables: 5 },
-  { id: "stgallen",    name: "St. Gallen",  city: "St. Gallen", tables: 5 },
+  { id: "oerlikon",    name: "Oerlikon",    city: "Zürich",     tables: 7, flagship: true },
+  { id: "langstrasse", name: "Langstrasse", city: "Zürich",     tables: 5 },
+  { id: "glattbrugg",  name: "Glattbrugg",  city: "Opfikon",    tables: 9, tag: "24/7" },
+  { id: "basel",       name: "Basel",       city: "Basel",      tables: 5 },
+  { id: "luzern",      name: "Luzern",      city: "Kriens",     tables: 6 },
+  { id: "stgallen",    name: "St. Gallen",  city: "St. Gallen", tables: 4 },
 ];
 
 const pricing = [

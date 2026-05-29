@@ -144,12 +144,12 @@ function LocationsContent() {
   return (
     <>
       {[
-        { name: "Oerlikon",    address: "Zürich Oerlikon",    tables: 8, note: "Flagship-Store, grösste Location" },
-        { name: "Langstrasse", address: "Zürich Langstrasse", tables: 6, note: "Nightlife-Fokus, lebhafte Atmosphäre" },
-        { name: "Glattbrugg",  address: "Glattbrugg",         tables: 6, note: "24/7 geöffnet — Self-Service" },
-        { name: "Basel",       address: "Basel",              tables: 6, note: "Zentrallage, starke Firmen-Events" },
-        { name: "Luzern",      address: "Luzern",             tables: 5, note: "Touristik-Hotspot" },
-        { name: "St. Gallen",  address: "St. Gallen",         tables: 5, note: "Wachstumsstandort" },
+        { name: "Oerlikon",    address: "Siewerdtstrasse 71, 8050 Zürich",  tables: 7, note: "Flagship-Store, grösste Location" },
+        { name: "Langstrasse", address: "Langstrasse 84, 8004 Zürich",      tables: 5, note: "Nightlife-Fokus, lebhafte Atmosphäre" },
+        { name: "Glattbrugg",  address: "Sägereistrasse 21, 8152 Opfikon",  tables: 9, note: "24/7 geöffnet — Self-Service via QR" },
+        { name: "Basel",       address: "Clarastrasse 2, 4058 Basel",       tables: 5, note: "Zentrallage, starke Firmen-Events" },
+        { name: "Luzern",      address: "Industriestrasse 9, 6010 Kriens",  tables: 6, note: "Touristik-Hotspot, Zentralschweiz" },
+        { name: "St. Gallen",  address: "St. Gallen",                       tables: 4, note: "Wachstumsstandort Ostschweiz" },
       ].map(loc => (
         <InfoCard key={loc.name} title={loc.name} sub={loc.address} badge={`${loc.tables} Tische`} note={loc.note} />
       ))}
