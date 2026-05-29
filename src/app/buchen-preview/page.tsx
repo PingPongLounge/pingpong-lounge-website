@@ -8,6 +8,177 @@ type BookingType = "none" | "opengame" | "tisch";
 type Step = "type" | "location" | "date" | "slot" | "form" | "confirm" | "done"
           | "og-sessions" | "og-form" | "og-done";
 
+// ─── LOCATION KALENDER CONFIG ─────────────────────────────────────────────────
+// Öffnungstage pro Location (0=So,1=Mo,2=Di,3=Mi,4=Do,5=Fr,6=Sa)
+const LOC_OPEN_DAYS: Record<string, number[]> = {
+  oerlikon:    [2, 3, 4, 5, 6],
+  langstrasse: [2, 3, 4, 5, 6],
+  glattbrugg:  [0, 1, 2, 3, 4, 5, 6],
+  basel:       [5, 6],
+  luzern:      [4, 5, 6],
+  stgallen:    [5, 6],
+};
+// Open Game Wochentage pro Location (3 = Mittwoch)
+const LOC_OPEN_GAME_DOW: Record<string, number[]> = {
+  oerlikon: [3],
+};
+// Statische Events (später aus CMS/Supabase)
+const STATIC_EVENTS: { locId: string; date: string; label: string }[] = [
+  { locId: "oerlikon", date: "2026-06-13", label: "Firmen-Event" },
+  { locId: "oerlikon", date: "2026-06-20", label: "Turnier" },
+  { locId: "langstrasse", date: "2026-06-12", label: "Event Night" },
+];
+
+// ─── CALENDAR POPUP COMPONENT ────────────────────────────────────────────────
+function LocationCalendar({ locId, onClose }: { locId: string; onClose: () => void }) {
+  const [month, setMonth] = useState(() => {
+    const d = new Date(); d.setDate(1); return d;
+  });
+
+  const openDays     = LOC_OPEN_DAYS[locId]     || [];
+  const openGameDows = LOC_OPEN_GAME_DOW[locId] || [];
+
+  const year  = month.getFullYear();
+  const mon   = month.getMonth();
+  const firstDow = new Date(year, mon, 1).getDay(); // 0=So
+  // Adjust to Monday-first: So=6, Mo=0...
+  const startOffset = (firstDow + 6) % 7;
+  const daysInMonth = new Date(year, mon + 1, 0).getDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  const monthLabel = month.toLocaleDateString("de-CH", { month: "long", year: "numeric" });
+
+  // Zellen bauen
+  const cells: (number | null)[] = [
+    ...Array(startOffset).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  // Auf 6 Wochen auffüllen
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  function getStatus(day: number | null): "empty" | "closed" | "open" | "opengame" | "event" | "today" {
+    if (!day) return "empty";
+    const d = new Date(year, mon, day);
+    const dow = d.getDay();
+    const iso = d.toISOString().split("T")[0];
+    const isToday = d.getTime() === today.getTime();
+
+    if (STATIC_EVENTS.some(e => e.locId === locId && e.date === iso)) return "event";
+    if (openGameDows.includes(dow) && openDays.includes(dow)) return "opengame";
+    if (openDays.includes(dow)) return isToday ? "today" : "open";
+    return "closed";
+  }
+
+  const STATUS_STYLE: Record<string, { bg: string; text: string; border: string }> = {
+    empty:    { bg: "transparent",              text: "transparent",  border: "transparent" },
+    closed:   { bg: "#12131580",                text: "#34373F",      border: "transparent" },
+    open:     { bg: "#15161A",                  text: "#FFFFFF",      border: "#26282E" },
+    opengame: { bg: "rgba(255,0,200,0.10)",     text: "#FF00C8",      border: "rgba(255,0,200,0.4)" },
+    event:    { bg: "rgba(31,209,196,0.10)",    text: "#1FD1C4",      border: "rgba(31,209,196,0.4)" },
+    today:    { bg: "#15161A",                  text: "#FFFFFF",      border: "#FF00C8" },
+  };
+
+  const DOW_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+
+  return (
+    <div style={{
+      position: "fixed", inset: 0, zIndex: 200,
+      background: "rgba(0,0,0,0.75)", backdropFilter: "blur(4px)",
+      display: "flex", alignItems: "center", justifyContent: "center",
+      padding: "20px",
+    }} onClick={onClose}>
+      <div style={{
+        background: "#1A1B1F", border: "1px solid #26282E", borderRadius: "16px",
+        padding: "28px", width: "100%", maxWidth: "440px",
+        boxShadow: "0 24px 60px rgba(0,0,0,0.6)",
+      }} onClick={e => e.stopPropagation()}>
+
+        {/* Header */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <button onClick={() => setMonth(m => { const n = new Date(m); n.setMonth(n.getMonth()-1); return n; })}
+              style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "6px",
+                width: "32px", height: "32px", color: "#FFFFFF", cursor: "pointer", fontSize: "16px" }}>‹</button>
+            <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "16px",
+              color: "#FFFFFF", textTransform: "uppercase", letterSpacing: "0.04em", minWidth: "140px", textAlign: "center" }}>
+              {monthLabel}
+            </span>
+            <button onClick={() => setMonth(m => { const n = new Date(m); n.setMonth(n.getMonth()+1); return n; })}
+              style={{ background: "#15161A", border: "1px solid #26282E", borderRadius: "6px",
+                width: "32px", height: "32px", color: "#FFFFFF", cursor: "pointer", fontSize: "16px" }}>›</button>
+          </div>
+          <button onClick={onClose} style={{ background: "none", border: "none",
+            color: "#555760", cursor: "pointer", fontSize: "20px", lineHeight: 1 }}>✕</button>
+        </div>
+
+        {/* Wochentage */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: "4px", marginBottom: "4px" }}>
+          {DOW_LABELS.map(d => (
+            <div key={d} style={{ textAlign: "center", fontSize: "10px",
+              fontFamily: "var(--font-display)", fontWeight: 700,
+              color: "#34373F", textTransform: "uppercase", padding: "4px 0" }}>{d}</div>
+          ))}
+        </div>
+
+        {/* Tage */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: "4px" }}>
+          {cells.map((day, i) => {
+            const status = getStatus(day);
+            const st = STATUS_STYLE[status];
+            const eventLabel = day ? STATIC_EVENTS.find(e => e.locId === locId &&
+              e.date === new Date(year, mon, day).toISOString().split("T")[0])?.label : undefined;
+            return (
+              <div key={i} style={{
+                background: st.bg, border: `1px solid ${st.border}`,
+                borderRadius: "6px", padding: "6px 2px", textAlign: "center",
+                minHeight: "42px", display: "flex", flexDirection: "column",
+                alignItems: "center", justifyContent: "center", gap: "2px",
+              }}>
+                {day && (
+                  <>
+                    <span style={{ fontSize: "13px", fontFamily: "var(--font-display)",
+                      fontWeight: 700, color: st.text }}>{day}</span>
+                    {status === "opengame" && (
+                      <span style={{ fontSize: "7px", color: "#FF00C8",
+                        fontFamily: "var(--font-display)", fontWeight: 700,
+                        textTransform: "uppercase", letterSpacing: "0.06em", lineHeight: 1 }}>OG</span>
+                    )}
+                    {status === "event" && (
+                      <span style={{ fontSize: "7px", color: "#1FD1C4",
+                        fontFamily: "var(--font-display)", fontWeight: 700,
+                        textTransform: "uppercase", letterSpacing: "0.04em", lineHeight: 1 }}>
+                        {eventLabel?.substring(0, 4) || "EVT"}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Legende */}
+        <div style={{ display: "flex", flexWrap: "wrap" as const, gap: "10px", marginTop: "20px",
+          paddingTop: "16px", borderTop: "1px solid #26282E" }}>
+          {[
+            { color: "#FFFFFF",  bg: "#15161A",               border: "#26282E",               label: "Geöffnet" },
+            { color: "#FF00C8",  bg: "rgba(255,0,200,0.10)",  border: "rgba(255,0,200,0.4)",   label: "Open Game" },
+            { color: "#1FD1C4",  bg: "rgba(31,209,196,0.10)", border: "rgba(31,209,196,0.4)",  label: "Event" },
+            { color: "#34373F",  bg: "#12131580",              border: "transparent",           label: "Geschlossen" },
+          ].map(l => (
+            <div key={l.label} style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              <div style={{ width: "12px", height: "12px", borderRadius: "3px",
+                background: l.bg, border: `1px solid ${l.border}`, flexShrink: 0 }} />
+              <span style={{ fontSize: "11px", color: "#A8AAB2",
+                fontFamily: "var(--font-display)", fontWeight: 700 }}>{l.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── OPEN GAME SESSIONS ───────────────────────────────────────────────────────
 // Später aus Supabase/Backend — jetzt statisch definiert
 function getNextWednesdays(count: number): Date[] {
@@ -153,6 +324,7 @@ export default function BuchenPreviewPage() {
   const [submitting, setSubmitting]   = useState(false);
   const [bookingRef, setBookingRef]   = useState("");
   const [bookingError, setBookingError] = useState("");
+  const [calendarLocId, setCalendarLocId] = useState<string | null>(null);
 
   // Slots laden wenn Datum / Location sich ändert
   const loadSlots = useCallback(async () => {
@@ -211,7 +383,7 @@ export default function BuchenPreviewPage() {
   }
 
   const wrap = (children: React.ReactNode) => (
-    <div style={{ minHeight: "100vh", background: "#0A0A0C", color: "#FFFFFF" }}>
+    <div style={{ minHeight: "100vh", background: "#1A1B1F", color: "#FFFFFF" }}>
       {/* Header */}
       <header style={{ position: "sticky", top: 0, zIndex: 50, background: "rgba(10,10,12,0.96)",
         backdropFilter: "blur(12px)", borderBottom: "1px solid #26282E",
@@ -227,6 +399,9 @@ export default function BuchenPreviewPage() {
         </span>
       </header>
 
+      {calendarLocId && (
+        <LocationCalendar locId={calendarLocId} onClose={() => setCalendarLocId(null)} />
+      )}
       <div style={{ maxWidth: "600px", margin: "0 auto", padding: "40px 24px 80px" }}>
         {/* Hero */}
         <div style={{ marginBottom: "40px" }}>
@@ -491,24 +666,53 @@ export default function BuchenPreviewPage() {
     <>
       <p style={S.label}>Schritt 1 — Standort wählen</p>
       <h2 style={S.h2}>Wo möchtest du spielen?</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "10px", marginBottom: "32px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: "10px", marginBottom: "32px" }}>
         {LOCATIONS.map(loc => (
-          <button key={loc.id} onClick={() => { setLocation(loc); setStep("date"); }}
-            style={{ background: "#15161A", border: "1.5px solid #26282E", borderRadius: "10px",
-              padding: "16px 12px", cursor: "pointer", textAlign: "left", transition: "all 0.15s", position: "relative" }}>
-            {loc.flagship && <span style={{ position: "absolute", top: "8px", right: "8px",
-              fontSize: "8px", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase",
-              letterSpacing: "0.1em", color: "#FF00C8", background: "rgba(255,0,200,0.1)",
-              border: "1px solid rgba(255,0,200,0.3)", borderRadius: "3px", padding: "1px 5px" }}>Flagship</span>}
-            {loc.tag && <span style={{ position: "absolute", top: "8px", right: "8px",
-              fontSize: "8px", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase",
-              color: "#39FF14", background: "rgba(57,255,20,0.08)", border: "1px solid rgba(57,255,20,0.3)",
-              borderRadius: "3px", padding: "1px 5px" }}>{loc.tag}</span>}
-            <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "15px",
-              color: "#FFFFFF", textTransform: "uppercase", marginBottom: "2px", marginTop: "4px" }}>{loc.name}</p>
-            <p style={{ fontSize: "12px", color: "#555760" }}>{loc.city}</p>
-            <p style={{ fontSize: "11px", color: "#34373F", marginTop: "8px" }}>{loc.tables} Tische</p>
-          </button>
+          <div key={loc.id} style={{ position: "relative" }}>
+            <button onClick={() => { setLocation(loc); setStep("date"); }}
+              style={{ width: "100%", background: "#15161A", border: "1.5px solid #26282E", borderRadius: "10px",
+                padding: "16px 12px 44px", cursor: "pointer", textAlign: "left", transition: "all 0.15s" }}>
+              {loc.flagship && <span style={{ position: "absolute", top: "8px", right: "8px",
+                fontSize: "8px", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase",
+                letterSpacing: "0.1em", color: "#FF00C8", background: "rgba(255,0,200,0.1)",
+                border: "1px solid rgba(255,0,200,0.3)", borderRadius: "3px", padding: "1px 5px" }}>Flagship</span>}
+              {loc.tag && <span style={{ position: "absolute", top: "8px", right: "8px",
+                fontSize: "8px", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase",
+                color: "#39FF14", background: "rgba(57,255,20,0.08)", border: "1px solid rgba(57,255,20,0.3)",
+                borderRadius: "3px", padding: "1px 5px" }}>{loc.tag}</span>}
+              <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "15px",
+                color: "#FFFFFF", textTransform: "uppercase", marginBottom: "2px", marginTop: "4px" }}>{loc.name}</p>
+              <p style={{ fontSize: "12px", color: "#555760" }}>{loc.city}</p>
+              <p style={{ fontSize: "11px", color: "#34373F", marginTop: "6px" }}>{loc.tables} Tische</p>
+            </button>
+
+            {/* Kalender-Button */}
+            <button
+              onClick={e => { e.stopPropagation(); setCalendarLocId(loc.id); }}
+              style={{
+                position: "absolute", bottom: "0", left: "0", right: "0",
+                background: "rgba(255,255,255,0.03)",
+                border: "none", borderTop: "1px solid #26282E",
+                borderBottomLeftRadius: "9px", borderBottomRightRadius: "9px",
+                padding: "8px 10px",
+                display: "flex", alignItems: "center", gap: "6px",
+                cursor: "pointer", transition: "background 0.15s",
+              }}
+            >
+              {/* Kalender SVG Icon */}
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                <rect x="1" y="2.5" width="12" height="10.5" rx="2" stroke="#A8AAB2" strokeWidth="1.2" fill="none"/>
+                <line x1="1" y1="6" x2="13" y2="6" stroke="#A8AAB2" strokeWidth="1.2"/>
+                <line x1="4.5" y1="1" x2="4.5" y2="4" stroke="#A8AAB2" strokeWidth="1.2" strokeLinecap="round"/>
+                <line x1="9.5" y1="1" x2="9.5" y2="4" stroke="#A8AAB2" strokeWidth="1.2" strokeLinecap="round"/>
+                <rect x="3.5" y="8" width="2.5" height="2" rx="0.5" fill="#FF00C8"/>
+              </svg>
+              <span style={{ fontSize: "10px", color: "#A8AAB2", fontFamily: "var(--font-display)",
+                fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                Kalender anzeigen
+              </span>
+            </button>
+          </div>
         ))}
       </div>
     </>
