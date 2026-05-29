@@ -270,43 +270,43 @@ export default function BuchenPreviewPage() {
 
         {/* Open Game */}
         <button onClick={() => { setBookingType("opengame"); setStep("og-sessions"); }}
-          style={{ background: "#15161A", border: "1.5px solid #26282E", borderRadius: "12px",
-            padding: "28px 20px", cursor: "pointer", textAlign: "center",
+          style={{ background: "#15161A", border: "1.5px solid #26282E", borderRadius: "14px",
+            padding: "36px 24px", cursor: "pointer", textAlign: "center",
             transition: "border-color 0.15s", display: "flex", flexDirection: "column",
-            alignItems: "center", gap: "14px" }}>
+            alignItems: "center", gap: "20px" }}>
           {/* Icon: Ping Pong Paddle */}
-          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg width="56" height="56" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="16" cy="16" r="13" stroke="#F5F1E8" strokeWidth="2" fill="none"/>
             <circle cx="16" cy="16" r="6" stroke="#FF00C8" strokeWidth="1.5" fill="none"/>
             <line x1="26" y1="26" x2="37" y2="37" stroke="#F5F1E8" strokeWidth="3" strokeLinecap="round"/>
             <line x1="29" y1="24" x2="34" y2="38" stroke="#F5F1E8" strokeWidth="1.5" strokeLinecap="round" opacity="0.4"/>
           </svg>
           <div>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginBottom: "8px" }}>
-              <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "16px",
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginBottom: "10px" }}>
+              <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "20px",
                 color: "#FFFFFF", textTransform: "uppercase", letterSpacing: "0.02em" }}>Open Game</p>
               <span style={{ fontSize: "9px", fontFamily: "var(--font-display)", fontWeight: 700,
                 textTransform: "uppercase", letterSpacing: "0.1em",
                 color: "#FF00C8", background: "rgba(255,0,200,0.1)",
                 border: "1px solid rgba(255,0,200,0.25)", borderRadius: "3px", padding: "2px 6px" }}>Neu</span>
             </div>
-            <p style={{ fontSize: "13px", color: "#A8AAB2", lineHeight: 1.6 }}>
+            <p style={{ fontSize: "14px", color: "#A8AAB2", lineHeight: 1.65 }}>
               Spiel mit anderen auf deinem Level. Wir matchen dich.
             </p>
           </div>
-          <span style={{ fontSize: "12px", color: "#FF00C8", fontFamily: "var(--font-display)", fontWeight: 700 }}>
+          <span style={{ fontSize: "13px", color: "#FF00C8", fontFamily: "var(--font-display)", fontWeight: 700 }}>
             Sessions ansehen →
           </span>
         </button>
 
         {/* Tisch buchen */}
         <button onClick={() => { setBookingType("tisch"); setStep("location"); }}
-          style={{ background: "#15161A", border: "1.5px solid #26282E", borderRadius: "12px",
-            padding: "28px 20px", cursor: "pointer", textAlign: "center",
+          style={{ background: "#15161A", border: "1.5px solid #26282E", borderRadius: "14px",
+            padding: "36px 24px", cursor: "pointer", textAlign: "center",
             transition: "border-color 0.15s", display: "flex", flexDirection: "column",
-            alignItems: "center", gap: "14px" }}>
-          {/* Icon: Kalender / Tisch */}
-          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            alignItems: "center", gap: "20px" }}>
+          {/* Icon: Kalender */}
+          <svg width="56" height="56" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="4" y="8" width="32" height="28" rx="4" stroke="#F5F1E8" strokeWidth="2" fill="none"/>
             <line x1="4" y1="17" x2="36" y2="17" stroke="#F5F1E8" strokeWidth="2"/>
             <line x1="13" y1="4" x2="13" y2="12" stroke="#F5F1E8" strokeWidth="2" strokeLinecap="round"/>
@@ -315,15 +315,15 @@ export default function BuchenPreviewPage() {
             <rect x="23" y="22" width="6" height="5" rx="1" fill="#F5F1E8" opacity="0.4"/>
           </svg>
           <div>
-            <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "16px",
-              color: "#FFFFFF", textTransform: "uppercase", letterSpacing: "0.02em", marginBottom: "8px" }}>
+            <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "20px",
+              color: "#FFFFFF", textTransform: "uppercase", letterSpacing: "0.02em", marginBottom: "10px" }}>
               Tisch buchen
             </p>
-            <p style={{ fontSize: "13px", color: "#A8AAB2", lineHeight: 1.6 }}>
+            <p style={{ fontSize: "14px", color: "#A8AAB2", lineHeight: 1.65 }}>
               Reserviere einen Tisch für deine Gruppe. Datum und Zeit frei wählen.
             </p>
           </div>
-          <span style={{ fontSize: "12px", color: "#A8AAB2", fontFamily: "var(--font-display)", fontWeight: 700 }}>
+          <span style={{ fontSize: "13px", color: "#A8AAB2", fontFamily: "var(--font-display)", fontWeight: 700 }}>
             Standort wählen →
           </span>
         </button>
