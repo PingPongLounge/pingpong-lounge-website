@@ -4,7 +4,55 @@ import { useState, useEffect, useCallback } from "react";
 
 // ─── TYPEN ────────────────────────────────────────────────────────────────────
 interface Slot { hour: number; start: string; end: string; available: boolean }
-type Step = "location" | "date" | "slot" | "form" | "confirm" | "done";
+type BookingType = "none" | "opengame" | "tisch";
+type Step = "type" | "location" | "date" | "slot" | "form" | "confirm" | "done"
+          | "og-sessions" | "og-form" | "og-done";
+
+// ─── OPEN GAME SESSIONS ───────────────────────────────────────────────────────
+// Später aus Supabase/Backend — jetzt statisch definiert
+function getNextWednesdays(count: number): Date[] {
+  const dates: Date[] = [];
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  while (dates.length < count) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() === 3) dates.push(new Date(d)); // 3 = Mittwoch
+  }
+  return dates;
+}
+
+interface OpenGameSession {
+  id: string;
+  date: Date;
+  location: string;
+  timeStart: string;
+  timeEnd: string;
+  levelMin: number;
+  levelMax: number;
+  maxPlayers: number;
+  registeredPlayers: number;
+}
+
+const LEVEL_LABELS: Record<number, string> = {
+  1: "Beginner",
+  2: "Hobby",
+  3: "Fortgeschritten",
+  4: "Competitive",
+};
+
+function generateSessions(): OpenGameSession[] {
+  return getNextWednesdays(4).map((date, i) => ({
+    id: `og-${i}`,
+    date,
+    location: "Oerlikon",
+    timeStart: "18:00",
+    timeEnd: "20:00",
+    levelMin: 1,
+    levelMax: 2,
+    maxPlayers: 8,
+    registeredPlayers: [3, 5, 7, 1][i],
+  }));
+}
 
 // ─── STANDORTE ────────────────────────────────────────────────────────────────
 const LOCATIONS = [
@@ -52,7 +100,9 @@ const S = {
 // ─── STEP INDICATOR ───────────────────────────────────────────────────────────
 const STEPS: Step[] = ["location", "date", "slot", "form", "confirm", "done"];
 const STEP_LABELS: Record<Step, string> = {
-  location: "Standort", date: "Datum", slot: "Zeit", form: "Angaben", confirm: "Bestätigen", done: "Fertig"
+  type: "Typ", location: "Standort", date: "Datum", slot: "Zeit",
+  form: "Angaben", confirm: "Bestätigen", done: "Fertig",
+  "og-sessions": "Session", "og-form": "Anmelden", "og-done": "Fertig",
 };
 
 function StepBar({ current }: { current: Step }) {
@@ -86,7 +136,13 @@ function StepBar({ current }: { current: Step }) {
 
 // ─── PAGE ─────────────────────────────────────────────────────────────────────
 export default function BuchenPreviewPage() {
-  const [step, setStep]               = useState<Step>("location");
+  const [step, setStep]               = useState<Step>("type");
+  const [bookingType, setBookingType] = useState<BookingType>("none");
+  const [ogSessions]                  = useState<OpenGameSession[]>(generateSessions);
+  const [selectedSession, setSelectedSession] = useState<OpenGameSession | null>(null);
+  const [ogForm, setOgForm]           = useState({ firstName: "", lastName: "", email: "", phone: "" });
+  const [ogSubmitting, setOgSubmitting] = useState(false);
+  const [ogError, setOgError]         = useState("");
   const [location, setLocation]       = useState<typeof LOCATIONS[0] | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date>(addDays(new Date(), 1));
   const [slots, setSlots]             = useState<Slot[]>([]);
@@ -188,6 +244,237 @@ export default function BuchenPreviewPage() {
         {step !== "done" && <StepBar current={step} />}
         {children}
       </div>
+    </div>
+  );
+
+  // ── Open Game Submit ──────────────────────────────────────────────────────
+  async function submitOpenGame() {
+    if (!selectedSession) return;
+    setOgSubmitting(true); setOgError("");
+    try {
+      // Später: Supabase insert. Jetzt: simuliert
+      await new Promise(r => setTimeout(r, 1200));
+      setStep("og-done");
+    } catch {
+      setOgError("Anmeldung fehlgeschlagen — bitte nochmals versuchen.");
+    } finally {
+      setOgSubmitting(false);
+    }
+  }
+
+  // ── STEP: TYP WÄHLEN ──────────────────────────────────────────────────────
+  if (step === "type") return wrap(
+    <>
+      <h2 style={{ ...S.h2, fontSize: "clamp(26px, 4vw, 38px)", marginBottom: "28px" }}>Was möchtest du?</h2>
+      <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+        {/* Open Game */}
+        <button onClick={() => { setBookingType("opengame"); setStep("og-sessions"); }}
+          style={{ background: "#15161A", border: "1.5px solid #26282E", borderRadius: "12px",
+            padding: "24px", cursor: "pointer", textAlign: "left", transition: "all 0.15s" }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: "16px" }}>
+            <div style={{ width: "44px", height: "44px", borderRadius: "10px", flexShrink: 0,
+              background: "rgba(255,0,200,0.1)", border: "1px solid rgba(255,0,200,0.25)",
+              display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px" }}>
+              🏓
+            </div>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+                <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "18px",
+                  color: "#FFFFFF", textTransform: "uppercase", letterSpacing: "0.02em" }}>Open Game</p>
+                <span style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700,
+                  textTransform: "uppercase", letterSpacing: "0.1em",
+                  color: "#FF00C8", background: "rgba(255,0,200,0.1)",
+                  border: "1px solid rgba(255,0,200,0.25)", borderRadius: "4px", padding: "2px 8px" }}>Neu</span>
+              </div>
+              <p style={{ fontSize: "15px", color: "#A8AAB2", lineHeight: 1.6 }}>
+                Komm alleine oder mit einem Freund — wir matchen dich mit Spielern deines Levels.
+                Kein festes Team nötig. Datum und Zeit sind fix vorgegeben.
+              </p>
+              <p style={{ fontSize: "13px", color: "#FF00C8", fontFamily: "var(--font-display)",
+                fontWeight: 700, marginTop: "10px" }}>Nächste Session ansehen →</p>
+            </div>
+          </div>
+        </button>
+
+        {/* Tisch buchen */}
+        <button onClick={() => { setBookingType("tisch"); setStep("location"); }}
+          style={{ background: "#15161A", border: "1.5px solid #26282E", borderRadius: "12px",
+            padding: "24px", cursor: "pointer", textAlign: "left", transition: "all 0.15s" }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: "16px" }}>
+            <div style={{ width: "44px", height: "44px", borderRadius: "10px", flexShrink: 0,
+              background: "rgba(255,255,255,0.04)", border: "1px solid #26282E",
+              display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px" }}>
+              📅
+            </div>
+            <div>
+              <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "18px",
+                color: "#FFFFFF", textTransform: "uppercase", letterSpacing: "0.02em", marginBottom: "6px" }}>
+                Tisch buchen
+              </p>
+              <p style={{ fontSize: "15px", color: "#A8AAB2", lineHeight: 1.6 }}>
+                Reserviere einen ganzen Tisch für dich und deine Gruppe.
+                Du wählst Standort, Datum und Zeit frei. Ideal für 2–6 Personen.
+              </p>
+              <p style={{ fontSize: "13px", color: "#A8AAB2", fontFamily: "var(--font-display)",
+                fontWeight: 700, marginTop: "10px" }}>Standort wählen →</p>
+            </div>
+          </div>
+        </button>
+      </div>
+    </>
+  );
+
+  // ── STEP: OPEN GAME SESSIONS ──────────────────────────────────────────────
+  if (step === "og-sessions") return wrap(
+    <>
+      <button onClick={() => setStep("type")} style={{ ...S.btnGhost, marginBottom: "24px" }}>← Zurück</button>
+      <p style={S.label}>Open Game — Verfügbare Sessions</p>
+      <h2 style={S.h2}>Wähle deine Session</h2>
+      <div style={{ background: "rgba(255,0,200,0.06)", border: "1px solid rgba(255,0,200,0.2)",
+        borderRadius: "8px", padding: "12px 16px", marginBottom: "24px",
+        display: "flex", gap: "16px", flexWrap: "wrap" as const }}>
+        <span style={{ fontSize: "13px", color: "#FF00C8", fontFamily: "var(--font-display)", fontWeight: 700 }}>
+          📍 Oerlikon
+        </span>
+        <span style={{ fontSize: "13px", color: "#A8AAB2" }}>Mittwoch · 18:00–20:00</span>
+        <span style={{ fontSize: "13px", color: "#A8AAB2" }}>Level 1–2 (Beginner / Hobby)</span>
+        <span style={{ fontSize: "13px", color: "#A8AAB2" }}>Max. 8 Spieler</span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "28px" }}>
+        {ogSessions.map(session => {
+          const free = session.maxPlayers - session.registeredPlayers;
+          const full = free === 0;
+          const sel  = selectedSession?.id === session.id;
+          return (
+            <button key={session.id} onClick={() => !full && setSelectedSession(session)}
+              disabled={full}
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
+                background: sel ? "rgba(255,0,200,0.08)" : "#15161A",
+                border: `1.5px solid ${sel ? "#FF00C8" : full ? "#1A1C22" : "#26282E"}`,
+                borderRadius: "10px", padding: "16px 20px",
+                cursor: full ? "not-allowed" : "pointer",
+                opacity: full ? 0.4 : 1, transition: "all 0.15s", textAlign: "left" }}>
+              <div>
+                <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "16px",
+                  color: sel ? "#FF00C8" : "#FFFFFF", textTransform: "uppercase", marginBottom: "4px" }}>
+                  {session.date.toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" })}
+                </p>
+                <p style={{ fontSize: "13px", color: "#A8AAB2" }}>
+                  {session.timeStart}–{session.timeEnd} · {session.location}
+                </p>
+              </div>
+              <div style={{ textAlign: "right", flexShrink: 0, marginLeft: "16px" }}>
+                <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "18px",
+                  color: full ? "#34373F" : free <= 2 ? "#FF9F2E" : "#1FD1C4" }}>
+                  {free}/{session.maxPlayers}
+                </p>
+                <p style={{ fontSize: "11px", color: "#555760", fontFamily: "var(--font-display)", fontWeight: 700 }}>
+                  {full ? "VOLL" : "FREI"}
+                </p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      {selectedSession && (
+        <button onClick={() => setStep("og-form")} style={S.btnPink}>
+          Anmelden für {selectedSession.date.toLocaleDateString("de-CH", { day: "numeric", month: "long" })} →
+        </button>
+      )}
+    </>
+  );
+
+  // ── STEP: OPEN GAME FORMULAR ──────────────────────────────────────────────
+  if (step === "og-form") return wrap(
+    <>
+      <button onClick={() => setStep("og-sessions")} style={{ ...S.btnGhost, marginBottom: "24px" }}>← Zurück</button>
+      <p style={S.label}>Open Game — Anmeldung</p>
+      <h2 style={S.h2}>Deine Angaben</h2>
+      <div style={{ ...S.card, marginBottom: "24px" }}>
+        <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "16px",
+          color: "#FFFFFF", textTransform: "uppercase", marginBottom: "4px" }}>
+          {selectedSession?.date.toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" })}
+        </p>
+        <p style={{ fontSize: "14px", color: "#A8AAB2" }}>
+          {selectedSession?.timeStart}–{selectedSession?.timeEnd} · {selectedSession?.location} ·{" "}
+          Level {selectedSession?.levelMin}–{selectedSession?.levelMax}{" "}
+          ({LEVEL_LABELS[selectedSession?.levelMin || 1]} / {LEVEL_LABELS[selectedSession?.levelMax || 2]})
+        </p>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "28px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div>
+            <p style={{ ...S.label, marginBottom: "6px" }}>Vorname *</p>
+            <input style={S.input} value={ogForm.firstName}
+              onChange={e => setOgForm(f => ({ ...f, firstName: e.target.value }))} placeholder="Max" />
+          </div>
+          <div>
+            <p style={{ ...S.label, marginBottom: "6px" }}>Nachname *</p>
+            <input style={S.input} value={ogForm.lastName}
+              onChange={e => setOgForm(f => ({ ...f, lastName: e.target.value }))} placeholder="Muster" />
+          </div>
+        </div>
+        <div>
+          <p style={{ ...S.label, marginBottom: "6px" }}>E-Mail *</p>
+          <input style={S.input} type="email" value={ogForm.email}
+            onChange={e => setOgForm(f => ({ ...f, email: e.target.value }))} placeholder="max@example.ch" />
+        </div>
+        <div>
+          <p style={{ ...S.label, marginBottom: "6px" }}>Telefon</p>
+          <input style={S.input} type="tel" value={ogForm.phone}
+            onChange={e => setOgForm(f => ({ ...f, phone: e.target.value }))} placeholder="+41 79 000 00 00" />
+        </div>
+        <div style={{ background: "rgba(255,0,200,0.04)", border: "1px solid rgba(255,0,200,0.15)",
+          borderRadius: "8px", padding: "12px 16px" }}>
+          <p style={{ fontSize: "13px", color: "#A8AAB2", lineHeight: 1.6 }}>
+            🏓 Du spielst mit Spielern auf Level{" "}
+            <strong style={{ color: "#FFFFFF" }}>
+              {LEVEL_LABELS[selectedSession?.levelMin || 1]} / {LEVEL_LABELS[selectedSession?.levelMax || 2]}
+            </strong>.
+            Wir kontaktieren dich mit allen Details kurz vor der Session.
+          </p>
+        </div>
+      </div>
+      {ogError && (
+        <p style={{ color: "#FF4C4C", fontSize: "14px", marginBottom: "12px" }}>{ogError}</p>
+      )}
+      <button onClick={submitOpenGame}
+        disabled={ogSubmitting || !ogForm.firstName || !ogForm.lastName || !ogForm.email}
+        style={{ ...S.btnPink, opacity: (ogSubmitting || !ogForm.firstName || !ogForm.lastName || !ogForm.email) ? 0.5 : 1 }}>
+        {ogSubmitting ? "Anmeldung läuft…" : "Jetzt anmelden →"}
+      </button>
+    </>
+  );
+
+  // ── STEP: OPEN GAME DONE ──────────────────────────────────────────────────
+  if (step === "og-done") return wrap(
+    <div style={{ textAlign: "center", paddingTop: "40px" }}>
+      <div style={{ width: "72px", height: "72px", borderRadius: "50%",
+        background: "rgba(31,209,196,0.1)", border: "2px solid #1FD1C4",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        margin: "0 auto 24px", fontSize: "32px" }}>🏓</div>
+      <h2 style={{ ...S.h2, textAlign: "center" }}>Anmeldung bestätigt!</h2>
+      <p style={{ fontSize: "16px", color: "#A8AAB2", marginBottom: "8px" }}>
+        Wir freuen uns auf dich, <strong style={{ color: "#FFFFFF" }}>{ogForm.firstName}</strong>!
+      </p>
+      <p style={{ fontSize: "15px", color: "#A8AAB2", marginBottom: "32px" }}>
+        Bestätigung an <strong style={{ color: "#FFFFFF" }}>{ogForm.email}</strong> gesendet.
+      </p>
+      <div style={{ ...S.card, textAlign: "left", marginBottom: "32px", display: "flex", flexDirection: "column", gap: "10px" }}>
+        {[
+          { label: "Session",  value: selectedSession?.date.toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" }) || "" },
+          { label: "Zeit",     value: `${selectedSession?.timeStart}–${selectedSession?.timeEnd}` },
+          { label: "Standort", value: selectedSession?.location || "" },
+          { label: "Level",    value: `${LEVEL_LABELS[selectedSession?.levelMin || 1]} / ${LEVEL_LABELS[selectedSession?.levelMax || 2]}` },
+        ].map(r => (
+          <div key={r.label} style={{ display: "flex", justifyContent: "space-between" }}>
+            <span style={{ fontSize: "13px", color: "#555760", fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase" }}>{r.label}</span>
+            <span style={{ fontSize: "15px", color: "#FFFFFF" }}>{r.value}</span>
+          </div>
+        ))}
+      </div>
+      <button onClick={() => { setStep("type"); setSelectedSession(null); setOgForm({ firstName: "", lastName: "", email: "", phone: "" }); }}
+        style={S.btnGhost}>Zurück zur Übersicht</button>
     </div>
   );
 
