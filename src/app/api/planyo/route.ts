@@ -33,24 +33,39 @@ export async function GET(req: NextRequest) {
 
       // PPL Öffnungszeiten: 17–23 Uhr, Slots à 1 Stunde
       const HOURS = [17, 18, 19, 20, 21, 22];
+
+      // Unix Timestamps (Planyo erwartet Sekunden)
+      function toUnix(dateStr: string, hour: number): string {
+        const d = new Date(`${dateStr}T${String(hour).padStart(2, "0")}:00:00`);
+        return String(Math.floor(d.getTime() / 1000));
+      }
+
       const slots = await Promise.all(
         HOURS.map(async (h) => {
-          const start = `${date} ${String(h).padStart(2, "0")}:00`;
-          const end   = `${date} ${String(h + 1).padStart(2, "0")}:00`;
+          const startLabel = `${date} ${String(h).padStart(2, "0")}:00`;
+          const endLabel   = `${date} ${String(h + 1).padStart(2, "0")}:00`;
+          const startTs    = toUnix(date, h);
+          const endTs      = toUnix(date, h + 1);
           try {
             const r = await planyo("is_resource_available", {
               resource_id: resourceId,
-              start_time:  start,
-              end_time:    end,
+              start_time:  startTs,
+              end_time:    endTs,
               quantity:    "1",
             });
+            // Debug: log raw response
+            console.log(`Slot ${h}:00 →`, JSON.stringify(r));
+
+            // Planyo gibt response_code 0 = OK zurück
+            // is_available kann true, "true", 1, "1" sein
+            const ia = r?.data?.is_available;
             const available =
-              r?.data?.is_available === true ||
-              r?.data?.is_available === "true" ||
-              r?.response_code === 0;
-            return { hour: h, start, end, available };
+              ia === true || ia === "true" || ia === 1 || ia === "1" ||
+              (r?.response_code === 0 && ia !== false && ia !== "false" && ia !== 0 && ia !== "0");
+
+            return { hour: h, start: startLabel, end: endLabel, available };
           } catch {
-            return { hour: h, start, end, available: false };
+            return { hour: h, start: startLabel, end: endLabel, available: false };
           }
         })
       );
