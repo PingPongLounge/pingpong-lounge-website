@@ -67,12 +67,6 @@ const nav = [
     ],
   },
   {
-    group: "Standorte",
-    items: [
-      { id: "oerlikon-ops", label: "Oerlikon" },
-    ],
-  },
-  {
     group: "Wichtiges",
     items: [
       { id: "kommunikation", label: "Kommunikation" },
@@ -146,42 +140,185 @@ const styles = {
 
 // ─── LOCATIONS COMPONENTS ───────────────────────────────────────────────────
 
-function LocationsContent() {
-  const [mehr, setMehr] = useState(false);
+// ─── OERLIKON TO-DOs ────────────────────────────────────────────────────────
+function OerlikonTodos() {
+  const [open, setOpen] = useState<string | null>(null);
+  const sections = [
+    { id: "zugang", label: "Öffnen & Zugang", items: [
+      "Zur Schlüsselbox links bei den Treppen gehen",
+      "Code eingeben: 8050",
+      "Schlüssel entnehmen",
+      "Erste Tür öffnen — Zweite Tür öffnen",
+      "Schlüssel wieder zurück in die Schlüsselbox legen",
+    ]},
+    { id: "licht", label: "Licht & Club", items: [
+      "Beim ersten Eingang rechts: Ping Pong Lounge Schild einschalten",
+      "Licht beim Computer neben dem DJ-Stand einschalten",
+      "In der Fader-Unit: Master-Regler auf 100% stellen",
+      "Pingpong-Lichter + Hauptschalter Spielfeldbeleuchtung einschalten",
+      "WC-Lampe einschalten",
+      "Cocktail-Schild einschalten",
+      "Bar-Schilder und Barbeleuchtung einschalten",
+    ]},
+    { id: "automaten", label: "Automaten", items: [
+      "Dart: hinten einschalten",
+      "Dart: zusätzlich Steckdose aktivieren",
+      "Flipperautomat 1: Schalter unten rechts Mitte hochstellen",
+      "Flipperautomat 2: Schalter ganz unten rechts unter Spielfeld einschalten",
+    ]},
+    { id: "musik", label: "Musik", items: [
+      "Handy beim DJ-Stand einschalten — Code: 8050",
+      "Hinter dem DJ-Pult: Hauptschalter einschalten",
+      "Musiksystem prüfen — Ton läuft?",
+    ]},
+    { id: "pingpong", label: "Ping-Pong Aufbau", items: [
+      "Pingpong-Tische aus dem kleinen Raum beim Dart holen",
+      "Tische aufstellen + Netze montieren",
+      "Pingpong-Bälle aus dem Schrank im gleichen Raum holen",
+      "Zwischen den Tischen: Hochtische platzieren",
+      "Ballschalen auf den Hochtischen aufstellen",
+      "Beim Eingangsbereich unter der grossen Lampe: Beerpong-Tisch aufstellen",
+    ]},
+    { id: "bar", label: "Bar & Küche", items: [
+      "Bar vorbereiten (Speedrack, Eis, Früchte)",
+      "Getränke kontrollieren und auffüllen",
+      "Geschirrspüler einschalten",
+      "Ofen einschalten",
+      "Kasse starten — Wechselgeld prüfen",
+    ]},
+    { id: "closing", label: "Schichtende Standard", items: [
+      "Bar aufräumen und reinigen",
+      "Pingpong-Bälle einsammeln",
+      "Tagesabschluss bei der Kasse (Code: 70 / 7070)",
+      "Kasse abmelden + App aktualisieren (Trinkgeld)",
+      "Alle Lichter ausschalten",
+      "Automaten ausschalten",
+      "Location abschliessen",
+    ]},
+    { id: "closing-fri", label: "Schichtende Freitag / Spezial", items: [
+      "Alle Pingpong-Tische abbauen",
+      "Netze und Zubehör versorgen",
+      "Material in den Schrank räumen",
+      "Tische und Schrank zurück in den Raum stellen",
+      "Zwei Tische mit schwarzer Seite stehen lassen",
+      "Bar komplett reinigen und aufräumen",
+      "Location abschliessen",
+    ]},
+    { id: "extra", label: "Leergut & Kontakte", items: [
+      "Leergut: dienstags rausstellen (nächste Tür nach Männer-WC) — Ansprechpartnerin Linda",
+      "Karton: jede 2. Mittwoch bündeln + rausstellen (Abholung Do.)",
+      "Oli: +41 79 209 05 03",
+      "Elia: +41 78 907 89 04",
+      "Linda: +41 79 877 44 41",
+    ]},
+  ];
+
   return (
-    <>
-      {[
-        { name: "Oerlikon",    address: "Siewerdtstrasse 71, 8050 Zürich",  tables: 7, note: "Flagship-Store, grösste Location" },
-        { name: "Langstrasse", address: "Langstrasse 84, 8004 Zürich",      tables: 5, note: "Nightlife-Fokus, lebhafte Atmosphäre" },
-        { name: "Glattbrugg",  address: "Sägereistrasse 21, 8152 Opfikon",  tables: 9, note: "24/7 geöffnet — Self-Service via QR" },
-        { name: "Basel",       address: "Clarastrasse 2, 4058 Basel",       tables: 5, note: "Zentrallage, starke Firmen-Events" },
-        { name: "Luzern",      address: "Industriestrasse 9, 6010 Kriens",  tables: 6, note: "Touristik-Hotspot, Zentralschweiz" },
-        { name: "St. Gallen",  address: "St. Gallen",                       tables: 4, note: "Wachstumsstandort Ostschweiz" },
-      ].map(loc => (
-        <InfoCard key={loc.name} title={loc.name} sub={loc.address} badge={`${loc.tables} Tische`} note={loc.note} />
-      ))}
-      <Highlight>Bei Fragen zu spezifischen Standort-Details: direkt Filialleiter kontaktieren.</Highlight>
-      <button
-        onClick={() => setMehr(m => !m)}
-        style={{
-          marginTop: "20px", background: "transparent",
-          border: "1px solid #26282E", borderRadius: "8px",
-          padding: "10px 18px", cursor: "pointer",
-          fontFamily: "var(--font-display)", fontWeight: 900,
-          fontSize: "13px", textTransform: "uppercase" as const,
-          letterSpacing: "0.08em", color: mehr ? "#FF00C8" : "#FFFFFF",
-          transition: "all 0.15s", display: "flex", alignItems: "center", gap: "8px",
-        }}
-      >
-        <span style={{ fontSize: "16px", lineHeight: 1 }}>{mehr ? "−" : "+"}</span>
-        {mehr ? "Weniger" : "Mehr — Standort-Details"}
-      </button>
-      {mehr && (
-        <div style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
-          <Highlight>Klicke auf &quot;Weiter →&quot; unten für die vollständige Standort-Setup-Checkliste.</Highlight>
+    <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "12px" }}>
+      {sections.map(s => (
+        <div key={s.id}>
+          <button
+            onClick={() => setOpen(o => o === s.id ? null : s.id)}
+            style={{
+              width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
+              background: open === s.id ? "rgba(255,0,200,0.06)" : "#0D0D10",
+              border: `1px solid ${open === s.id ? "rgba(255,0,200,0.3)" : "#26282E"}`,
+              borderRadius: open === s.id ? "8px 8px 0 0" : "8px",
+              padding: "12px 16px", cursor: "pointer", transition: "all 0.15s",
+            }}
+          >
+            <span style={{ fontFamily: "var(--font-display)", fontWeight: 900,
+              fontSize: "13px", color: open === s.id ? "#FF00C8" : "#FFFFFF",
+              textTransform: "uppercase" as const, letterSpacing: "0.06em" }}>
+              {s.label}
+            </span>
+            <span style={{ fontSize: "16px", color: open === s.id ? "#FF00C8" : "#555760", lineHeight: 1 }}>
+              {open === s.id ? "−" : "+"}
+            </span>
+          </button>
+          {open === s.id && (
+            <div style={{ background: "#0D0D10", border: "1px solid rgba(255,0,200,0.3)",
+              borderTop: "none", borderRadius: "0 0 8px 8px", padding: "12px" }}>
+              <ChecklistBlock id={`oe-${s.id}`} items={s.items} />
+            </div>
+          )}
         </div>
-      )}
-    </>
+      ))}
+    </div>
+  );
+}
+
+function LocationsContent() {
+  const locs = [
+    { name: "Oerlikon",    address: "Siewerdtstrasse 71, 8050 Zürich",  tables: 7, note: "Flagship-Store, grösste Location",    hasOps: true },
+    { name: "Langstrasse", address: "Langstrasse 84, 8004 Zürich",      tables: 5, note: "Nightlife-Fokus, lebhafte Atmosphäre", hasOps: false },
+    { name: "Glattbrugg",  address: "Sägereistrasse 21, 8152 Opfikon",  tables: 9, note: "24/7 geöffnet — Self-Service via QR",  hasOps: false },
+    { name: "Basel",       address: "Clarastrasse 2, 4058 Basel",       tables: 5, note: "Zentrallage, starke Firmen-Events",    hasOps: false },
+    { name: "Luzern",      address: "Industriestrasse 9, 6010 Kriens",  tables: 6, note: "Touristik-Hotspot, Zentralschweiz",    hasOps: false },
+    { name: "St. Gallen",  address: "St. Gallen",                       tables: 4, note: "Wachstumsstandort Ostschweiz",         hasOps: false },
+  ];
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      {locs.map(loc => (
+        <div key={loc.name}>
+          {/* Location Card */}
+          <div style={{ background: "#15161A", border: `1px solid ${expanded === loc.name ? "#FF00C8" : "#26282E"}`,
+            borderRadius: expanded === loc.name ? "10px 10px 0 0" : "10px", padding: "14px 16px",
+            transition: "border-color 0.15s" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "2px" }}>
+                  <span className="font-display font-black text-cream uppercase" style={{ fontSize: "16px" }}>{loc.name}</span>
+                  <span className="font-display font-bold" style={{ fontSize: "11px", color: "#1FD1C4", letterSpacing: "0.08em" }}>{loc.tables} Tische</span>
+                </div>
+                <p style={{ fontSize: "13px", color: "#A8AAB2", marginBottom: "2px" }}>{loc.address}</p>
+                <p style={{ fontSize: "15px", color: "#FFFFFF" }}>{loc.note}</p>
+              </div>
+              {/* To-Dos Button */}
+              <button
+                onClick={() => setExpanded(e => e === loc.name ? null : loc.name)}
+                style={{ background: expanded === loc.name ? "rgba(255,0,200,0.1)" : "#0D0D10",
+                  border: `1px solid ${expanded === loc.name ? "rgba(255,0,200,0.4)" : "#26282E"}`,
+                  borderRadius: "8px", padding: "8px 14px", cursor: "pointer",
+                  display: "flex", alignItems: "center", gap: "6px",
+                  marginLeft: "12px", flexShrink: 0, transition: "all 0.15s" }}
+              >
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                  <rect x="1" y="1" width="12" height="12" rx="2" stroke={expanded === loc.name ? "#FF00C8" : "#A8AAB2"} strokeWidth="1.3" fill="none"/>
+                  <line x1="4" y1="5" x2="10" y2="5" stroke={expanded === loc.name ? "#FF00C8" : "#A8AAB2"} strokeWidth="1.2" strokeLinecap="round"/>
+                  <line x1="4" y1="7.5" x2="10" y2="7.5" stroke={expanded === loc.name ? "#FF00C8" : "#A8AAB2"} strokeWidth="1.2" strokeLinecap="round"/>
+                  <line x1="4" y1="10" x2="7" y2="10" stroke={expanded === loc.name ? "#FF00C8" : "#A8AAB2"} strokeWidth="1.2" strokeLinecap="round"/>
+                </svg>
+                <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "11px",
+                  textTransform: "uppercase" as const, letterSpacing: "0.08em",
+                  color: expanded === loc.name ? "#FF00C8" : "#A8AAB2" }}>
+                  To-Dos {expanded === loc.name ? "▲" : "▼"}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Expandable To-Dos */}
+          {expanded === loc.name && (
+            <div style={{ background: "#15161A", border: "1px solid #FF00C8", borderTop: "none",
+              borderRadius: "0 0 10px 10px", padding: "16px" }}>
+              {loc.hasOps ? (
+                <OerlikonTodos />
+              ) : (
+                <div style={{ padding: "20px", textAlign: "center" }}>
+                  <p style={{ fontSize: "15px", color: "#555760", fontFamily: "var(--font-display)", fontWeight: 700 }}>
+                    Checkliste für {loc.name} folgt
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      ))}
+      <Highlight>Bei Fragen: direkt Filialleiter kontaktieren.</Highlight>
+    </div>
   );
 }
 
