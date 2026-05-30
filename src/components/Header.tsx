@@ -133,7 +133,7 @@ export default function Header() {
               style={{ border: "1px solid rgba(255,255,255,0.18)" }}
             >
               <Link href="/player" className="font-display font-semibold text-cream-muted hover:text-cream transition-colors px-3 py-1.5 rounded-md" style={navLinkStyle}>
-                Liga
+                Player
               </Link>
 
               {/* Events dropdown nav item */}
