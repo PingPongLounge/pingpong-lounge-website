@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <rect width="600" height="360" fill="#0D0E12"/>
+  <!-- Bracket lines -->
+  <line x1="60" y1="80" x2="60" y2="180" stroke="#FF00C8" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="60" y1="80" x2="160" y2="80" stroke="#FF00C8" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="60" y1="180" x2="160" y2="180" stroke="#FF00C8" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="160" y1="80" x2="160" y2="180" stroke="#FF00C8" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="160" y1="130" x2="240" y2="130" stroke="#FF00C8" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="60" y1="220" x2="60" y2="300" stroke="#26282E" stroke-width="2"/>
+  <line x1="60" y1="220" x2="160" y2="220" stroke="#26282E" stroke-width="2"/>
+  <line x1="60" y1="300" x2="160" y2="300" stroke="#26282E" stroke-width="2"/>
+  <line x1="160" y1="220" x2="160" y2="300" stroke="#26282E" stroke-width="2"/>
+  <line x1="160" y1="260" x2="240" y2="260" stroke="#26282E" stroke-width="2"/>
+  <line x1="240" y1="130" x2="240" y2="260" stroke="#FF00C8" stroke-width="2.5" stroke-opacity="0.7"/>
+  <line x1="240" y1="195" x2="320" y2="195" stroke="#FF00C8" stroke-width="2.5" stroke-opacity="0.7"/>
+  <!-- Player boxes -->
+  <rect x="20" y="65" width="120" height="30" rx="6" fill="#1a1020" stroke="#FF00C8" stroke-width="1" stroke-opacity="0.6"/>
+  <rect x="20" y="165" width="120" height="30" rx="6" fill="#1a1020" stroke="#FF00C8" stroke-width="1" stroke-opacity="0.6"/>
+  <rect x="20" y="205" width="120" height="30" rx="6" fill="#141518" stroke="#26282E" stroke-width="1"/>
+  <rect x="20" y="285" width="120" height="30" rx="6" fill="#141518" stroke="#26282E" stroke-width="1"/>
+  <text x="80" y="85" text-anchor="middle" font-family="monospace" font-size="11" fill="#FF00C8" fill-opacity="0.8">ANNA K.</text>
+  <text x="80" y="185" text-anchor="middle" font-family="monospace" font-size="11" fill="#FF00C8" fill-opacity="0.8">MARCO B.</text>
+  <text x="80" y="225" text-anchor="middle" font-family="monospace" font-size="11" fill="#6B6E7A">SARAH M.</text>
+  <text x="80" y="305" text-anchor="middle" font-family="monospace" font-size="11" fill="#6B6E7A">TOM W.</text>
+  <!-- Trophy -->
+  <path d="M420 80 Q380 80 380 130 Q380 180 420 200 L420 230 L400 240 L440 240 L420 230 L420 200 Q460 180 460 130 Q460 80 420 80Z" fill="none" stroke="#FF00C8" stroke-width="2.5"/>
+  <line x1="395" y1="100" x2="380" y2="100" stroke="#FF00C8" stroke-width="2"/>
+  <line x1="380" y1="100" x2="380" y2="140" stroke="#FF00C8" stroke-width="2"/>
+  <line x1="445" y1="100" x2="460" y2="100" stroke="#FF00C8" stroke-width="2"/>
+  <line x1="460" y1="100" x2="460" y2="140" stroke="#FF00C8" stroke-width="2"/>
+  <circle cx="420" cy="150" r="20" fill="#FF00C8" fill-opacity="0.1" stroke="#FF00C8" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="420" y="156" text-anchor="middle" font-family="monospace" font-size="14" fill="#FF00C8">1</text>
+  <!-- Glow -->
+  <circle cx="420" cy="150" r="80" fill="#FF00C8" fill-opacity="0.04"/>
+  <!-- Ball -->
+  <circle cx="520" cy="300" r="30" fill="none" stroke="#FF00C8" stroke-width="2" stroke-opacity="0.6"/>
+  <path d="M495 285 Q520 275 545 285" stroke="#FF00C8" stroke-width="1.5" fill="none" stroke-opacity="0.4"/>
+  <path d="M493 300 Q520 310 547 300" stroke="#FF00C8" stroke-width="1.5" fill="none" stroke-opacity="0.4"/>
+</svg>
