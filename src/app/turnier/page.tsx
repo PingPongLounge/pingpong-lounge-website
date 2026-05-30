@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 // ─── TYPES ──────────────────────────────────────────────────────────────────
 
@@ -302,54 +302,55 @@ export default function TurnierPage() {
   const [tournamentName, setTournamentName] = useState("");
   const [newPlayerName, setNewPlayerName] = useState("");
   const [activeBracket, setActiveBracket] = useState<"winners" | "losers" | "grand">("winners");
+  const [tournamentId, setTournamentId] = useState<string | null>(null);
+  const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Load from URL param (?t=...) oder localStorage
+  // Load from Supabase per ?id= oder localStorage fallback
   useEffect(() => {
-    try {
-      // 1. Zuerst URL-Parameter prüfen (QR-Code von anderem Gerät)
-      const params = new URLSearchParams(window.location.search);
-      const urlState = params.get("t");
-      if (urlState) {
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(urlState))));
-        const restored: TournamentState = {
-          tournamentName: decoded.n || "PPL Turnier",
-          mode: decoded.m || "double",
-          playerType: decoded.pt || "einzel",
-          players: decoded.p || [],
-          matches: (decoded.mx || []).map((m: Record<string, unknown>) => ({
-            id: m.id, p1: m.p1, p2: m.p2, winner: m.w,
-            round: m.r, bracket: m.b, position: m.pos,
-          })),
-          champion: decoded.ch || null,
-          phase: "bracket" as Phase,
-        };
-        setState(restored);
-        // URL bereinigen ohne Reload
-        window.history.replaceState({}, "", window.location.pathname);
-        return;
-      }
-      // 2. Fallback: localStorage
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as TournamentState;
-        setState(parsed);
-        if (parsed.phase === "setup") {
-          setSetupPlayers(parsed.players.concat(Array(32).fill("")).slice(0, 32));
-          setPlayerCount(parsed.players.length || 8);
-          setMode(parsed.mode);
+    async function load() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("id");
+        if (id) {
+          const res = await fetch(`/api/tournament?id=${id}`);
+          if (res.ok) {
+            const data = await res.json();
+            setState(data as TournamentState);
+            setTournamentId(id);
+            return;
+          }
         }
-      }
-    } catch {
-      // Ignore
+        // Fallback: localStorage
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as TournamentState;
+          setState(parsed);
+          if (parsed.phase === "setup") {
+            setSetupPlayers(parsed.players.concat(Array(32).fill("")).slice(0, 32));
+            setPlayerCount(parsed.players.length || 8);
+            setMode(parsed.mode);
+          }
+        }
+      } catch { /* ignore */ }
     }
+    load();
   }, []);
 
-  const save = useCallback((s: TournamentState) => {
+  const save = useCallback((s: TournamentState, id?: string | null) => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch { /* ignore */ }
     setState(s);
-  }, []);
+    const tid = id !== undefined ? id : tournamentId;
+    if (saveTimeout.current) clearTimeout(saveTimeout.current);
+    saveTimeout.current = setTimeout(async () => {
+      try {
+        if (tid) {
+          await fetch("/api/tournament", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: tid, ...s }) });
+        }
+      } catch { /* ignore */ }
+    }, 500);
+  }, [tournamentId]);
 
-  function handleStart() {
+  async function handleStart() {
     const filled = setupPlayers.slice(0, playerCount).map(p => p.trim()).filter(Boolean);
     if (filled.length < 2) return;
     const matches = mode === "single" ? buildSingleKO(filled) : buildDoubleKO(filled);
@@ -359,7 +360,17 @@ export default function TurnierPage() {
       phase: "bracket", champion: null,
       tournamentName: tournamentName.trim() || "PPL Turnier",
     };
-    save(next);
+    try {
+      const res = await fetch("/api/tournament", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
+      if (res.ok) {
+        const { id } = await res.json();
+        setTournamentId(id);
+        window.history.replaceState({}, "", `${window.location.pathname}?id=${id}`);
+        save(next, id);
+        return;
+      }
+    } catch { /* ignore */ }
+    save(next, null);
   }
 
   function handleReset() {
@@ -745,28 +756,31 @@ function SetupScreen({
                 />
                 <button onClick={addQuick} style={{
                   background: "#FF00C8", border: "none", borderRadius: "8px",
-                  width: "40px", flexShrink: 0, cursor: "pointer",
-                  display: "flex", alignItems: "center", justifyContent: "center",
+                  padding: "11px 18px", flexShrink: 0, cursor: "pointer",
+                  fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "13px",
+                  color: "#0A0A0C", textTransform: "uppercase", letterSpacing: "0.06em",
+                  display: "flex", alignItems: "center", gap: "6px",
                 }}>
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
                     <path d="M7 1v12M1 7h12" stroke="#0A0A0C" strokeWidth="2.2" strokeLinecap="round"/>
                   </svg>
+                  Add
                 </button>
               </div>
 
               {/* Generate / Clear */}
               <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
                 <button onClick={generateNames} style={{
-                  flex: 1, background: "rgba(31,209,196,0.08)", border: "1px solid rgba(31,209,196,0.2)",
-                  borderRadius: "7px", padding: "9px 14px", cursor: "pointer",
-                  fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "12px",
+                  flex: 1, background: "rgba(31,209,196,0.08)", border: "1px solid rgba(31,209,196,0.25)",
+                  borderRadius: "8px", padding: "11px 14px", cursor: "pointer",
+                  fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "13px",
                   color: "#1FD1C4", letterSpacing: "0.08em", textTransform: "uppercase",
                 }}>Generieren</button>
                 <button onClick={clearAll} style={{
                   flex: 1, background: "transparent", border: "1px solid #26282E",
-                  borderRadius: "7px", padding: "9px 14px", cursor: "pointer",
-                  fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "12px",
-                  color: "#7E8088", letterSpacing: "0.08em", textTransform: "uppercase",
+                  borderRadius: "8px", padding: "11px 14px", cursor: "pointer",
+                  fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "13px",
+                  color: "#FFFFFF", letterSpacing: "0.08em", textTransform: "uppercase",
                 }}>Leeren</button>
               </div>
 
@@ -792,8 +806,9 @@ function SetupScreen({
                         placeholder={playerType === "doppel" ? `Team ${i + 1}` : `Spieler ${i + 1}`}
                         style={{
                           flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none",
-                          color: filled ? "#FFFFFF" : "#5A5C68", fontSize: "13px",
-                          fontFamily: "var(--font-display)", fontWeight: filled ? 700 : 400,
+                          color: filled ? "#FFFFFF" : "#5A5C68", fontSize: "15px",
+                          fontFamily: "var(--font-display)", fontWeight: 900,
+                          textTransform: "uppercase", letterSpacing: "0.04em",
                           caretColor: "#FF00C8",
                         }}
                       />
@@ -891,29 +906,11 @@ function BracketScreen({
 }) {
   const [showQR, setShowQR] = useState(false);
   const [showExport, setShowExport] = useState(false);
-  // State in URL encodieren damit andere Geräte direkt zum Bracket kommen
-  const tournamentUrl = (() => {
-    if (typeof window === "undefined") return "https://pingponglounge.ch/turnier";
-    try {
-      const compact = {
-        n: state.tournamentName,
-        m: state.mode,
-        pt: state.playerType,
-        p: state.players,
-        // Nur Matches mit Ergebnis übertragen (spart Platz)
-        mx: state.matches.map(m => ({
-          id: m.id, p1: m.p1, p2: m.p2, w: m.winner,
-          r: m.round, b: m.bracket, pos: m.position,
-        })),
-        ch: state.champion,
-      };
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
-      const base = window.location.origin + window.location.pathname;
-      return `${base}?t=${encoded}`;
-    } catch {
-      return window.location.href;
-    }
-  })();
+  const tournamentUrl = typeof window !== "undefined"
+    ? tournamentId
+      ? `${window.location.origin}/turnier?id=${tournamentId}`
+      : window.location.href
+    : "";
   const isDouble = state.mode === "double";
 
   const wMatches = state.matches.filter(m => m.bracket === "winners");
@@ -1214,12 +1211,13 @@ function MatchCard({
             <span style={{
               flex: 1, minWidth: 0,
               fontFamily: "var(--font-display)",
-              fontWeight: isWinner ? 700 : 400,
-              fontSize: isGrand ? "16px" : "13px",
+              fontWeight: isWinner ? 900 : 700,
+              fontSize: isGrand ? "18px" : "15px",
               color: isBye ? "#2A2C35" : isWinner ? "#FFFFFF" : isLoser ? "#2E3039" : player ? "#C2C4CE" : "#2A2C35",
               overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
               textDecoration: isLoser ? "line-through" : "none",
-              letterSpacing: isWinner ? "0.01em" : "0",
+              letterSpacing: "0.04em",
+              textTransform: "uppercase" as const,
               paddingRight: "6px",
             }}>
               {isBye ? "—" : player ?? "TBD"}
@@ -1442,7 +1440,7 @@ function QRModal({ url, onClose }: { url: string; onClose: () => void }) {
     >
       <div onClick={e => e.stopPropagation()} style={{ background: "#0D0D10", border: "1px solid #26282E", borderRadius: "16px", padding: "28px 24px", maxWidth: "300px", width: "100%", textAlign: "center" }}>
         <p style={{ fontSize: "10px", fontFamily: "var(--font-display)", fontWeight: 700, color: "#FF00C8", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "6px" }}>Turnier Link</p>
-        <p style={{ fontSize: "13px", color: "#A8AAB2", marginBottom: "20px", wordBreak: "break-all" }}>{url}</p>
+
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={qrUrl} alt="QR Code" style={{ width: "220px", height: "220px", borderRadius: "12px", display: "block", margin: "0 auto 20px" }} />
         <button onClick={onClose} style={{ background: "#FF00C8", border: "none", borderRadius: "8px", padding: "10px 24px", cursor: "pointer", fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "13px", color: "#0A0A0C", textTransform: "uppercase", letterSpacing: "0.06em" }}>
