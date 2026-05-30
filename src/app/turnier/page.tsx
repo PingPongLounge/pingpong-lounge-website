@@ -896,7 +896,7 @@ function SetupScreen({
 // ─── BRACKET SCREEN ──────────────────────────────────────────────────────────
 
 function BracketScreen({
-  state, activeBracket, setActiveBracket, onWinner, onUndoWinner, onReset,
+  state, activeBracket, setActiveBracket, onWinner, onUndoWinner, onReset, tournamentId, tournamentId,
 }: {
   state: TournamentState;
   activeBracket: "winners" | "losers" | "grand";
