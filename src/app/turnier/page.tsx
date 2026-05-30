@@ -441,6 +441,7 @@ export default function TurnierPage() {
       onWinner={handleWinner}
       onUndoWinner={handleUndoWinner}
       onReset={handleReset}
+      tournamentId={tournamentId}
     />
   );
 }
@@ -903,6 +904,7 @@ function BracketScreen({
   onWinner: (id: string, winner: string) => void;
   onUndoWinner: (id: string) => void;
   onReset: () => void;
+  tournamentId?: string | null;
 }) {
   const [showQR, setShowQR] = useState(false);
   const [showExport, setShowExport] = useState(false);

@@ -244,7 +244,7 @@ export default function Header() {
             { href: "/", label: "Home", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg> },
             { href: "/buchen", label: "Buchen", svg: <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="10.5" cy="9" r="6.4"/><path d="M7.7 13.8H13.3L12.8 20.4a2.1 2.1 0 0 1-4.2 0Z"/><circle cx="19.4" cy="4.9" r="2"/></svg> },
             { href: "/events", label: "Events", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/></svg> },
-            { href: "/liga", label: "Player", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M9.5 20h5"/><path d="M12 14v4"/></svg> },
+            { href: "/player", label: "Player", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M9.5 20h5"/><path d="M12 14v4"/></svg> },
           ].map((link) => (
             <Link key={link.href} href={link.href} className="flex flex-col items-center justify-center gap-1 text-grey hover:text-cream transition-colors">
               <span style={{ width: "21px", height: "21px", display: "block" }}>{link.svg}</span>
