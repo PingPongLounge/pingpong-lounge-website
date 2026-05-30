@@ -63,7 +63,7 @@ const gets = [
       </svg>
     ),
     title: "Community & Liga",
-    desc: "Zugang zur PPL-Liga-Plattform, Open Game Sessions und der nationalen Community. Deine Gäste sind sofort Teil von etwas Grösserem.",
+    desc: "Zugang zur PPL-Liga-Plattform, Find a Match Sessions und der nationalen Community. Deine Gäste sind sofort Teil von etwas Grösserem.",
   },
   {
     icon: (

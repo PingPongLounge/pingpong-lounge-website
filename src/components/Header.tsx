@@ -18,8 +18,8 @@ const bookItems = [
   },
   {
     href: "/buchen/open-game",
-    labelDE: "Open Game",
-    labelEN: "Open Game",
+    labelDE: "Find a Match",
+    labelEN: "Find a Match",
     svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: "20px", height: "20px" }}><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/><path d="M16 14.6c2.2.4 4 2.3 4 4.9"/></svg>,
   },
 ];

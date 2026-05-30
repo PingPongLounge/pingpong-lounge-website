@@ -18,7 +18,7 @@ const LOC_OPEN_DAYS: Record<string, number[]> = {
   luzern:      [4, 5, 6],
   stgallen:    [5, 6],
 };
-// Open Game Wochentage pro Location (3 = Mittwoch)
+// Find a Match Wochentage pro Location (3 = Mittwoch)
 const LOC_OPEN_GAME_DOW: Record<string, number[]> = {
   oerlikon: [3],
 };
@@ -162,7 +162,7 @@ function LocationCalendar({ locId, onClose }: { locId: string; onClose: () => vo
           paddingTop: "16px", borderTop: "1px solid #26282E" }}>
           {[
             { color: "#FFFFFF",  bg: "#15161A",               border: "#26282E",               label: "Geöffnet" },
-            { color: "#FF00C8",  bg: "rgba(255,0,200,0.10)",  border: "rgba(255,0,200,0.4)",   label: "Open Game" },
+            { color: "#FF00C8",  bg: "rgba(255,0,200,0.10)",  border: "rgba(255,0,200,0.4)",   label: "Find a Match" },
             { color: "#1FD1C4",  bg: "rgba(31,209,196,0.10)", border: "rgba(31,209,196,0.4)",  label: "Event" },
             { color: "#34373F",  bg: "#12131580",              border: "transparent",           label: "Geschlossen" },
           ].map(l => (
@@ -192,7 +192,7 @@ function getNextWednesdays(count: number): Date[] {
   return dates;
 }
 
-interface OpenGameSession {
+interface FindAMatchSession {
   id: string;
   date: Date;
   location: string;
@@ -211,7 +211,7 @@ const LEVEL_LABELS: Record<number, string> = {
   4: "Competitive",
 };
 
-function generateSessions(): OpenGameSession[] {
+function generateSessions(): FindAMatchSession[] {
   return getNextWednesdays(4).map((date, i) => ({
     id: `og-${i}`,
     date,
@@ -309,8 +309,8 @@ function StepBar({ current }: { current: Step }) {
 export default function BuchenPreviewPage() {
   const [step, setStep]               = useState<Step>("type");
   const [bookingType, setBookingType] = useState<BookingType>("none");
-  const [ogSessions]                  = useState<OpenGameSession[]>(generateSessions);
-  const [selectedSession, setSelectedSession] = useState<OpenGameSession | null>(null);
+  const [ogSessions]                  = useState<FindAMatchSession[]>(generateSessions);
+  const [selectedSession, setSelectedSession] = useState<FindAMatchSession | null>(null);
   const [ogForm, setOgForm]           = useState({ firstName: "", lastName: "", email: "", phone: "" });
   const [ogSubmitting, setOgSubmitting] = useState(false);
   const [ogError, setOgError]         = useState("");
@@ -422,8 +422,8 @@ export default function BuchenPreviewPage() {
     </div>
   );
 
-  // ── Open Game Submit ──────────────────────────────────────────────────────
-  async function submitOpenGame() {
+  // ── Find a Match Submit ──────────────────────────────────────────────────────
+  async function submitFindAMatch() {
     if (!selectedSession) return;
     setOgSubmitting(true); setOgError("");
     try {
@@ -443,7 +443,7 @@ export default function BuchenPreviewPage() {
       <h2 style={{ ...S.h2, fontSize: "clamp(26px, 4vw, 38px)", marginBottom: "28px" }}>Was möchtest du?</h2>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
 
-        {/* Open Game */}
+        {/* Find a Match */}
         <button onClick={() => { setBookingType("opengame"); setStep("og-sessions"); }}
           style={{ background: "#15161A", border: "1.5px solid #26282E", borderRadius: "14px",
             padding: "36px 24px", cursor: "pointer", textAlign: "center",
@@ -459,7 +459,7 @@ export default function BuchenPreviewPage() {
           <div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginBottom: "10px" }}>
               <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "20px",
-                color: "#FFFFFF", textTransform: "uppercase", letterSpacing: "0.02em" }}>Open Game</p>
+                color: "#FFFFFF", textTransform: "uppercase", letterSpacing: "0.02em" }}>Find a Match</p>
               <span style={{ fontSize: "9px", fontFamily: "var(--font-display)", fontWeight: 700,
                 textTransform: "uppercase", letterSpacing: "0.1em",
                 color: "#FF00C8", background: "rgba(255,0,200,0.1)",
@@ -511,7 +511,7 @@ export default function BuchenPreviewPage() {
   if (step === "og-sessions") return wrap(
     <>
       <button onClick={() => setStep("type")} style={{ ...S.btnGhost, marginBottom: "24px" }}>← Zurück</button>
-      <p style={S.label}>Open Game — Verfügbare Sessions</p>
+      <p style={S.label}>Find a Match — Verfügbare Sessions</p>
       <h2 style={S.h2}>Wähle deine Session</h2>
       <div style={{ background: "rgba(255,0,200,0.06)", border: "1px solid rgba(255,0,200,0.2)",
         borderRadius: "8px", padding: "12px 16px", marginBottom: "24px",
@@ -571,7 +571,7 @@ export default function BuchenPreviewPage() {
   if (step === "og-form") return wrap(
     <>
       <button onClick={() => setStep("og-sessions")} style={{ ...S.btnGhost, marginBottom: "24px" }}>← Zurück</button>
-      <p style={S.label}>Open Game — Anmeldung</p>
+      <p style={S.label}>Find a Match — Anmeldung</p>
       <h2 style={S.h2}>Deine Angaben</h2>
       <div style={{ ...S.card, marginBottom: "24px" }}>
         <p style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "16px",
@@ -621,7 +621,7 @@ export default function BuchenPreviewPage() {
       {ogError && (
         <p style={{ color: "#FF4C4C", fontSize: "14px", marginBottom: "12px" }}>{ogError}</p>
       )}
-      <button onClick={submitOpenGame}
+      <button onClick={submitFindAMatch}
         disabled={ogSubmitting || !ogForm.firstName || !ogForm.lastName || !ogForm.email}
         style={{ ...S.btnPink, opacity: (ogSubmitting || !ogForm.firstName || !ogForm.lastName || !ogForm.email) ? 0.5 : 1 }}>
         {ogSubmitting ? "Anmeldung läuft…" : "Jetzt anmelden →"}

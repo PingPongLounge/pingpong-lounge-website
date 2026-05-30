@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Open Game — Ping Pong Lounge",
-  description: "Open Game bei der Ping Pong Lounge — einfach vorbeikommen und mitspielen. Für alle Levels.",
+  title: "Find a Match — Ping Pong Lounge",
+  description: "Find a Match bei der Ping Pong Lounge — einfach vorbeikommen und mitspielen. Für alle Levels.",
 };
 
 const levels = [
@@ -12,7 +12,7 @@ const levels = [
   { name: "Competitive", color: "#FF00C8", desc: "Ambitionierte Wettkämpfer" },
 ];
 
-export default function OpenGamePage() {
+export default function FindAMatchPage() {
   return (
     <>
       {/* ══════════ HERO ══════════ */}
@@ -54,7 +54,7 @@ export default function OpenGamePage() {
 
       {/* ══════════ WHAT IS IT ══════════ */}
       <section id="was-ist-open-game" className="py-16 px-4 sm:px-6 max-w-7xl mx-auto" style={{ borderBottom: "1px solid #26282E" }}>
-        <p className="eyebrow mb-3">Was ist Open Game?</p>
+        <p className="eyebrow mb-3">Was ist Find a Match?</p>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           <div>
             <h2
@@ -64,7 +64,7 @@ export default function OpenGamePage() {
               Spielen ohne feste Gruppe
             </h2>
             <p className="text-cream-muted leading-relaxed mb-4" style={{ fontSize: "16px" }}>
-              Beim Open Game meldest du dich für einen Session-Slot an. Wir matchen dich mit anderen Spielern auf deinem Level — du kommst, spielst und gehst. Kein Abo, keine feste Gruppe nötig.
+              Beim Find a Match meldest du dich für einen Session-Slot an. Wir matchen dich mit anderen Spielern auf deinem Level — du kommst, spielst und gehst. Kein Abo, keine feste Gruppe nötig.
             </p>
             <p className="text-grey leading-relaxed" style={{ fontSize: "15px" }}>
               Sessions werden von der Ping Pong Lounge organisiert: Datum, Zeit, Standort und maximale Teilnehmer stehen fest. Wenn ein Slot voll ist, kommst du auf die Warteliste.
@@ -166,7 +166,7 @@ export default function OpenGamePage() {
             Sei dabei.
           </h2>
           <p className="text-cream-muted mb-8" style={{ fontSize: "15px", lineHeight: 1.65 }}>
-            Open Game Sessions werden bald buchbar sein. Trag dich auf die Warteliste ein — wir benachrichtigen dich sobald die ersten Slots live gehen.
+            Find a Match Sessions werden bald buchbar sein. Trag dich auf die Warteliste ein — wir benachrichtigen dich sobald die ersten Slots live gehen.
           </p>
           <Link
             href="/kontakt"

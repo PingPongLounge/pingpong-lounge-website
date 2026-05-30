@@ -11,7 +11,7 @@ export default function KontaktPage() {
     { id: "general", label: "Allgemeine Anfrage" },
     { id: "event", label: "Teamevent / Firmenanlass" },
     { id: "liga", label: "Liga Warteliste" },
-    { id: "opengame", label: "Open Game Warteliste" },
+    { id: "opengame", label: "Find a Match Warteliste" },
     { id: "other", label: "Anderes" },
   ];
 
@@ -31,7 +31,7 @@ export default function KontaktPage() {
           Kontakt.
         </h1>
         <p className="text-cream-muted mt-4 max-w-md" style={{ fontSize: "16px", lineHeight: 1.6 }}>
-          Fragen, Teamevents, Liga, Open Game — wir melden uns innerhalb von 24 Stunden.
+          Fragen, Teamevents, Liga, Find a Match — wir melden uns innerhalb von 24 Stunden.
         </p>
       </section>
 
