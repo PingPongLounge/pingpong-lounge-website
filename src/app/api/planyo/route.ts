@@ -7,6 +7,39 @@ const PLANYO_API_KEY =
 
 const PLANYO_BASE = "https://www.planyo.com/rest/";
 
+// ── Hilfsfunktionen für Open Game Sessions ───────────────────────────────────
+
+function pad(n: number) { return String(n).padStart(2, "0"); }
+
+function parseHour(t: string | number): number {
+  if (!t) return -1;
+  if (/^\d+$/.test(String(t))) return new Date(Number(t) * 1000).getHours();
+  return parseInt(String(t).split(" ")[1]?.split(":")[0] || "-1");
+}
+
+// Gibt die nächsten `count` Termine für einen bestimmten Wochentag zurück
+// dow: 0=So, 1=Mo, 2=Di, 3=Mi, 4=Do, 5=Fr, 6=Sa
+function getNextSessions(count: number, dow: number, startHour: number, endHour: number) {
+  const results = [];
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  while (results.length < count) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() === dow) {
+      const date = d.toISOString().split("T")[0];
+      results.push({
+        date,
+        startHour,
+        endHour,
+        startTime: `${date} ${pad(startHour)}:00`,
+        endTime:   `${date} ${pad(endHour)}:00`,
+        label: d.toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" }),
+      });
+    }
+  }
+  return results;
+}
+
 async function planyo(method: string, params: Record<string, string>) {
   const url = new URL(PLANYO_BASE);
   url.searchParams.set("method", method);
@@ -112,6 +145,56 @@ export async function GET(req: NextRequest) {
         quantity:    "1",
       });
       return NextResponse.json(r);
+    }
+
+    // ── Open Game Sessions (shared resource) ───────────────────────────────
+    // Resource muss in Planyo mit Sharing: "Always possible" konfiguriert sein.
+    // Erstelle in Planyo eine neue Resource "Open Game – Oerlikon" etc.,
+    // setze max_quantity (z.B. 12) und trage die Resource-ID als
+    // PLANYO_OG_OERLIKON_ID in deinen .env ein.
+    if (method === "open_game_sessions") {
+      const ogResourceId = sp.get("resource_id")
+        || process.env.PLANYO_OG_OERLIKON_ID
+        || resourceId; // Fallback auf Standard-Resource
+
+      // Session-Schedule: Mittwochs 18–20 Uhr, nächste 4 Termine
+      const sessions = getNextSessions(4, 3, 18, 20); // DOW 3 = Mittwoch
+
+      // Kapazität aus Planyo laden
+      let maxPlayers = 12;
+      try {
+        const info = await planyo("get_resource_info", { resource_id: ogResourceId });
+        const qty = parseInt(info?.data?.quantity || "0");
+        if (qty > 0) maxPlayers = qty;
+      } catch { /* Fallback auf 12 */ }
+
+      // Für jede Session aktuelle Buchungen zählen
+      const result = await Promise.all(sessions.map(async (s) => {
+        let booked = 0;
+        try {
+          const res = await planyo("list_reservations", {
+            resource_id: ogResourceId,
+            start_date:  s.date,
+            end_date:    s.date,
+            status:      "1",
+          });
+          const items: Record<string, { start_time: string; quantity?: string }> =
+            res?.data?.reservations || {};
+          for (const r of Object.values(items)) {
+            const h = parseHour(r.start_time);
+            if (h === s.startHour) booked += parseInt(r.quantity || "1");
+          }
+        } catch { /* Bei Fehler: 0 Buchungen annehmen */ }
+        return {
+          ...s,
+          resourceId: ogResourceId,
+          maxPlayers,
+          booked,
+          spotsLeft: Math.max(0, maxPlayers - booked),
+        };
+      }));
+
+      return NextResponse.json({ sessions: result });
     }
 
     return NextResponse.json({ error: "Unknown method" }, { status: 400 });
