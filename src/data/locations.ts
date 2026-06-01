@@ -230,7 +230,7 @@ export const locations: Location[] = [
       { day: "Fr – Sa", time: "18:00 – 22:00" },
     ],
     description:
-      "Ping Pong trifft Basel-Nightlife. 5 Tische im Moon Club, Apéro, frische Pinsas und coole Drinks. Teamevents für 10–200 Personen möglich.",
+      "Ping Pong trifft Basel-Nightlife. 5 Tische im AVA Club am Claraplatz, Apéro, frische Pinsas und coole Drinks. Teamevents für 10–200 Personen möglich.",
     features: ["5 Ping Pong Tische", "Rundlauftisch gratis", "Bar & Food", "Teamevents bis 200 Personen"],
     photo: "/assets/loc-basel.jpg",
     specials: [
@@ -307,8 +307,8 @@ export const locations: Location[] = [
     slug: "st-gallen",
     name: "St. Gallen",
     city: "St. Gallen",
-    address: "St. Gallen",
-    mapsUrl: "https://maps.google.com/?q=St.+Gallen",
+    address: "St. Josefenstrasse 58, 9000 St. Gallen",
+    mapsUrl: "https://maps.google.com/?q=St.+Josefenstrasse+58,+9000+St.+Gallen",
     tables: 4,
     tag: null,
     openDays: [5, 6], // Fr–Sa
@@ -316,7 +316,7 @@ export const locations: Location[] = [
       { day: "Fr – Sa", time: "18:00 – 22:00" },
     ],
     description:
-      "Ping Pong Lounge St. Gallen — Tischtennis, Drinks und gute Stimmung in der Ostschweiz. Teamevents auf Anfrage.",
+      "Ping Pong Lounge St. Gallen im Point Padel Schiltacker — 4 Tische, Drinks und gute Stimmung in der Ostschweiz. Direkt an der Schiltackerstrasse, kostenlose Parkplätze vorhanden. Teamevents auf Anfrage.",
     features: ["4 Ping Pong Tische", "Bar & Drinks", "Teamevents auf Anfrage"],
     photo: "/assets/loc-stgallen.jpg",
     specials: [
