@@ -18,7 +18,18 @@ export default function Home() {
         className="relative flex flex-col justify-end overflow-hidden"
         style={{ minHeight: "86vh" }}
       >
-        {/* Video background — shows when hero.mp4 is in /public */}
+        {/* Fallback-Bild wenn kein Video vorhanden */}
+        <div
+          className="absolute inset-0 z-0"
+          style={{
+            backgroundImage: "url('/assets/hero-poster.jpg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            opacity: 0.45,
+          }}
+        />
+
+        {/* Video background — überschreibt Fallback wenn hero.mp4 in /public */}
         <video
           autoPlay
           muted
@@ -26,6 +37,7 @@ export default function Home() {
           playsInline
           className="absolute inset-0 w-full h-full object-cover z-0"
           style={{ opacity: 0.55 }}
+          poster="/assets/hero-poster.jpg"
         >
           <source src="/hero.mp4" type="video/mp4" />
         </video>
@@ -46,7 +58,7 @@ export default function Home() {
 
         {/* Hero content */}
         <div className="relative z-10 px-4 sm:px-6 pb-28 sm:pb-24 pt-16 max-w-7xl mx-auto w-full">
-          <p className="eyebrow mb-3">Sportsbar · Nightlife</p>
+          <p className="eyebrow mb-3">Zürich · Basel · Luzern · St. Gallen</p>
           <h1
             className="font-display font-black uppercase leading-none mb-4"
             style={{ fontSize: "clamp(46px, 8vw, 84px)", letterSpacing: "-0.02em" }}

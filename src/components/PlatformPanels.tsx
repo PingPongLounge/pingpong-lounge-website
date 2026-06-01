@@ -20,7 +20,7 @@ const panels = [
   },
   {
     num: "02",
-    href: "/buchen/open-game",
+    href: "/open-game",
     headline: ["Open", "Game"],
     desc: "Komm spontan, triff neue Mitspieler und heb dein Spiel aufs nächste Level.",
     cta: "Mitspielen",

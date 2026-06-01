@@ -4,14 +4,27 @@ import { useState } from "react";
 
 export default function NewsletterSection() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email.includes("@")) return;
-    // TODO: wire up to Mailchimp / Resend / etc.
-    setStatus("success");
-    setEmail("");
+    setStatus("idle");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (res.ok) {
+        setStatus("success");
+        setEmail("");
+      } else {
+        setStatus("error");
+      }
+    } catch {
+      setStatus("error");
+    }
   }
 
   return (
@@ -85,9 +98,10 @@ export default function NewsletterSection() {
             <button
               type="submit"
               className="btn btn-pink"
-              style={{ fontSize: "13px", padding: "12px 24px", flexShrink: 0 }}
+              style={{ fontSize: "13px", padding: "12px 24px", flexShrink: 0, opacity: status === "loading" ? 0.6 : 1 }}
+              disabled={status === "loading"}
             >
-              Anmelden
+              {status === "loading" ? "…" : "Anmelden"}
             </button>
           </form>
         )}

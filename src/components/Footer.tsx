@@ -11,7 +11,7 @@ const locations = [
 
 const navLinks = [
   { href: "/buchen", label: "Tisch buchen" },
-  { href: "/buchen/open-play", label: "Open Play" },
+  { href: "/open-game", label: "Open Game" },
   { href: "/liga", label: "Liga" },
   { href: "/events", label: "Events & Turniere" },
 ];
@@ -21,6 +21,13 @@ const companyLinks = [
   { href: "/franchise", label: "Franchise" },
   { href: "/kontakt", label: "Kontakt" },
 ];
+
+// WhatsApp Business Nummer — ohne + und Leerzeichen
+const WHATSAPP_NUMBER = "41795505456";
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hallo%20Ping%20Pong%20Lounge%20%F0%9F%8F%93`;
+
+// Social Media
+const INSTAGRAM_URL = "https://www.instagram.com/pingponglounge_ch";
 
 export default function Footer() {
   return (
@@ -41,10 +48,37 @@ export default function Footer() {
                 style={{ height: "32px", width: "auto", display: "block" }}
               />
             </div>
-            <p className="text-grey text-sm leading-relaxed max-w-xs mt-4">
+            <p className="text-grey text-sm leading-relaxed max-w-xs mt-4 mb-5">
               Ping Pong. Drinks. Community.<br />
               6 Standorte in der Schweiz.
             </p>
+            {/* Social */}
+            <div className="flex gap-3">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="text-grey hover:text-cream transition-colors"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: 20, height: 20 }}>
+                  <rect x="2" y="2" width="20" height="20" rx="5" />
+                  <circle cx="12" cy="12" r="5" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="text-grey hover:text-cream transition-colors"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: 20, height: 20 }}>
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                </svg>
+              </a>
+            </div>
           </div>
 
           {/* Locations */}
@@ -113,7 +147,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
+          {/* Kontakt */}
           <div>
             <h4
               className="font-display font-bold text-cream-muted mb-4"
@@ -121,16 +155,29 @@ export default function Footer() {
             >
               Kontakt
             </h4>
-            <ul className="space-y-2 text-sm text-grey">
+            <ul className="space-y-3 text-sm text-grey">
               <li>
                 <a
                   href="mailto:info@pingponglounge.ch"
-                  className="hover:text-pink transition-colors"
+                  className="hover:text-cream transition-colors"
                 >
                   info@pingponglounge.ch
                 </a>
               </li>
-              <li className="pt-2">
+              <li>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 hover:text-cream transition-colors"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: 14, height: 14, flexShrink: 0 }}>
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                  WhatsApp schreiben
+                </a>
+              </li>
+              <li className="pt-1">
                 <Link href="/kontakt" className="btn btn-pink btn-sm">
                   Kontakt aufnehmen
                 </Link>
