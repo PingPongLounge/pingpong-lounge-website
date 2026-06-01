@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { locations, getLocation } from "@/data/locations";
 import LocationCalendar from "@/components/LocationCalendar";
+import EversportsWidget from "@/components/EversportsWidget";
 
 export function generateStaticParams() {
   return locations.map((l) => ({ slug: l.slug }));
@@ -32,10 +33,12 @@ export default function LocationPage({ params }: { params: { slug: string } }) {
   const loc = getLocation(params.slug);
   if (!loc) notFound();
 
-  // Planyo-Buchungs-URL: resource_id aus locations.ts → direkt zu Planyo
-  const bookUrl = loc.planyo.table
-    ? `https://www.planyo.com/booking.php?resource_id=${loc.planyo.table}`
-    : `/buchen`;
+  const bookUrl =
+    loc.bookingSystem === "eversports"
+      ? (loc.eversports?.bookingUrl ?? "https://www.eversports.ch")
+      : loc.planyo.table
+        ? `https://www.planyo.com/booking.php?calendar=47844&resource_id=${loc.planyo.table}`
+        : `https://www.planyo.com/booking.php?calendar=47844`;
 
   return (
     <>
@@ -140,7 +143,7 @@ export default function LocationPage({ params }: { params: { slug: string } }) {
                 className="btn btn-pink"
                 style={{ fontSize: "14px", padding: "14px 28px" }}
               >
-                Tisch buchen →
+                {loc.bookingSystem === "eversports" ? "Auf Eversports buchen →" : "Tisch buchen →"}
               </a>
               <Link
                 href="/events"
@@ -150,6 +153,18 @@ export default function LocationPage({ params }: { params: { slug: string } }) {
                 Teamevent anfragen
               </Link>
             </div>
+
+            {/* Eversports Widget (nur für Eversports-Standorte) */}
+            {loc.bookingSystem === "eversports" && (
+              <div className="mt-4">
+                <EversportsWidget
+                  widgetUrl={loc.eversports?.widgetUrl}
+                  widgetId={loc.eversports?.widgetId}
+                  bookingUrl={loc.eversports?.bookingUrl}
+                  locationName={loc.name}
+                />
+              </div>
+            )}
           </div>
 
           {/* Right: Info box + Kalender */}
@@ -234,8 +249,10 @@ export default function LocationPage({ params }: { params: { slug: string } }) {
               </div>
             </div>
 
-            {/* Planyo-Kalender */}
-            <LocationCalendar slug={loc.slug} />
+            {/* Planyo-Kalender (nur wenn Planyo als Buchungssystem) */}
+            {loc.bookingSystem === "planyo" && (
+              <LocationCalendar slug={loc.slug} />
+            )}
           </div>
         </div>
       </section>
