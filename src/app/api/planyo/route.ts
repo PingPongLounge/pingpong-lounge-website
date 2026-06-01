@@ -147,6 +147,71 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(r);
     }
 
+    // ── Standort-Kalender: alle Events eines Standorts für einen Monat ─────
+    // GET /api/planyo?method=location_calendar&slug=oerlikon&year=2026&month=6
+    // Gibt pro Tag zurück welche Event-Typen stattfinden.
+    if (method === "location_calendar") {
+      const slug  = sp.get("slug") || "";
+      const year  = parseInt(sp.get("year")  || String(new Date().getFullYear()));
+      const month = parseInt(sp.get("month") || String(new Date().getMonth() + 1));
+
+      // locations.ts dynamisch importieren (server-only)
+      const { getLocation } = await import("@/data/locations");
+      const loc = getLocation(slug);
+      if (!loc) return NextResponse.json({ error: "Location not found" }, { status: 404 });
+
+      // Monatsbereich
+      const from = `${year}-${String(month).padStart(2, "0")}-01`;
+      const lastDay = new Date(year, month, 0).getDate();
+      const to   = `${year}-${String(month).padStart(2, "0")}-${lastDay}`;
+
+      // Alle konfigurierten Resource-IDs mit ihren Typen
+      const resources: { id: string; type: "open-game" | "private" | "event" }[] = [];
+      if (loc.planyo.openGame) resources.push({ id: loc.planyo.openGame, type: "open-game" });
+      if (loc.planyo.private)  resources.push({ id: loc.planyo.private,  type: "private"   });
+      if (loc.planyo.event)    resources.push({ id: loc.planyo.event,    type: "event"     });
+
+      // Für jede Resource Reservierungen laden und Tage mappen
+      const dayEvents: Record<string, Set<string>> = {};
+
+      await Promise.all(resources.map(async (r) => {
+        try {
+          const res = await planyo("list_reservations", {
+            resource_id: r.id,
+            start_date:  from,
+            end_date:    to,
+            status:      "1",
+          });
+          const items: Record<string, { start_time: string }> =
+            res?.data?.reservations || {};
+          for (const item of Object.values(items)) {
+            if (!item.start_time) continue;
+            let dateStr: string;
+            if (/^\d+$/.test(String(item.start_time))) {
+              dateStr = new Date(Number(item.start_time) * 1000)
+                .toISOString().split("T")[0];
+            } else {
+              dateStr = String(item.start_time).split(" ")[0];
+            }
+            if (!dayEvents[dateStr]) dayEvents[dateStr] = new Set();
+            dayEvents[dateStr].add(r.type);
+          }
+        } catch { /* Fehler für diese Resource überspringen */ }
+      }));
+
+      // Set → Array für JSON-Serialisierung
+      const days: Record<string, string[]> = {};
+      for (const [date, types] of Object.entries(dayEvents)) {
+        days[date] = Array.from(types);
+      }
+
+      return NextResponse.json({
+        days,
+        openDays: loc.openDays,   // Wochentage an denen geöffnet (0=So..6=Sa)
+        location: { name: loc.name, slug: loc.slug },
+      });
+    }
+
     // ── Open Game Sessions (shared resource) ───────────────────────────────
     // Resource muss in Planyo mit Sharing: "Always possible" konfiguriert sein.
     // Erstelle in Planyo eine neue Resource "Open Game – Oerlikon" etc.,

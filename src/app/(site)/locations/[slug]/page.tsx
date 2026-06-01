@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { locations, getLocation } from "@/data/locations";
+import LocationCalendar from "@/components/LocationCalendar";
 
 export function generateStaticParams() {
   return locations.map((l) => ({ slug: l.slug }));
@@ -31,7 +32,10 @@ export default function LocationPage({ params }: { params: { slug: string } }) {
   const loc = getLocation(params.slug);
   if (!loc) notFound();
 
-  const bookUrl = `https://book.pingponglounge.ch?location=${loc.slug}`;
+  // Planyo-Buchungs-URL: resource_id aus locations.ts → direkt zu Planyo
+  const bookUrl = loc.planyo.table
+    ? `https://www.planyo.com/booking.php?resource_id=${loc.planyo.table}`
+    : `/buchen`;
 
   return (
     <>
@@ -148,7 +152,7 @@ export default function LocationPage({ params }: { params: { slug: string } }) {
             </div>
           </div>
 
-          {/* Right: Info box */}
+          {/* Right: Info box + Kalender */}
           <div className="flex flex-col gap-4">
 
             {/* Address */}
@@ -229,6 +233,9 @@ export default function LocationPage({ params }: { params: { slug: string } }) {
                 )}
               </div>
             </div>
+
+            {/* Planyo-Kalender */}
+            <LocationCalendar slug={loc.slug} />
           </div>
         </div>
       </section>
