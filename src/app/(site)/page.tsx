@@ -368,7 +368,7 @@ export default function Home() {
           </h2>
           <div className="flex flex-wrap justify-center gap-3">
             <a
-              href="https://book.pingponglounge.ch"
+              href="https://www.planyo.com/booking.php?calendar=47844"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-pink"

@@ -52,7 +52,7 @@ export default function BuchenPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <a
-              href="https://book.pingponglounge.ch"
+              href="https://www.planyo.com/booking.php?calendar=47844"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-pink"
@@ -150,7 +150,10 @@ export default function BuchenPage() {
           {locations.map((loc) => (
             <a
               key={loc.slug}
-              href={`https://book.pingponglounge.ch?location=${loc.slug}`}
+              href={loc.planyo.table
+                ? `https://www.planyo.com/booking.php?calendar=47844&resource_id=${loc.planyo.table}`
+                : "https://www.planyo.com/booking.php?calendar=47844"
+              }
               target="_blank"
               rel="noopener noreferrer"
               className="group p-4 flex flex-col gap-2"

@@ -53,7 +53,7 @@ export const locations: Location[] = [
     features: ["7 Ping Pong Tische", "2 Beer Pong Tische", "Bar & Drinks", "Lounge-Bereich", "Teamevents bis 150 Personen"],
     photo: "/assets/loc-oerlikon.jpg",
     planyo: {
-      table:    process.env.PLANYO_TABLE_OERLIKON   || "142166",
+      table:    "142166",                            // Ping Pong Oerlikon
       openGame: process.env.PLANYO_OG_OERLIKON      || "",
       private:  process.env.PLANYO_PRIVATE_OERLIKON || "",
       event:    process.env.PLANYO_EVENT_OERLIKON   || "",
@@ -80,7 +80,7 @@ export const locations: Location[] = [
     features: ["5 Ping Pong Tische", "2 Beer Pong Tische", "Bar & Drinks", "Zentrale Lage"],
     photo: "/assets/loc-langstrasse.jpg",
     planyo: {
-      table:    process.env.PLANYO_TABLE_LANGSTRASSE   || "142166",
+      table:    "206740",                               // Ping Pong Langstrasse
       openGame: process.env.PLANYO_OG_LANGSTRASSE      || "",
       private:  process.env.PLANYO_PRIVATE_LANGSTRASSE || "",
       event:    process.env.PLANYO_EVENT_LANGSTRASSE   || "",
@@ -103,7 +103,7 @@ export const locations: Location[] = [
     features: ["9 Ping Pong Tische", "24/7 geöffnet", "QR Self-Check-in", "1 Min vom Bahnhof", "Parkplätze vorhanden"],
     photo: "/assets/loc-glattbrugg.jpg",
     planyo: {
-      table:    process.env.PLANYO_TABLE_GLATTBRUGG   || "142166",
+      table:    process.env.PLANYO_TABLE_GLATTBRUGG   || "", // TODO: Resource in Planyo anlegen
       openGame: process.env.PLANYO_OG_GLATTBRUGG      || "",
       private:  process.env.PLANYO_PRIVATE_GLATTBRUGG || "",
       event:    process.env.PLANYO_EVENT_GLATTBRUGG   || "",
@@ -126,7 +126,7 @@ export const locations: Location[] = [
     features: ["5 Ping Pong Tische", "Rundlauftisch gratis", "Bar & Food", "Teamevents bis 200 Personen"],
     photo: "/assets/loc-basel.jpg",
     planyo: {
-      table:    process.env.PLANYO_TABLE_BASEL   || "142166",
+      table:    process.env.PLANYO_TABLE_BASEL   || "", // TODO: Resource in Planyo anlegen
       openGame: process.env.PLANYO_OG_BASEL      || "",
       private:  process.env.PLANYO_PRIVATE_BASEL || "",
       event:    process.env.PLANYO_EVENT_BASEL   || "",
@@ -151,7 +151,7 @@ export const locations: Location[] = [
     features: ["6 Ping Pong Tische", "1 Beer Pong Tisch", "Bar & Drinks", "Teamevents bis 200 Personen"],
     photo: "/assets/loc-luzern.jpg",
     planyo: {
-      table:    process.env.PLANYO_TABLE_LUZERN   || "142166",
+      table:    "229327",                          // Ping Pong Kriens/Luzern
       openGame: process.env.PLANYO_OG_LUZERN      || "",
       private:  process.env.PLANYO_PRIVATE_LUZERN || "",
       event:    process.env.PLANYO_EVENT_LUZERN   || "",
@@ -174,7 +174,7 @@ export const locations: Location[] = [
     features: ["4 Ping Pong Tische", "Bar & Drinks", "Teamevents auf Anfrage"],
     photo: "/assets/loc-stgallen.jpg",
     planyo: {
-      table:    process.env.PLANYO_TABLE_STGALLEN   || "142166",
+      table:    process.env.PLANYO_TABLE_STGALLEN   || "", // TODO: Resource in Planyo anlegen
       openGame: process.env.PLANYO_OG_STGALLEN      || "",
       private:  process.env.PLANYO_PRIVATE_STGALLEN || "",
       event:    process.env.PLANYO_EVENT_STGALLEN   || "",
