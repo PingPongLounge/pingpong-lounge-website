@@ -2,8 +2,9 @@ import Link from "next/link";
 import { locations } from "@/data/locations";
 
 export const metadata = {
-  title: "Tisch buchen — Ping Pong Lounge",
-  description: "Ping Pong Tisch buchen in Zürich, Basel, Luzern und St. Gallen. Jetzt online reservieren.",
+  title: "Ping Pong Tisch buchen — Online in Zürich, Basel, Luzern & St. Gallen",
+  description: "Ping Pong Tisch online buchen — 6 Standorte in der Schweiz. Ab CHF 15/30 Min. Sofortige Bestätigung, TWINT & Kreditkarte. Jetzt verfügbaren Slot buchen.",
+  alternates: { canonical: "https://pingponglounge.ch/buchen" },
 };
 
 const pricing = [

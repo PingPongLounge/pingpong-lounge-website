@@ -17,10 +17,14 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Ping Pong Lounge — Tisch buchen, Liga & Events in der Schweiz",
+  metadataBase: new URL("https://pingponglounge.ch"),
+  title: {
+    default: "Ping Pong Lounge — Tisch buchen, Liga & Events in der Schweiz",
+    template: "%s | Ping Pong Lounge",
+  },
   description:
-    "Ping Pong Lounge: Premium Tischtennis in 6 Standorten in der Schweiz. Tische mieten, Liga spielen, Firmenevent buchen. Zürich, Basel, Luzern, St. Gallen.",
-  keywords: "Ping Pong, Tischtennis, Zürich, Basel, Luzern, St. Gallen, Buchen, Liga, Firmenevent",
+    "Ping Pong Lounge: Tischtennis spielen in Zürich, Basel, Luzern und St. Gallen. Tisch buchen, Liga spielen, Firmenevent buchen. 6 Standorte, Online-Buchung.",
+  keywords: ["Ping Pong Zürich", "Tischtennis Zürich", "Ping Pong buchen", "Tisch mieten Zürich", "Liga Tischtennis Schweiz", "Firmenevent Zürich"],
   openGraph: {
     title: "Ping Pong Lounge",
     description: "Ping Pong. Drinks. Community. 6 Standorte in der Schweiz.",
@@ -29,6 +33,12 @@ export const metadata: Metadata = {
     locale: "de_CH",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ping Pong Lounge",
+    description: "Ping Pong. Drinks. Community. 6 Standorte in der Schweiz.",
+  },
+  alternates: { canonical: "https://pingponglounge.ch" },
 };
 
 export default function RootLayout({

@@ -6,12 +6,24 @@ export function generateStaticParams() {
   return locations.map((l) => ({ slug: l.slug }));
 }
 
+const cityNames: Record<string, string> = {
+  oerlikon: "Zürich Oerlikon",
+  langstrasse: "Zürich Langstrasse",
+  glattbrugg: "Glattbrugg",
+  basel: "Basel",
+  luzern: "Luzern",
+  "st-gallen": "St. Gallen",
+};
+
 export function generateMetadata({ params }: { params: { slug: string } }) {
   const loc = getLocation(params.slug);
   if (!loc) return {};
+  const city = cityNames[loc.slug] ?? loc.name;
+  const tag = loc.tag ? ` — ${loc.tag} geöffnet` : "";
   return {
-    title: `${loc.name} — Ping Pong Lounge`,
-    description: loc.description,
+    title: `Ping Pong Lounge ${city}${tag} — Tisch buchen & Events`,
+    description: `${loc.description} Jetzt online buchen, TWINT & Kreditkarte.`,
+    alternates: { canonical: `https://pingponglounge.ch/locations/${loc.slug}` },
   };
 }
 

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { locations } from "@/data/locations";
 
 export const metadata = {
-  title: "Standorte — Ping Pong Lounge",
-  description: "6 Ping Pong Lounge Standorte in der Schweiz: Zürich Oerlikon, Langstrasse, Glattbrugg 24/7, Basel, Luzern und St. Gallen.",
+  title: "Ping Pong Lounge Standorte — Zürich, Basel, Luzern, St. Gallen",
+  description: "6 Standorte schweizweit: Zürich Oerlikon, Zürich Langstrasse, Glattbrugg (24/7), Basel, Luzern und St. Gallen. Öffnungszeiten, Tische, Buchung — alles auf einen Blick.",
+  alternates: { canonical: "https://pingponglounge.ch/locations" },
 };
 
 export default function LocationsPage() {

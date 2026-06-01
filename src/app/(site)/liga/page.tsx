@@ -1,8 +1,9 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Liga — Ping Pong Lounge",
-  description: "Spiele in der Ping Pong Lounge Liga. 4 Levels von Locker bis Competitive. Wöchentliche Spieltage, Live-Rankings.",
+  title: "Tischtennis Liga Zürich — 4 Levels, Rangliste & Community",
+  description: "Spiele in der Ping Pong Lounge Liga in Zürich und der Schweiz. 4 Levels von Locker bis Competitive — wöchentliche Spieltage, Live-Rangliste, echte Community.",
+  alternates: { canonical: "https://pingponglounge.ch/liga" },
 };
 
 const levels = [
