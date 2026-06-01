@@ -27,6 +27,16 @@ export type EversportsConfig = {
   bookingUrl?: string;
 };
 
+// Specials: standortspezifische Highlight-Karten.
+// icon → Tabler Icon Name (outline), title/desc → Text, cta → optionaler Button.
+export type LocationSpecial = {
+  icon: string;
+  title: string;
+  desc: string;
+  cta?: { label: string; href: string; external?: boolean };
+  highlight?: boolean;
+};
+
 // Öffnungstage als Wochentage (0=So, 1=Mo, 2=Di, 3=Mi, 4=Do, 5=Fr, 6=Sa)
 // Wird vom Kalender genutzt um Offen/Geschlossen anzuzeigen.
 export type Location = {
@@ -46,6 +56,7 @@ export type Location = {
   bookingSystem: BookingSystem;
   planyo: PlanyoResources;
   eversports?: EversportsConfig;
+  specials: LocationSpecial[];
 };
 
 export const locations: Location[] = [
@@ -69,6 +80,31 @@ export const locations: Location[] = [
       "Unser Flaggschiff im Sektor 11 — 7 Premium-Tischtennistische, 2 Beer Pong Tische, Bar und Lounge. Der perfekte Spot für Afterwork, Gruppen oder einen entspannten Spielabend.",
     features: ["7 Ping Pong Tische", "2 Beer Pong Tische", "Bar & Drinks", "Lounge-Bereich", "Teamevents bis 150 Personen"],
     photo: "/assets/loc-oerlikon.jpg",
+    specials: [
+      {
+        icon: "ping-pong",
+        title: "Beer Pong",
+        desc: "2 dedizierte Beer Pong Tische — perfekt für Gruppen und Abende mit Freunden.",
+        cta: { label: "Tisch buchen", href: "https://www.planyo.com/booking.php?calendar=47844&resource_id=212834", external: true },
+      },
+      {
+        icon: "users",
+        title: "Events bis 150 Personen",
+        desc: "Firmenevents, Geburtstage, Teambuilding — wir planen alles. Bar, Lounge und alle 7 Tische.",
+        cta: { label: "Event anfragen", href: "/events" },
+      },
+      {
+        icon: "trophy",
+        title: "Liga & Open Game",
+        desc: "Flaggschiff-Standort der PPL Liga. Open Game Sessions mittwochs — kein Partner nötig.",
+        cta: { label: "Open Game buchen", href: "/open-game" },
+      },
+      {
+        icon: "glass",
+        title: "Bar & Lounge",
+        desc: "Vollausgestattete Bar mit Cocktails, Bier, Shots. Lounge-Bereich zum Chillen zwischen den Matches.",
+      },
+    ],
     bookingSystem: "planyo",
     planyo: {
       table:    "142166",                            // Ping Pong Oerlikon
@@ -97,6 +133,25 @@ export const locations: Location[] = [
       "Mitten im pulsierenden Langstrassenquartier — 5 Tische, 2 Beer Pong Tische und coole Atmosphäre. Vorbuchen empfohlen, vor allem am Wochenende.",
     features: ["5 Ping Pong Tische", "2 Beer Pong Tische", "Bar & Drinks", "Zentrale Lage"],
     photo: "/assets/loc-langstrasse.jpg",
+    specials: [
+      {
+        icon: "ping-pong",
+        title: "Beer Pong",
+        desc: "2 Beer Pong Tische — spontane Partien oder als Ergänzung zum Tischtennis-Abend.",
+        cta: { label: "Tisch buchen", href: "https://www.planyo.com/booking.php?calendar=47844&resource_id=206740", external: true },
+      },
+      {
+        icon: "map-pin",
+        title: "Mitten in Zürich",
+        desc: "Langstrasse — Zürichs lebendigster Ausgehbezirk. Direkt erreichbar mit ÖV, Tram und zu Fuss.",
+      },
+      {
+        icon: "clock",
+        title: "Afterwork & Nightlife",
+        desc: "Ab 18 Uhr geöffnet — ideal nach der Arbeit oder als Start in den Abend.",
+        cta: { label: "Buchen", href: "https://www.planyo.com/booking.php?calendar=47844&resource_id=206740", external: true },
+      },
+    ],
     bookingSystem: "planyo",
     planyo: {
       table:    "206740",                               // Ping Pong Langstrasse
@@ -121,6 +176,32 @@ export const locations: Location[] = [
       "Der erste 24/7 Standort der Ping Pong Lounge — jederzeit spielen, ganz ohne feste Öffnungszeiten. Self-Check-in per QR-Code nach Buchung. 1 Minute Fussweg vom Bahnhof Glattbrugg.",
     features: ["9 Ping Pong Tische", "24/7 geöffnet", "QR Self-Check-in", "1 Min vom Bahnhof", "Parkplätze vorhanden"],
     photo: "/assets/loc-glattbrugg.jpg",
+    specials: [
+      {
+        icon: "clock-24",
+        title: "24/7 geöffnet",
+        desc: "Jederzeit spielen — Nacht, Wochenende, Feiertag. Self-Check-in per QR-Code nach Buchung. 1 Min vom Bahnhof Glattbrugg.",
+        highlight: true,
+        cta: { label: "Jetzt buchen", href: "https://www.eversports.ch/widget/w/5a5zxf", external: true },
+      },
+      {
+        icon: "school",
+        title: "Training buchen",
+        desc: "Professionelles Tischtennis-Training — Anfänger bis Fortgeschritten. Einzel- und Gruppentraining via Eversports buchbar.",
+        highlight: true,
+        cta: { label: "Training buchen", href: "https://www.eversports.ch/widget/w/5a5zxf", external: true },
+      },
+      {
+        icon: "layout-grid",
+        title: "9 Tische — grösster Standort",
+        desc: "Mit 9 Tischen der grösste PPL-Standort der Schweiz. Immer freie Kapazität — auch spontan.",
+      },
+      {
+        icon: "lock-open",
+        title: "QR Self-Check-in",
+        desc: "Buchung abschliessen, QR-Code per E-Mail erhalten, Tür öffnen. Kein Personal nötig, kein Warten.",
+      },
+    ],
     // Glattbrugg nutzt Eversports bis das eigene QR-Zutritts-System steht.
     // Danach: bookingSystem auf "planyo" wechseln und planyo.table ausfüllen.
     bookingSystem: "eversports",
@@ -152,6 +233,24 @@ export const locations: Location[] = [
       "Ping Pong trifft Basel-Nightlife. 5 Tische im Moon Club, Apéro, frische Pinsas und coole Drinks. Teamevents für 10–200 Personen möglich.",
     features: ["5 Ping Pong Tische", "Rundlauftisch gratis", "Bar & Food", "Teamevents bis 200 Personen"],
     photo: "/assets/loc-basel.jpg",
+    specials: [
+      {
+        icon: "tools-kitchen-2",
+        title: "Pinsas & Food",
+        desc: "Frische Pinsas und Apéro direkt vor Ort. Perfekt für lange Spielabende oder Events mit Catering.",
+      },
+      {
+        icon: "users",
+        title: "Events bis 200 Personen",
+        desc: "Grösster Event-Standort der PPL. Grosszügige Fläche im Moon Club — für Firmen, Verbände und Grossgruppen.",
+        cta: { label: "Event anfragen", href: "/events" },
+      },
+      {
+        icon: "refresh",
+        title: "Rundlauftisch gratis",
+        desc: "Ein dedizierter Rundlauftisch steht kostenlos zur Verfügung — spontan spielen, keine Buchung nötig.",
+      },
+    ],
     bookingSystem: "planyo",
     planyo: {
       table:    process.env.PLANYO_TABLE_BASEL   || "", // TODO: Resource in Planyo anlegen
@@ -178,6 +277,24 @@ export const locations: Location[] = [
       "Ping Pong Lounge Luzern — 6 Premium-Tische und 1 Beer Pong Tisch in Kriens. Teamevents für 10–200 Personen, direkt in der Zentralschweiz.",
     features: ["6 Ping Pong Tische", "1 Beer Pong Tisch", "Bar & Drinks", "Teamevents bis 200 Personen"],
     photo: "/assets/loc-luzern.jpg",
+    specials: [
+      {
+        icon: "ping-pong",
+        title: "Beer Pong",
+        desc: "1 Beer Pong Tisch inklusive — kombiniere Ping Pong-Abende mit klassischem Beer Pong.",
+      },
+      {
+        icon: "users",
+        title: "Events bis 200 Personen",
+        desc: "Grösster Zentralschweizer Event-Standort. Teambuilding, Firmenfeier oder Vereinsanlass — wir planen alles.",
+        cta: { label: "Event anfragen", href: "/events" },
+      },
+      {
+        icon: "map-pin",
+        title: "Zentralschweiz Hub",
+        desc: "Gut erreichbar aus Luzern, Zug, Nidwalden und dem ganzen Mittelland.",
+      },
+    ],
     bookingSystem: "planyo",
     planyo: {
       table:    "229327",                          // Ping Pong Kriens/Luzern
@@ -202,6 +319,19 @@ export const locations: Location[] = [
       "Ping Pong Lounge St. Gallen — Tischtennis, Drinks und gute Stimmung in der Ostschweiz. Teamevents auf Anfrage.",
     features: ["4 Ping Pong Tische", "Bar & Drinks", "Teamevents auf Anfrage"],
     photo: "/assets/loc-stgallen.jpg",
+    specials: [
+      {
+        icon: "credit-card",
+        title: "Alle Zahlungsarten",
+        desc: "TWINT, Kreditkarte, Debitkarte — alle gängigen Schweizer Zahlungsmethoden akzeptiert.",
+      },
+      {
+        icon: "users",
+        title: "Teamevents Ostschweiz",
+        desc: "Der einzige PPL-Standort in der Ostschweiz — ideal für Firmen und Teams aus St. Gallen, Thurgau und Vorarlberg.",
+        cta: { label: "Event anfragen", href: "/events" },
+      },
+    ],
     // St. Gallen: Planyo mit TWINT via Datatrans.
     // Konfiguration: Planyo Admin → Site Settings → Online Payments → Datatrans
     bookingSystem: "planyo",

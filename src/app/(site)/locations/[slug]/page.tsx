@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { locations, getLocation } from "@/data/locations";
 import LocationCalendar from "@/components/LocationCalendar";
 import EversportsWidget from "@/components/EversportsWidget";
+import LocationSpecials from "@/components/LocationSpecials";
 
 export function generateStaticParams() {
   return locations.map((l) => ({ slug: l.slug }));
@@ -111,6 +112,11 @@ export default function LocationPage({ params }: { params: { slug: string } }) {
                 {loc.description}
               </p>
             </div>
+
+            {/* Specials */}
+            {loc.specials.length > 0 && (
+              <LocationSpecials specials={loc.specials} />
+            )}
 
             {/* Features */}
             <div>
